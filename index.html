@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Meu Treino</title>
-<meta name="theme-color" content="#121314">
+<meta name="theme-color" content="#0c1a33">
 <meta name="description" content="Seu treino da semana, evolução, desafios e guilda com os amigos.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Treino">
 <script>
-(function(){var t='auto';try{t=localStorage.getItem('mt-theme')||'auto'}catch(e){}if(t!=='auto')document.documentElement.dataset.theme=t;
+(function(){var t='dark';try{t=localStorage.getItem('mt-theme')||'dark'}catch(e){}if(t!=='auto')document.documentElement.dataset.theme=t;try{if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.dk='1'}catch(e){}
 window.mtAutoSeason=function(d){var y=d.getFullYear(),t=new Date(y,d.getMonth(),d.getDate()).getTime(),D=864e5;
 function win(ev,days){var e=ev.getTime();return t>=e-days*D&&t<=e}
 function easter(Y){var a=Y%19,b=Math.floor(Y/100),c=Y%100,dd=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-dd-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(Y,mo-1,da)}
@@ -288,7 +288,7 @@ label input,label textarea,label select{margin-top:4px}
 .gbtn{flex:none;display:flex;align-items:center;gap:8px;background:#fff;color:#1f1f1f;border-radius:999px;padding:0 16px;min-height:44px;font:600 15px Barlow;text-decoration:none;white-space:nowrap}
 .gbtn svg{width:18px;height:18px}
 html.mt-sa body{padding-top:env(safe-area-inset-top)}
-.gate{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:#121314;color:#f2f2f0}
+.gate{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#0c1a33 0%,#132650 60%,#1f3b73 100%);color:#f2f2f0}
 html.mt-land #land{display:flex;justify-content:flex-start}
 html.mt-land body>*:not(#land){display:none!important}
 html.mt-app:not(.mt-in) #login{display:flex}
@@ -296,12 +296,12 @@ html.mt-app:not(.mt-in) #login{display:flex}
 .gate h1{font:800 46px/1 "Barlow Condensed",sans-serif;margin:16px 0 6px;color:#fff}
 .gate .tag2{color:#b9bcc0;font-size:17px;max-width:340px;margin:0 auto}
 .gate .feat{display:grid;gap:10px;text-align:left;max-width:360px;width:100%;margin:22px auto}
-.gate .feat div{display:flex;gap:12px;align-items:center;background:#1d1f21;border:1px solid #2c2f32;border-radius:14px;padding:12px 14px;font-size:15px}
+.gate .feat div{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;font-size:15px}
 .gate .feat b{display:block;font:700 18px "Barlow Condensed",sans-serif;color:#fff}
-.gate .feat i{flex:none;width:36px;height:36px;border-radius:10px;background:#24467f;display:grid;place-items:center;font-style:normal;font:800 18px "Barlow Condensed",sans-serif;color:#fff}
-.gate .big{width:100%;max-width:360px;min-height:58px;border-radius:16px;background:#24467f;color:#fff;font:700 22px "Barlow Condensed",sans-serif}
+.gate .feat i{flex:none;width:36px;height:36px;border-radius:10px;background:#8fb0ee;color:#0c1a33!important;display:grid;place-items:center;font-style:normal;font:800 18px "Barlow Condensed",sans-serif;color:#fff}
+.gate .big{width:100%;max-width:360px;min-height:58px;border-radius:16px;background:#fff;color:#12264d;font:700 22px "Barlow Condensed",sans-serif}
 .gate .big:disabled{opacity:.6}
-.gate .steps{max-width:360px;width:100%;text-align:left;background:#1d1f21;border-radius:14px;padding:14px 16px;margin-top:12px;font-size:15px;display:none}
+.gate .steps{max-width:360px;width:100%;text-align:left;background:rgba(255,255,255,.07);border-radius:14px;padding:14px 16px;margin-top:12px;font-size:15px;display:none}
 .gate .steps ol{margin:6px 0 0;padding-left:20px}.gate .steps li{margin:6px 0}
 .gate .steps.on{display:block}
 .gate .web{color:#9a9ea3;font-size:14px;margin-top:14px;text-decoration:underline;min-height:44px}
@@ -447,6 +447,25 @@ html[data-season=halloween] .pri,html[data-season=halloween] .days button.on{bac
 .cbar #gprev:empty{display:none}
 .cbar #gprev img{max-height:110px;border-radius:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+:root{--m0:var(--line);--m1:color-mix(in srgb,var(--acc) 35%,var(--card));--m2:color-mix(in srgb,var(--acc) 68%,var(--card));--m3:var(--acc);--mn:color-mix(in srgb,var(--line) 55%,var(--bg))}
+/* ===== visual azul-marinho (igual ao card do Stories) ===== */
+html[data-dk]{--m0:#263f6e;--m1:#4a6fb3;--m2:#86a8ec;--m3:#e4edff;--mn:#162a50}
+html[data-dk]{color-scheme:dark;--bg:#0c1a33;--card:#172b52;--ink:#fff;--mut:#a9bbdf;--line:#2a4373;--acc2:#1b3260;--ok:#5fd49a}
+html[data-dk]:not([data-season]){--acc:#8fb0ee}
+html[data-dk] body{background:linear-gradient(180deg,#0c1a33 0%,#132650 60%,#1f3b73 100%) fixed!important;background-color:#0c1a33!important}
+html[data-dk] .sub,html[data-dk] #week{color:var(--mut)}
+html[data-dk]:not([data-season]) .pri,html[data-dk]:not([data-season]) .days button.on,html[data-dk]:not([data-season]) .set.ok,html[data-dk]:not([data-season]) .cbar .send,html[data-dk]:not([data-season]) .cm.me .bb,html[data-dk]:not([data-season]) .timer button,html[data-dk]:not([data-season]) #upd{background:#fff!important;color:#12264d!important;border-color:#fff!important}
+html[data-dk]:not([data-season]) .av,html[data-dk]:not([data-season]) .badge,html[data-dk]:not([data-season]) .cal .d.w,html[data-dk]:not([data-season]) .st.l,html[data-dk]:not([data-season]) .pod .p1{color:#0c1a33}
+html[data-dk]:not([data-season]) .adt{background:linear-gradient(160deg,#1f3b73,#0c1a33);color:#fff}
+html[data-dk] .days button.on small{color:inherit;opacity:.75}
+html[data-dk] .tabs{background:color-mix(in srgb,#0c1a33 88%,transparent)!important}
+html[data-dk] .ov{background:#050c1acc}
+html[data-dk] .tcard{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+html[data-dk] .dstat div,html[data-dk] .wu{background:rgba(255,255,255,.07)}
+html[data-dk] .tcard small,html[data-dk] .dayhead h2+.sub{letter-spacing:.06em}
+html[data-dk] .seg{background:rgba(255,255,255,.06)}
+html[data-dk] .seg button.on{background:#fff;color:#12264d}
 </style>
 </head>
 <body>
@@ -810,9 +829,9 @@ function muscleWeek(){
   return {out,last,plan};
 }
 const mLvl=v=>v<=0?0:v<6?1:v<10?2:3;
-const mFill=l=>['var(--line)','color-mix(in srgb,var(--acc) 35%,var(--card))','color-mix(in srgb,var(--acc) 68%,var(--card))','var(--acc)'][l];
+const mFill=l=>'var(--m'+l+')';
 function bodySVG(side,W){
-  const f=k=>`fill="${mFill(mLvl(W[k]))}"`,nt='fill="var(--line)" opacity=".55"',st='stroke="var(--bg)" stroke-width="1.6"';
+  const f=k=>`fill="${mFill(mLvl(W[k]))}"`,nt='fill="var(--mn)"',st='stroke="var(--bg)" stroke-width="1.6"';
   const common=`<ellipse cx="60" cy="18" rx="11" ry="13" ${nt}/><rect x="54" y="29" width="12" height="9" rx="3" ${nt}/>
    <ellipse cx="27" cy="96" rx="6" ry="15" ${nt}/><ellipse cx="93" cy="96" rx="6" ry="15" ${nt}/><circle cx="25" cy="117" r="5" ${nt}/><circle cx="95" cy="117" r="5" ${nt}/>
    <circle cx="52" cy="176" r="5" ${nt}/><circle cx="68" cy="176" r="5" ${nt}/><ellipse cx="50" cy="231" rx="7" ry="4" ${nt}/><ellipse cx="70" cy="231" rx="7" ry="4" ${nt}/>
@@ -1921,15 +1940,15 @@ function songSheet(){
 }
 
 /* ===== configurações ===== */
-function themeNow(){try{return localStorage.getItem('mt-theme')||'auto'}catch(e){return 'auto'}}
+function themeNow(){try{return localStorage.getItem('mt-theme')||'dark'}catch(e){return 'dark'}}
 function applyTheme(t){try{localStorage.setItem('mt-theme',t)}catch(e){}if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
-  const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#121314':'#f1f0ec'}
+  const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);if(dark)document.documentElement.dataset.dk='1';else delete document.documentElement.dataset.dk;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0c1a33':'#f1f0ec'}
 applyTheme(themeNow());
 function settingsSheet(){
   const t=themeNow();
   sheet(`<h2>Configurações</h2>
   <div class="sub">Tema</div>
-  <div class="seg" style="margin:6px 0 16px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>`<button data-th="${o[0]}" class="${t===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>
+  <div class="seg" style="margin:6px 0 16px">${[['dark','Azul-marinho'],['light','Claro'],['auto','Automático']].map(o=>`<button data-th="${o[0]}" class="${t===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>
   <div class="hist" style="margin:-8px 0 12px">Automático segue o modo do seu celular.</div>
   <button class="setl" data-s="me"><span>Meu perfil</span><small>como os amigos me veem ›</small></button>
   <button class="setl" data-s="song"><span>Música do treino</span><small>${spOk(S.cfg.song)?'🎵 definida':'escolher'} ›</small></button>
