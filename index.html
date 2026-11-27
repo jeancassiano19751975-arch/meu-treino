@@ -448,9 +448,9 @@ html[data-season=halloween] .pri,html[data-season=halloween] .days button.on{bac
 .cbar #gprev img{max-height:110px;border-radius:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-:root{--m0:var(--line);--m1:color-mix(in srgb,var(--acc) 35%,var(--card));--m2:color-mix(in srgb,var(--acc) 68%,var(--card));--m3:var(--acc);--mn:color-mix(in srgb,var(--line) 55%,var(--bg));--mst:var(--bg)}
+:root{--msf:var(--card);--mol:#9aa6b8;--m0:#5d7090;--m1:#e79aa3;--m2:#e5535f;--m3:#e0263a}
 /* ===== visual azul-marinho (igual ao card do Stories) ===== */
-html[data-dk]{--m0:#2a4576;--m1:#4a6fb3;--m2:#86a8ec;--m3:#e4edff;--mn:#1a2f57;--mst:#0f1f3f}
+html[data-dk]{--msf:#152a52;--mol:#7d95c4;--m0:#4b6489;--m1:#c06a78;--m2:#e5535f;--m3:#ff3b4e}
 html[data-dk]{color-scheme:dark;--bg:#0c1a33;--card:#172b52;--ink:#fff;--mut:#a9bbdf;--line:#2a4373;--acc2:#1b3260;--ok:#5fd49a}
 html[data-dk]:not([data-season]){--acc:#8fb0ee}
 html[data-dk] body{background:linear-gradient(180deg,#0c1a33 0%,#132650 60%,#1f3b73 100%) fixed!important;background-color:#0c1a33!important}
@@ -831,51 +831,46 @@ function muscleWeek(){
 const mLvl=v=>v<=0?0:v<6?1:v<10?2:3;
 const mFill=l=>'var(--m'+l+')';
 function bodySVG(side,W){
-  const C={mn:"var(--mn)",m0:"var(--m0)",m1:"var(--m1)",m2:"var(--m2)",m3:"var(--m3)",bg:"var(--mst)"};
-  // C: {mn, m0..m3, bg}
+  const C={sf:"var(--msf)",ol:"var(--mol)",m0:"var(--m0)",m1:"var(--m1)",m2:"var(--m2)",m3:"var(--m3)"};
   const lv=k=>{const v=W[k]||0;return v<=0?0:v<6?1:v<10?2:3};
-  const P=(d,k)=>`<path d="${d}" fill="${k?C['m'+lv(k)]:C.mn}"/>`;
-  const E=(cx,cy,rx,ry,k)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${k?C['m'+lv(k)]:C.mn}"/>`;
+  const col=k=>k==='x'?C.m0:C['m'+lv(k)];
+  const P=(d,k)=>`<path d="${d}" fill="${col(k)}"/>`;
   const mir=h=>`<g>${h}</g><g transform="matrix(-1 0 0 1 200 0)">${h}</g>`;
-  let half='',mid='';
-  // comuns
-  const hand=E(33,246,8,15)+P('M37 162 Q28 184 27 214 Q29 230 38 232 Q45 208 51 184 Q54 170 52 160 Q45 167 37 162 Z');
-  const foot=P('M68 410 Q64 424 72 431 L92 431 Q94 420 88 410 Z');
-  const knee=E(79,337,9,8);
+  const SIL='M90 54 L88 68 Q76 72 64 76 Q44 80 37 92 Q31 106 32 124 Q30 144 30 160 Q24 182 22 206 Q22 220 25 230 Q18 240 17 254 Q19 267 28 267 Q38 264 42 248 Q42 236 39 230 Q44 210 50 186 Q54 170 55 156 Q57 136 59 122 Q64 140 66 158 Q68 178 70 192 Q65 204 62 218 Q54 250 56 290 Q58 316 66 336 Q62 356 64 384 Q66 400 70 410 Q64 420 66 430 Q72 436 92 434 Q96 426 91 412 Q88 404 89 392 Q92 366 90 344 Q91 334 92 326 Q97 296 98 268 L100 244';
+  const silFill=mir(`<path d="${SIL} L100 54 Z" fill="${C.sf}"/>`);
+  const silLine=mir(`<path d="${SIL}" fill="none" stroke="${C.ol}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`);
+  const head=`<ellipse cx="100" cy="32" rx="16" ry="20" fill="${C.sf}" stroke="${C.ol}" stroke-width="1.3"/>`;
+  let half='';
+  const fore=P('M33 166 Q27 186 27 210 Q29 224 33 228 Q36 204 40 184 Q42 172 41 162 Z','x')+P('M43 162 Q45 176 42 196 Q38 214 35 228 Q40 228 42 222 Q46 202 50 184 Q53 170 52 158 Q48 163 43 162 Z','x');
   if(side==='f'){
-    mid=E(100,32,17,21)+P('M90 52 L110 52 L112 70 L88 70 Z');
-    half=P('M90 60 Q80 70 62 77 Q70 82 76 83 Q86 77 92 71 Z','trapezio')
-      +P('M60 78 Q44 80 38 97 Q35 112 41 124 Q49 111 57 101 Q65 90 74 84 Z','ombros')
-      +P('M98 84 L98 125 Q86 133 70 129 Q57 123 56 108 Q60 92 75 84 Q87 80 98 84 Z','peito')
-      +P('M42 126 Q35 141 37 158 Q44 167 52 159 Q58 140 57 113 Q50 117 42 126 Z','biceps')+hand
-      +P('M68 132 Q63 162 68 194 L82 198 Q79 162 82 135 Q75 136 68 132 Z','abdomen')
-      +`<rect x="85" y="131" width="13" height="18" rx="4" fill="${C['m'+lv('abdomen')]}"/><rect x="85" y="152" width="13" height="18" rx="4" fill="${C['m'+lv('abdomen')]}"/><rect x="85" y="173" width="13" height="18" rx="4" fill="${C['m'+lv('abdomen')]}"/>`
-      +P('M85 194 L98 194 L98 224 Q90 218 85 206 Z','abdomen')
-      +P('M68 198 Q70 214 84 226 L98 231 L98 226 Q88 218 82 201 Z')
-      +P('M66 212 Q50 250 57 296 Q62 320 73 326 L77 300 Q75 262 76 226 Q72 220 66 214 Z','quadriceps')
-      +P('M78 228 Q82 262 81 300 L79 321 Q87 312 89 292 Q92 258 86 234 Z','quadriceps')
-      +P('M89 296 Q95 306 93 322 Q87 333 79 330 Q87 316 89 296 Z','quadriceps')
-      +P('M87 234 Q97 240 98 252 Q97 278 91 290 Q91 258 87 234 Z')
-      +knee
-      +P('M70 346 Q61 372 66 402 L74 405 Q72 376 77 350 Q74 346 70 346 Z','panturrilha')
-      +P('M78 350 Q81 380 78 405 L87 405 Q90 376 88 346 Q83 345 78 350 Z')+foot;
+    half=P('M90 62 Q80 71 64 77 Q71 82 77 83 Q87 77 92 72 Z','trapezio')
+      +P('M62 79 Q46 82 40 97 Q37 111 42 123 Q49 111 57 101 Q65 91 74 85 Z','ombros')
+      +P('M98 85 L98 124 Q86 132 71 128 Q59 122 58 108 Q62 93 76 86 Q87 81 98 85 Z','peito')
+      +P('M43 127 Q37 141 38 157 Q44 165 51 158 Q57 141 57 114 Q50 118 43 127 Z','biceps')+fore
+      +P('M66 133 Q63 162 68 192 L81 197 Q78 162 81 136 Q74 137 66 133 Z','abdomen')
+      +`<rect x="85" y="131" width="12.5" height="18" rx="4" fill="${col('abdomen')}"/><rect x="85" y="152" width="12.5" height="18" rx="4" fill="${col('abdomen')}"/><rect x="85" y="173" width="12.5" height="18" rx="4" fill="${col('abdomen')}"/>`
+      +P('M85 194 L97.5 194 L97.5 226 Q89 219 85 206 Z','abdomen')
+      +P('M65 214 Q52 250 58 294 Q62 318 72 326 L76 300 Q74 262 75 226 Q71 220 65 214 Z','quadriceps')
+      +P('M78 229 Q82 262 81 300 L79 320 Q87 312 89 292 Q92 258 86 234 Z','quadriceps')
+      +P('M89 296 Q95 306 93 322 Q87 332 79 329 Q87 316 89 296 Z','quadriceps')
+      +P('M88 234 Q97 240 97.5 252 Q97 276 91 288 Q91 258 88 234 Z','x')
+      +P('M68 346 Q61 372 66 400 L73 404 Q71 376 76 350 Q72 346 68 346 Z','panturrilha')
+      +P('M78 350 Q81 380 78 404 L86 404 Q89 376 87 346 Q82 345 78 350 Z','x');
   }else{
-    mid=E(100,32,17,21)+P('M90 52 L110 52 L112 66 L88 66 Z');
-    half=P('M100 56 L100 152 Q93 132 84 106 Q76 92 61 80 Q80 72 92 60 Z','trapezio')
-      +P('M60 78 Q44 80 38 97 Q35 112 41 124 Q49 111 57 101 Q65 90 74 84 Z','ombros')
-      +P('M64 92 Q60 108 66 120 Q78 118 86 106 Q78 95 64 92 Z','costas')
-      +P('M62 122 Q57 144 65 168 Q75 190 92 198 L97 172 Q91 142 86 112 Q76 124 62 122 Z','costas')
-      +P('M40 104 Q33 124 37 150 Q44 163 52 157 Q57 136 57 112 Q48 103 40 104 Z','triceps')+hand
-      +P('M93 162 L98 160 L98 214 Q90 212 86 201 Q88 180 93 162 Z','lombar')
-      +P('M98 214 Q78 206 66 222 Q59 245 69 263 Q84 271 98 263 Z','gluteos')
-      +P('M66 266 Q56 297 64 324 L78 329 Q81 297 80 271 Q73 272 67 268 Z','posterior')
-      +P('M83 271 Q85 297 83 327 L92 327 Q97 297 94 266 Q89 271 83 271 Z','posterior')
-      +knee
-      +P('M68 342 Q59 362 65 386 Q72 394 79 387 Q81 362 79 343 Z','panturrilha')
-      +P('M81 343 Q84 363 82 386 Q89 391 93 380 Q97 360 89 341 Z','panturrilha')
-      +P('M70 389 Q72 401 76 409 L85 409 Q87 399 89 385 Q81 394 70 389 Z')+foot;
+    half=P('M99 56 L99 150 Q92 131 84 107 Q76 93 62 81 Q80 73 91 62 Z','trapezio')
+      +P('M62 79 Q46 82 40 97 Q37 111 42 123 Q49 111 57 101 Q65 91 74 85 Z','ombros')
+      +P('M65 93 Q61 108 67 119 Q78 117 85 106 Q78 96 65 93 Z','costas')
+      +P('M62 123 Q58 145 66 168 Q75 189 91 197 L96 172 Q90 143 85 113 Q76 125 62 123 Z','costas')
+      +P('M41 105 Q34 124 38 149 Q44 161 51 156 Q56 136 56 113 Q48 104 41 105 Z','triceps')+fore
+      +P('M93 161 L98.5 159 L98.5 213 Q90 211 86 201 Q88 180 93 161 Z','lombar')
+      +P('M98.5 215 Q79 207 67 222 Q60 245 70 262 Q84 270 98.5 263 Z','gluteos')
+      +P('M66 267 Q57 297 64 323 L77 328 Q80 297 79 271 Q72 271 66 267 Z','posterior')
+      +P('M82 271 Q84 297 82 326 L91 326 Q96 297 94 266 Q88 271 82 271 Z','posterior')
+      +P('M68 343 Q60 362 65 385 Q72 393 78 386 Q80 362 78 344 Z','panturrilha')
+      +P('M80 344 Q83 363 81 386 Q88 391 92 380 Q95 360 88 342 Z','panturrilha')
+      +P('M70 389 Q72 400 75 407 L85 407 Q87 398 88 386 Q80 394 70 389 Z','x');
   }
-  return `<svg viewBox="0 0 200 440" role="img" aria-label="${side==='f'?'Músculos da frente':'Músculos das costas'}"><g stroke="${C.bg}" stroke-width="1.6" stroke-linejoin="round">${mir(half)}${mid}</g></svg>`;
+  return `<svg viewBox="0 0 200 440" role="img" aria-label="${side==='f'?'Músculos da frente':'Músculos das costas'}">${silFill}<g stroke="${C.sf}" stroke-width="2" stroke-linejoin="round">${mir(half)}</g>${silLine}${head}</svg>`;
 }
 function renderCorpo(){
   const {out,last}=muscleWeek(),r1=v=>Math.round(v*10)/10;
