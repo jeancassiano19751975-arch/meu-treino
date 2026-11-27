@@ -355,7 +355,7 @@ h1#hello{font-size:30px;margin-top:2px;letter-spacing:-.01em}
 .ov{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .pri{box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 35%,transparent)}
 /* barra de baixo estilo app */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:0;border-top:1px solid var(--line);
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border:0;border-top:1px solid var(--line);
   background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:14px;min-height:54px;font:600 11px Barlow,sans-serif;color:var(--mut);position:relative;transition:color .2s}
 .tabs button svg{width:24px;height:24px;transition:transform .2s}
@@ -503,7 +503,7 @@ html[data-dk] .seg button.on{background:#fff;color:#12264d}
     <div><div class="sub" id="week"></div><h1 id="hello">Meu treino</h1></div>
     <div style="display:flex;gap:2px;align-items:center"><button class="ghost" id="reset" hidden>Zerar semana</button><button id="cfgBtn" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </div>
-  <nav class="tabs" id="tabs" aria-label="Seções"><button data-t="treino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Treino</span></button><button data-t="evo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg><span>Evolução</span></button><button data-t="corpo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2.5"/><path d="M5 9h14M12 9v6M9 21l3-6 3 6"/></svg><span>Corpo</span></button><button data-t="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.3 2.6 3.8 5.2"/></svg><span>Amigos</span><span id="bdg"></span></button><button data-t="guilda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Guilda</span><span id="gbdg"></span></button></nav>
+  <nav class="tabs" id="tabs" aria-label="Seções"><button data-t="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Hoje</span></button><button data-t="treino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Semana</span></button><button data-t="evo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg><span>Evolução</span></button><button data-t="corpo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2.5"/><path d="M5 9h14M12 9v6M9 21l3-6 3 6"/></svg><span>Corpo</span></button><button data-t="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.3 2.6 3.8 5.2"/></svg><span>Amigos</span><span id="bdg"></span></button><button data-t="guilda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Guilda</span><span id="gbdg"></span></button></nav>
   <div id="trHead">
     <div class="seg" id="mode" hidden><button data-m="std">Padrão</button><button data-m="opt">Otimizar tempo</button></div>
     <nav class="days" id="days" aria-label="Dias da semana"></nav>
@@ -561,7 +561,7 @@ const seed=()=>({v:1,days:[
  {name:'Descanso',ex:[]}
 ],hist:{},log:[],body:[]});
 
-let S=null,cur=new Date().getDay(),open=null,tab='treino',sel=null,ref=null,saveT=null,calOff=0,evoEx=null,bodyM='peso';
+let S=null,cur=new Date().getDay(),open=null,tab='hoje',sel=null,ref=null,saveT=null,calOff=0,evoEx=null,bodyM='peso';
 const LS='treino-v1';
 try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!S||!S.days)S=seed();
@@ -654,11 +654,12 @@ function chart(vals){
 /* ===== render geral ===== */
 function render(){
   $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  if(tab==='hoje'){const td=new Date().getDay();cur=hojeCur!=null&&hojeDate===dkey(Date.now())?hojeCur:td}
   $('trHead').style.display=tab==='treino'?'':'none';
-  {const dd=S.days[cur];$('bar').style.display=tab==='treino'&&S.cfg.mode!=='opt'&&dd.ex.length&&(dd.t0||dd.ex.some(doneN))?'':'none'}
+  {const dd=S.days[cur];$('bar').style.display=(tab==='treino'||tab==='hoje')&&S.cfg.mode!=='opt'&&dd.ex.length&&(dd.t0||dd.ex.some(doneN))?'':'none'}
   $('week').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
   $('hello').textContent=hello();
-  if(tab==='treino')renderTreino();else if(tab==='evo')renderEvo();else if(tab==='corpo')renderCorpo();else if(tab==='guilda')renderGuild();else renderAmigos();
+  if(tab==='treino'||tab==='hoje')renderTreino();else if(tab==='evo')renderEvo();else if(tab==='corpo')renderCorpo();else if(tab==='guilda')renderGuild();else renderAmigos();
   renderFeed();
 }
 function renderTreino(){
@@ -670,16 +671,19 @@ function renderTreino(){
   $('reset').style.visibility=opt?'hidden':'visible';
   const tot=ex.reduce((a,e)=>a+e.sets,0),dn=ex.reduce((a,e)=>a+doneN(e),0);
   const vol=ex.reduce((a,e)=>a+e.kg*e.done.filter(Boolean).reduce((x,y)=>x+y,0),0);
-  const started=!!d.t0||ex.some(doneN),pre=ex.length&&(opt||!started),fz=cur===t&&trainedToday()&&!started;
+  const started=!!d.t0||ex.some(doneN),isH=tab==='hoje'||cur===t,pre=ex.length&&(opt||!started),fz=isH&&trainedToday()&&!started;
   let P=null;if(opt&&ex.length){P=restFor(buildSteps(ex),ex,0,S.cfg.target*60)}
   let h='';
   if(pre){const sets=ex.reduce((a,e)=>a+e.sets,0),est=opt?Math.round((P.fixed+P.n*P.rest)/60):Math.round(ex.reduce((a,e)=>a+e.sets*(45+(+e.rest||60)),0)/60+ex.length*1.5);
     const warn=opt&&P.raw<S.cfg.minRest&&P.n?`<div class="warn" style="margin-top:8px">Não cabe em ${S.cfg.target} min. Tire algum exercício ou aumente o tempo.</div>`:'';
-    h+=`<div class="tcard"><div class="tl"><small>${fz?'TREINO DE HOJE FEITO ✅':cur===t?'TREINO DE HOJE':'TREINO DE '+DNF[cur].toUpperCase()}</small><button class="dname" data-a="rename">${esc(d.name)} <i>✎</i></button><span>${ex.length} exercícios · ${sets} séries · ~${est} min${opt?` · <a data-a="cfg">ajustar</a>`:''}</span>${warn}</div><button class="${fz?'sec':'pri'}" data-a="today">${fz?'Repetir':'Começar'}</button></div>`}
+    h+=`<div class="tcard"><div class="tl"><small>${tab!=='hoje'?'TREINO DE '+DNF[cur].toUpperCase()+(cur===t?' · HOJE':''):fz?'TREINO DE HOJE FEITO ✅':'TREINO DE HOJE'+(cur!==t?' · '+DNF[cur].toUpperCase():'')}</small><button class="dname" data-a="rename">${esc(d.name)} <i>✎</i></button><span>${ex.length} exercícios · ${sets} séries · ~${est} min${opt?` · <a data-a="cfg">ajustar</a>`:''}${tab==='hoje'?` · <a data-a="troca">trocar</a>`:''}</span>${warn}</div>${tab==='hoje'?`<button class="${fz?'sec':'pri'}" data-a="today">${fz?'Repetir':'Começar'}</button>`:''}</div>`}
   else h+=`<div class="dayhead"><button class="dname" data-a="rename"><h2>${esc(d.name)}</h2><i>✎</i></button>${started?'<button class="ghost del" data-a="cancelT">Cancelar treino</button>':''}</div>`;
   P=null;
   if(ex.length&&!opt&&!pre)h+=`<div class="prog"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="stat"><span>${dn} de ${tot} séries</span><span>Volume ${Math.round(vol).toLocaleString('pt-BR')} kg</span></div>`;
   if(opt&&ex.length)P=restFor(buildSteps(ex),ex,0,S.cfg.target*60);
+  if(tab==='hoje'&&!ex.length){const any=[1,2,3,4,5,6,0].some(i=>S.days[i].ex.length);
+    $('main').innerHTML=`<div class="empty" style="padding-top:40px"><div style="font-size:44px">😴</div><b style="font-size:20px;color:var(--ink)">Hoje é dia de descanso</b><br>${any?'Quer treinar mesmo assim? Escolha um treino da semana.':'Monte seu treino na aba Semana.'}</div>
+    <div class="row" style="margin-top:8px">${any?'<button class="pri" data-a="troca">Treinar hoje</button>':''}<button class="sec" data-a="semana">Ver a semana</button></div>`;return}
   if(!ex.length)h+=`<div class="empty">${/descanso/i.test(d.name)?'Dia de descanso 😴':'Nenhum exercício neste dia.'}</div>`;
   h+=ex.map((e,i)=>{
     const all=doneN(e)>=e.sets,lk=e.link&&i<ex.length-1,lk2=i>0&&ex[i-1].link,t=tgt(e);
@@ -762,11 +766,12 @@ function lbSheet(x){
 }
 const TUT=[
   [null,'Bem-vindo{n} 👋','Vou te mostrar o app rapidinho. Leva menos de 1 minuto.'],
-  ['#days','Dias da semana','Toque num dia pra ver o treino dele. O dia de hoje já vem selecionado.'],
-  ['.tcard','Treino do dia','Toque no nome pra renomear e em Começar pra treinar. Uma vez por dia o app sugere um aquecimento antes.'],
+  ['.tcard','Treino de hoje','A aba Hoje abre direto no treino do dia. Toque em Começar pra treinar. Uma vez por dia o app sugere um aquecimento antes.'],
   ['.exh','Abra um exercício','Toque no exercício destacado pra abrir.',1],
   ['.ex.open .sets','Séries','Toque no círculo quando terminar cada série. Depois é só escolher quantas repetições você fez.'],
   ['.ex.open .lbv','Peso','Ajuste o peso nos botões do lado. Tocando no número, você converte anilhas de libra pra kg.'],
+  ['[data-t="treino"]','Semana','Toque em Semana: é onde você monta e edita o treino de cada dia.',1],
+  ['#days','Dias da semana','Escolha o dia pra ver e editar o treino dele.'],
   ['[data-t="corpo"]','Aba Corpo','Toque em Corpo pra ver.',1],
   ['.body2','Músculos da semana','Os músculos que você treinou na semana ficam vermelhos. Mais embaixo ficam suas medidas.'],
   ['[data-t="amigos"]','Amigos','Toque em Amigos.',1],
@@ -784,14 +789,20 @@ const NEWS=[
   ['#cfgBtn','Modo de treino','Padrão ou Otimizar tempo agora fica nas Configurações, junto com aquecimento e tema.'],
   [null,'Mais duas coisas','Ao finalizar, toque em Postar nos Stories. E se começar sem querer, é só tocar em Cancelar treino.']
 ];
-const TUT_V=2;
+const NEWS3=[
+  [null,'Novidade 🎉','O app ganhou uma aba só pro treino do dia.'],
+  ['[data-t="hoje"]','Aba Hoje','Abre direto no treino de hoje. Se quiser fazer outro treino, toque em "trocar" no card.'],
+  ['[data-t="treino"]','Aba Semana','Toque em Semana: é aqui que você monta e edita os treinos de cada dia.',1],
+  ['#days','Dias da semana','Escolha o dia pra ver e editar. Pra treinar, é só voltar na aba Hoje.']
+];
+const TUT_V=3;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
 function showTut(k,L){
   L=L||TUT;const T=$('tut'),vis=q=>{const e=document.querySelector(q);if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
   while(k<L.length&&L[k][0]&&!vis(L[k][0]))k++;
-  if(k>=L.length){endTut();if(tab!=='treino'){tab='treino';open=null;render();window.scrollTo(0,0)}return}
+  if(k>=L.length){endTut();if(tab!=='hoje'){tab='hoje';open=null;render();window.scrollTo(0,0)}return}
   const [sel,h,p,tap]=L[k],el=sel&&document.querySelector(sel),hole=T.querySelector('.th'),box=T.querySelector('.tb');
   T.classList.add('on');T.querySelector('h3').textContent=h.replace('{n}',S.cfg.nick?', '+S.cfg.nick:'');T.querySelector('p').textContent=p;T.querySelector('.tn').textContent=(k+1)+' de '+L.length;
   T.querySelector('.tf span:last-child').textContent=tap?'👆 Toque no destaque':'Toque na tela pra continuar';
@@ -810,7 +821,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const L=tutLv()>=1?NEWS:TUT;if(tab!=='treino'){tab='treino';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),L=lv>=2?NEWS3:lv>=1?NEWS.concat(NEWS3.slice(1)):TUT;if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos ===== */
 const MUS=[['peito','Peito'],['costas','Costas'],['ombros','Ombros'],['trapezio','Trapézio'],['biceps','Bíceps'],['triceps','Tríceps'],['abdomen','Abdômen'],['lombar','Lombar'],['gluteos','Glúteos'],['quadriceps','Quadríceps'],['posterior','Posterior'],['panturrilha','Panturrilha']];
@@ -884,7 +895,7 @@ function renderCorpo(){
 /* ===== aquecimento (1x por dia) ===== */
 const r25=v=>Math.max(0,Math.round(v/2.5)*2.5);
 function wuEx(){return S.days[cur].ex.find(e=>e.kg>=20&&!/min/i.test(e.reps))}
-function wuNeed(){return S.cfg.wu!==false&&cur===new Date().getDay()&&S.cfg.wuDay!==dkey(Date.now())&&!trainedToday()&&!S.days[cur].ex.some(doneN)&&!!wuEx()}
+function wuNeed(){return S.cfg.wu!==false&&(tab==='hoje'||cur===new Date().getDay())&&S.cfg.wuDay!==dkey(Date.now())&&!trainedToday()&&!S.days[cur].ex.some(doneN)&&!!wuEx()}
 function wuSheet(go){
   const e=wuEx(),done=()=>{S.cfg.wuDay=dkey(Date.now());save()};
   sheet(`<h2>Aquecimento 🔥</h2><div class="sub">Antes de <b>${esc(e.name)}</b> (${fmtKg(e.kg)} kg):</div>
@@ -903,6 +914,10 @@ function todayCard(){
   const sets=ex.reduce((a,e)=>a+e.sets,0),est=S.cfg.mode==='opt'?S.cfg.target:Math.round(ex.reduce((a,e)=>a+e.sets*(45+(+e.rest||60)),0)/60+ex.length*1.5);
   return `<div class="tcard"><div class="tl"><small>TREINO DE HOJE</small><b>${esc(d.name)}</b><span>${ex.length} exercícios · ${sets} séries · ~${est} min</span></div><button class="pri" data-a="today">Começar</button></div>`;
 }
+let hojeCur=null,hojeDate='';
+function trocaHoje(){const t=new Date().getDay(),o=[1,2,3,4,5,6,0].filter(i=>S.days[i].ex.length);
+  sheet(`<h2>Qual treino você vai fazer hoje?</h2><div class="sub">Só muda o treino de hoje. A semana continua igual.</div>${o.map(i=>`<button class="setl" data-hd="${i}"><span>${esc(S.days[i].name)}<br><small style="color:var(--mut)">${DNF[i]}${i===t?' · treino de hoje':''} · ${S.days[i].ex.length} exercícios</small></span><small>${i===cur?'✓':'›'}</small></button>`).join('')}<div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
+  $('sheet').querySelectorAll('[data-hd]').forEach(b=>b.onclick=()=>{hojeCur=+b.dataset.hd;hojeDate=dkey(Date.now());open=null;closeSheet();render()})}
 const DNF=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 function exAct(a,i){const b=document.createElement('button');b.dataset.a=a;b.dataset.i=i;b.hidden=true;$('main').appendChild(b);b.click();b.remove()}
 function moreSheet(i){const e=S.days[cur].ex[i],n=S.days[cur].ex.length;
@@ -1022,6 +1037,8 @@ $('main').onclick=e=>{
   const a=b.dataset.a,i=+b.dataset.i,list=S.days[cur].ex,x=list[i];
   if(a==='today'){todayStart();return}
   if(a==='add'){exSheet(null);return}
+  if(a==='troca'){trocaHoje();return}
+  if(a==='semana'){tab='treino';render();window.scrollTo(0,0);return}
   if(a==='cancelT'){confirmSheet('Cancelar o treino de agora? As séries marcadas serão desmarcadas e nada vai pro histórico.',()=>{const dd=S.days[cur];delete dd.t0;dd.ex.forEach(e=>e.done=[]);sel=null;open=null;$('timer').classList.remove('on');change();toast('Treino cancelado')},'Cancelar treino');return}
   if(a==='more'){moreSheet(i);return}
   if(a==='toggle'){open=open===x.id?null:x.id;render()}
@@ -1693,7 +1710,7 @@ async function gAction(a,b){
 }
 
 /* ===== montagem de treino com IA ===== */
-let SMP=null;try{claude.use('sample').then(s=>{SMP=s;if(tab==='treino')render();if(s)setTimeout(welcome,900)}).catch(()=>{})}catch(e){}
+let SMP=null;try{claude.use('sample').then(s=>{SMP=s;if(tab==='treino'||tab==='hoje')render();if(s)setTimeout(welcome,900)}).catch(()=>{})}catch(e){}
 const AIQ=[
  {k:'obj',t:'Qual é o seu objetivo?',o:['Hipertrofia (ganhar músculo)','Cutting (secar/definir)','Bulking (ganhar massa)','Força','Recomposição corporal','Resistência','Saúde e condicionamento']},
  {k:'nivel',t:'Há quanto tempo você treina?',o:['Iniciante (menos de 6 meses)','Intermediário (6 meses a 2 anos)','Avançado (mais de 2 anos)']},
@@ -1880,7 +1897,7 @@ async function checkProofs(force){
 }
 
 /* ===== arrastar pros lados pra trocar de aba ===== */
-{const TABS=['treino','evo','corpo','amigos','guilda'];let sx=null,sy=0,t0=0;
+{const TABS=['hoje','treino','evo','corpo','amigos','guilda'];let sx=null,sy=0,t0=0;
   document.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('.days,.opts,.seg,.chips,.sets,input,textarea,select,.cal,.chart,.mi,#gList img')||$('ov').classList.contains('on')||$('ad').classList.contains('on')||$('pv').classList.contains('on')||document.documentElement.classList.contains('mt-land')){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;t0=Date.now()},{passive:true});
   document.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
     if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8||Date.now()-t0>700)return;
