@@ -1712,12 +1712,13 @@ function settingsSheet(){
   ${S.prevDays&&S.cfg.aiAt&&Date.now()-S.cfg.aiAt<3*DAY?'<button class="setl" data-s="aiundo"><span>Voltar pro treino anterior</span><small>›</small></button>':''}
   <button class="setl" data-s="bk"><span>Backups do treino</span><small>›</small></button>
   <button class="setl" data-s="reset"><span>Desmarcar séries da semana</span><small>›</small></button>
+  <button class="setl del" data-s="wipe"><span>Zerar meus dados</span><small>›</small></button>
   <button class="setl del" data-s="out"><span>Sair da conta</span><small>›</small></button>
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
   $('sheet').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);settingsSheet()});
   $('sheet').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;
     if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
-    else if(k==='bk')backupsSheet();else if(k==='season')seasonSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
+    else if(k==='bk')backupsSheet();else if(k==='season')seasonSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();else if(k==='wipe')wipeSheet();
     else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();else if(k==='aiundo')aiUndo();
     else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
 }
@@ -1731,9 +1732,17 @@ const SAMPLE=['Supino reto','Puxada frontal','Agachamento livre','Desenvolviment
 function isSample(days){const n=new Set();(days||[]).forEach(d=>(d.ex||[]).forEach(e=>n.add(e.name)));return SAMPLE.every(x=>n.has(x))&&n.size<=26}
 function richness(x){return (x.log||[]).length*5+Object.values(x.hist||{}).reduce((a,h)=>a+h.length,0)+(x.body||[]).length+(x.days||[]).reduce((a,d)=>a+(d.ex||[]).length,0)}
 function unionBy(a,b,key,pick){const m=new Map();[...(a||[]),...(b||[])].forEach(x=>{if(!x)return;const k=key(x);const o=m.get(k);m.set(k,o&&pick?pick(o,x):x)});return [...m.values()]}
+function cutReset(N,O){const t=N.rst||0;if((O.rst||0)>=t)return;
+  const f=a=>(a||[]).filter(x=>x&&(x.d||0)>t);
+  O.log=f(O.log);O.body=f(O.body);Object.keys(O.hist||{}).forEach(k=>{O.hist[k]=f(O.hist[k]);if(!O.hist[k].length)delete O.hist[k]});
+  O.plans=(O.plans||[]).filter(p=>(p.at||0)>t);O.chHist=[];O.achP={};O.stat={};
+  const ac={};Object.entries(O.ach||{}).forEach(([k,v])=>{if(v>t)ac[k]=v});O.ach=ac;
+  if((O.dmod||0)<t){O.days=N.days;O.dmod=N.dmod;delete O.prevDays}
+  O.rst=t}
 function mergeState(L,Rm){
   const A=JSON.parse(JSON.stringify(L||{})),B=JSON.parse(JSON.stringify(Rm||{}));
   if(!A.days)return B;if(!B.days)return A;
+  cutReset(A,B);cutReset(B,A);
   let w;const da=A.dmod||0,db_=B.dmod||0;
   if(da!==db_)w=da>db_?A:B;else{const sa=isSample(A.days),sb=isSample(B.days);w=sa&&!sb?B:sb&&!sa?A:richness(A)>richness(B)?A:B}
   const out=JSON.parse(JSON.stringify(B));
@@ -1750,6 +1759,7 @@ function mergeState(L,Rm){
   out.chHist=unionBy(A.chHist,B.chHist,x=>x.id);
   const sa=A.soc||{},sb=B.soc||{},u=k=>[...new Set([...(sa[k]||[]),...(sb[k]||[])])];
   out.soc=Object.assign({},sa,sb,{friends:u('friends'),out:u('out'),declined:u('declined'),declCh:u('declCh'),acc:Object.assign({},sa.acc,sb.acc),paid:Object.assign({},sa.paid,sb.paid),outN:Object.assign({},sa.outN,sb.outN),chs:unionBy(sa.chs,sb.chs,x=>x.id,(o,n)=>(n.at||0)>(o.at||0)?n:o).slice(-12)});
+  out.rst=Math.max(A.rst||0,B.rst||0);
   out.touched=!!(A.touched||B.touched);out.mod=Math.max(A.mod||0,B.mod||0);
   return out;
 }
@@ -1763,6 +1773,20 @@ async function backupDaily(){
     for(const old of bks.slice(0,Math.max(0,bks.length-14)))await db.doc('data/users/'+me+'/'+old).delete();
   }catch(e){}
 }
+function emptyWeek(){return DN.map((n,i)=>({name:i===0||i===6?'Descanso':'Treino',ex:[]}))}
+function wipeSheet(){
+  sheet(`<h2>Zerar meus dados</h2><div class="sub">Apaga o seu treino da semana, histórico, recordes, medidas e conquistas, em todos os aparelhos.<br><br>Continuam: seu nome, código, amigos, guilda e configurações.<br><br>Antes de zerar, o app guarda um backup (dá pra voltar em <b>Backups do treino</b>).</div>
+  <form id="wf"><input name="t" placeholder="Digite ZERAR para confirmar" autocomplete="off"><div class="row" style="margin-top:12px"><button type="button" id="cn" class="sec">Cancelar</button><button class="pri del" type="submit">Zerar tudo</button></div></form>`);
+  $('wf').onsubmit=async ev=>{ev.preventDefault();if(ev.target.elements.t.value.trim().toUpperCase()!=='ZERAR'){toast('Digite ZERAR para confirmar');return}
+    if(!synced){toast('Conecte na internet para zerar');return}
+    keepLocalBackup(S,'antes de zerar');
+    try{await db.doc('data/users/'+me+'/bk-'+dkey(Date.now()).replace(/-/g,'')).set({state:JSON.stringify(S),at:Date.now()})}catch(e){}
+    const t=Date.now();
+    Object.assign(S,{days:emptyWeek(),hist:{},log:[],body:[],plans:[],ach:{},achP:{},stat:{},chHist:[],rst:t,dmod:t,touched:true});delete S.prevDays;
+    S.days.forEach(d=>d.ex=[]);fix();daySig=sigDays(S.days);S.mod=t;S._bk=dkey(t).replace(/-/g,'');
+    closeSheet();save();render();toast('Pronto, tudo zerado. Monte seu treino ✅',3000)};
+  setTimeout(()=>$('wf').elements.t.focus(),50);
+}
 async function backupsSheet(){
   sheet('<h2>Backups do treino</h2><div class="sub">Carregando…</div>');
   let list=[];
@@ -1772,7 +1796,7 @@ async function backupsSheet(){
   sheet(`<h2>Backups do treino</h2><div class="sub">O app guarda 1 cópia por dia na nuvem (últimos 14 dias). Restaurar volta o treino daquele dia e <b>soma</b> o histórico, sem apagar nada.</div>
   ${list.length?list.map((b,i)=>{let info='';try{const st=JSON.parse(b.state);info=(st.log||[]).length+' treinos · '+st.days.reduce((a,d)=>a+d.ex.length,0)+' exercícios'}catch(e){}return `<button class="setl" data-b="${i}"><span>${fd(b.d)} <small>(${b.src})</small><br><small>${esc(info)}</small></span><small>Restaurar ›</small></button>`}).join(''):'<div class="hist" style="margin:14px 0">Ainda não tem backup. O primeiro é feito hoje.</div>'}
   <div class="row" style="margin-top:12px"><button id="cn" class="sec">Fechar</button></div>`);
-  $('sheet').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const it=list[+b.dataset.b];confirmSheet('Voltar o treino pro dia '+fd(it.d)+'?',()=>{try{const st=JSON.parse(it.state);keepLocalBackup(S,'antes de restaurar');st.dmod=Date.now();const m=mergeState(st,S);m.days=st.days;m.dmod=Date.now();S=m;fix();daySig=sigDays(S.days);save();render();toast('Treino restaurado ✅')}catch(e){toast('Esse backup está com problema')}},'Restaurar')});
+  $('sheet').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const it=list[+b.dataset.b];confirmSheet('Voltar o treino pro dia '+fd(it.d)+'?',()=>{try{const st=JSON.parse(it.state);keepLocalBackup(S,'antes de restaurar');st.rst=S.rst||0;st.dmod=Date.now();const m=mergeState(st,S);m.days=st.days;m.dmod=Date.now();S=m;fix();daySig=sigDays(S.days);save();render();toast('Treino restaurado ✅')}catch(e){toast('Esse backup está com problema')}},'Restaurar')});
 }
 (async()=>{
   try{
