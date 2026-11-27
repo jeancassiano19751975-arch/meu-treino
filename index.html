@@ -537,7 +537,7 @@ html[data-dk] .seg button.on{background:#fff;color:#12264d}
   if('serviceWorker' in navigator)addEventListener('load',async()=>{
     let reg;try{reg=await navigator.serviceWorker.register('sw.js')}catch(e){return}
     const hadCtl=!!navigator.serviceWorker.controller;let reloading=false;
-    const show=w=>{if(!w||!hadCtl)return;const b=$g('upd');b.classList.add('on');b.onclick=()=>{b.textContent='Atualizando…';w.postMessage('skip')}};
+    const show=w=>{if(!w||!hadCtl)return;if(document.documentElement.classList.contains('mt-land')){w.postMessage('skip');return}const b=$g('upd');b.classList.add('on');b.onclick=()=>{b.textContent='Atualizando…';w.postMessage('skip')}};
     if(reg.waiting)show(reg.waiting);
     reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')show(w)})});
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading||!hadCtl)return;reloading=true;location.reload()});
