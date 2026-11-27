@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Meu Treino">
 <script>
 (function(){var t='auto';try{t=localStorage.getItem('mt-theme')||'auto'}catch(e){}if(t!=='auto')document.documentElement.dataset.theme=t;
-window.mtAutoSeason=function(d){var m=d.getMonth()+1,a=d.getDate();if(m===12&&a<=25)return'natal';if((m===12&&a>=26)||(m===1&&a<=6))return'anonovo';if(m===10)return a>=25?'halloween':'outubrorosa';if(m===11)return'novembroazul';if(m===1||m===2)return'verao';return''};
+window.mtAutoSeason=function(d){var m=d.getMonth()+1,a=d.getDate();if((m===12&&a<=25)||(m===11&&a>=25))return'natal';if((m===12&&a>=26)||(m===1&&a<=6))return'anonovo';if(m===10)return a>=25?'halloween':'outubrorosa';if(m===11)return'novembroazul';if(m===1||m===2)return'verao';return''};
 var se='auto';try{se=localStorage.getItem('mt-season')||'auto'}catch(e){}var v=se==='auto'?mtAutoSeason(new Date()):se;if(v&&v!=='none')document.documentElement.dataset.season=v;})();
 window.__mtq=[];window.claude={use:n=>window.__mtReady?Promise.resolve(window.__mtReady[n]||null):new Promise(r=>window.__mtq.push([n,r]))};
 (function(){var mm=function(q){try{return matchMedia(q).matches}catch(e){return false}},sa=mm('(display-mode: standalone)')||mm('(display-mode: fullscreen)')||mm('(display-mode: minimal-ui)')||navigator.standalone===true||document.referrer.indexOf('android-app://')===0;
@@ -336,6 +336,40 @@ html[data-season=carnaval]{--acc:#9b3fd1;--acc2:light-dark(#f4e9fb,#26162f)}
 html[data-season=halloween]{--acc:#ff7518;--acc2:light-dark(#f1e9fb,#211830)}
 html[data-season=outubrorosa]{--acc:#e0407b;--acc2:light-dark(#fde9f1,#33172a)}
 html[data-season=novembroazul]{--acc:#2a6fdb;--acc2:light-dark(#e8f0fd,#14213a)}
+header{position:relative}
+#deco{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none;z-index:0}
+header .top,header #tabs,header #trHead{position:relative;z-index:1}
+#deco .wire{position:absolute;left:0;top:0;width:100%;height:34px}
+#deco .bulb{position:absolute;width:11px;height:15px;border-radius:50% 50% 45% 45%;transform:translate(-50%,0);box-shadow:0 0 10px 2px currentColor;animation:tw 1.6s ease-in-out infinite}
+#deco .bulb::before{content:"";position:absolute;top:-4px;left:3px;width:5px;height:5px;border-radius:1px;background:#4a4a4a}
+@keyframes tw{50%{opacity:.35;box-shadow:0 0 3px 0 currentColor}}
+html[data-season=natal] header{padding-top:38px}
+html[data-season=natal]{--acc:#c8102e;--acc2:light-dark(#fdecee,#3a1217);--ok:light-dark(#1e7d45,#3fcf7f);--bg:light-dark(#fbf6f3,#0d0b0b)}
+html[data-season=natal] body{background:radial-gradient(circle at 20% 0,light-dark(#fde3e6,#2a0f13) 0,transparent 55%),radial-gradient(circle at 90% 10%,light-dark(#e3f3e8,#0f2418) 0,transparent 50%),var(--bg);background-attachment:fixed}
+html[data-season=natal] .ex,html[data-season=natal] .card,html[data-season=natal] .plan{position:relative;overflow:hidden}
+html[data-season=natal] .ex::before,html[data-season=natal] .card::before,html[data-season=natal] .plan::before{content:"";position:absolute;left:0;right:0;top:0;height:11px;pointer-events:none;
+  background:radial-gradient(circle at 9px -3px,light-dark(#ffffff,#e9eef5) 9px,transparent 10px) 0 0/22px 11px repeat-x,linear-gradient(light-dark(#ffffff,#e9eef5),light-dark(#ffffff,#e9eef5)) 0 0/100% 3px no-repeat;filter:drop-shadow(0 1px 1px #0001);z-index:2}
+html[data-season=natal] .ex .exh{padding-top:16px}
+html[data-season=natal] h1#hello{color:var(--acc)}
+html[data-season=natal] .days button.on{background:linear-gradient(160deg,#e0162f,#9c0b1f)}
+html[data-season=natal] .tabs button.on::after{background:linear-gradient(90deg,#c8102e,#1e7d45)}
+html[data-season=natal] .pri{background:linear-gradient(160deg,#e0162f,#a50d22)!important}
+html[data-season=anonovo]{--acc:#c99a2e;--acc2:light-dark(#fbf3df,#2b2412)}
+html[data-season=anonovo] header{padding-top:24px}
+html[data-season=anonovo] h1#hello{background:linear-gradient(90deg,#b8860b,#f5d36b,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-season=anonovo] .pri,html[data-season=anonovo] .days button.on{background:linear-gradient(160deg,#e2b74d,#a87b18)!important;color:#1b1506!important}
+html[data-season=verao] header::before{content:"";position:absolute;inset:-20px -20px auto -20px;height:200px;background:linear-gradient(180deg,light-dark(#ffe0b8,#3a2410),transparent);z-index:0;pointer-events:none}
+html[data-season=verao] #deco{height:0}
+html[data-season=verao] .pri,html[data-season=verao] .days button.on{background:linear-gradient(160deg,#ffa53a,#ff6a1f)!important}
+html[data-season=verao] .ok,html[data-season=verao] .set.ok{background:linear-gradient(160deg,#ffa53a,#ff6a1f);border-color:#ff8a1f}
+html[data-season=carnaval] .pri,html[data-season=carnaval] .days button.on{background:linear-gradient(135deg,#9b3fd1,#e0407b 55%,#ffb703)!important}
+html[data-season=halloween]{--bg:light-dark(#f6f1fb,#0e0a12)}
+html[data-season=halloween] .pri,html[data-season=halloween] .days button.on{background:linear-gradient(160deg,#ff8a2a,#d9480f)!important}
+#deco .sun{position:absolute;right:14px;top:-26px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#ffd166 0 38%,#ffd16655 40%,transparent 70%);animation:sunp 4s ease-in-out infinite}
+@keyframes sunp{50%{transform:scale(1.06)}}
+#deco .rib{position:absolute;right:16px;top:6px;font-size:26px;opacity:.9}
+#deco .web{position:absolute;right:0;top:0;width:90px;height:90px;opacity:.35}
+#deco .star{position:absolute;color:#e9c46a;font-size:12px;animation:tw 2s ease-in-out infinite}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .sbanner{display:flex;align-items:center;gap:10px;background:var(--acc2);color:var(--ink);border-radius:16px;padding:10px 14px;margin-top:10px;font-size:14px}
 .sbanner b{color:var(--acc)}
@@ -371,6 +405,7 @@ html[data-season=novembroazul]{--acc:#2a6fdb;--acc2:light-dark(#e8f0fd,#14213a)}
   <button class="gbig" id="gIn" onclick="mtSignIn()"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google</button><div id="gMsg" role="alert"></div></div>
 </section>
 <header>
+  <div id="deco" aria-hidden="true"></div>
   <div class="top">
     <div><div class="sub" id="week"></div><h1 id="hello">Meu treino</h1></div>
     <div style="display:flex;gap:2px;align-items:center"><button class="ghost" id="reset" hidden>Zerar semana</button><button id="cfgBtn" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
@@ -1514,11 +1549,23 @@ async function checkProofs(force){
 }
 
 /* ===== temas de época ===== */
-const SEASONS={natal:['Natal','#d62839','Feliz Natal','🎄','snow'],anonovo:['Ano Novo','#c99a2e','Feliz Ano Novo','🥂','confetti'],verao:['Projeto Verão','#ff8a1f','Projeto Verão','☀️','sun'],carnaval:['Carnaval','#9b3fd1','Bora pro Carnaval','🎉','confetti'],halloween:['Halloween','#ff7518','Treino assombrado','🎃','leaves'],outubrorosa:['Outubro Rosa','#e0407b','Outubro Rosa','🎀',''],novembroazul:['Novembro Azul','#2a6fdb','Novembro Azul','💙','']};
+const SEASONS={natal:['Natal','#d62839','Feliz Natal','🎄','snow'],anonovo:['Ano Novo','#c99a2e','Feliz Ano Novo','🥂','fireworks'],verao:['Projeto Verão','#ff8a1f','Projeto Verão','☀️','sun'],carnaval:['Carnaval','#9b3fd1','Bora pro Carnaval','🎉','confetti'],halloween:['Halloween','#ff7518','Treino assombrado','🎃','leaves'],outubrorosa:['Outubro Rosa','#e0407b','Outubro Rosa','🎀',''],novembroazul:['Novembro Azul','#2a6fdb','Novembro Azul','💙','']};
 const seasonPref=()=>{try{return localStorage.getItem('mt-season')||'auto'}catch(e){return 'auto'}};
 const fxOn=()=>{try{return localStorage.getItem('mt-fx')!=='0'}catch(e){return true}};
 const seasonNow=()=>{const p=seasonPref();return p==='auto'?mtAutoSeason(new Date()):p==='none'?'':p};
-function applySeason(){const v=seasonNow();if(v&&SEASONS[v])document.documentElement.dataset.season=v;else delete document.documentElement.dataset.season;startFx()}
+function applySeason(){const v=seasonNow();if(v&&SEASONS[v])document.documentElement.dataset.season=v;else delete document.documentElement.dataset.season;buildDeco(v);startFx()}
+function buildDeco(v){
+  const d=$('deco');let h='';
+  if(v==='natal'){const n=14,cols=['#ff3b4f','#ffd23f','#2ecc71','#3fa9f5'];const y=x=>4+16*Math.sin(Math.PI*((x*4)%1));
+    const pts=Array.from({length:81},(_,i)=>{const x=i/80;return (x*100).toFixed(2)+','+y(x).toFixed(1)}).join(' ');
+    h=`<svg class="wire" viewBox="0 0 100 34" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="light-dark(#2d4a35,#6b8f74)" style="stroke:#2d4a35" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`+
+      Array.from({length:n},(_,i)=>{const x=(i+.5)/n;return `<span class="bulb" style="left:${(x*100).toFixed(2)}%;top:${(y(x)+1).toFixed(1)}px;background:${cols[i%4]};color:${cols[i%4]};animation-delay:${(i%4)*.4}s"></span>`}).join('')}
+  else if(v==='anonovo')h=Array.from({length:9},(_,i)=>`<span class="star" style="left:${8+i*11}%;top:${4+(i%3)*6}px;animation-delay:${i*.25}s">✦</span>`).join('');
+  else if(v==='verao')h='<span class="sun"></span>';
+  else if(v==='outubrorosa'||v==='novembroazul')h=`<span class="rib">${v==='outubrorosa'?'🎀':'💙'}</span>`;
+  else if(v==='halloween')h='<svg class="web" viewBox="0 0 90 90"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M90 0L0 90M90 0L30 90M90 0L60 90M90 0L0 30M90 0L0 60"/><path d="M75 0Q78 12 90 15M58 0Q64 26 90 32M40 0Q50 40 90 50M22 0Q36 54 90 68"/></g></svg>';
+  d.innerHTML=h;
+}
 function hello(){const h=new Date().getHours(),n=(S.cfg.nick||'').split(' ')[0],v=SEASONS[seasonNow()];
   return v?`${v[2]}${n?', '+n:''} ${v[3]}`:`${h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}${n?', '+n:''}`}
 let fxRaf=null;
@@ -1527,6 +1574,7 @@ function startFx(){
   const v=SEASONS[seasonNow()],kind=v&&v[4];
   if(!kind||!fxOn()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const dpr=Math.min(2,devicePixelRatio||1);const size=()=>{c.width=innerWidth*dpr;c.height=innerHeight*dpr};size();addEventListener('resize',size);
+  if(kind==='fireworks')return fireworks(c,ctx,dpr);
   const cols=kind==='confetti'?['#ffd34d','#ff5a7a','#4fd1ff','#7bed9f','#c77dff']:kind==='leaves'?['#ff7518','#b5651d','#7b2cbf']:kind==='sun'?['#ffd166','#ffb347']:['#ffffff'];
   const N=kind==='sun'?14:kind==='snow'?36:26;
   const P=Array.from({length:N},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:kind==='snow'?1.5+Math.random()*2.5:kind==='sun'?2+Math.random()*4:3+Math.random()*4,s:.3+Math.random()*.9,w:Math.random()*6.28,c:cols[Math.random()*cols.length|0],a:Math.random()*6.28}));
@@ -1538,6 +1586,15 @@ function startFx(){
       ctx.globalAlpha=kind==='snow'?(dark()?.55:.9):.55;ctx.fillStyle=kind==='snow'&&!dark()?'#cfd8e3':p.c;
       if(kind==='snow'){ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
       else{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillRect(-p.r,-p.r/2.5,p.r*2,p.r/1.25);ctx.restore()}}
+    ctx.globalAlpha=1};
+  fxRaf=requestAnimationFrame(step);
+}
+function fireworks(c,ctx,dpr){
+  let parts=[],last=0,next=0;const cols=['#f5d36b','#ffffff','#ff6b6b','#4fd1ff','#c77dff'];
+  const step=t=>{fxRaf=requestAnimationFrame(step);if(document.hidden||t-last<33)return;last=t;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);
+    if(t>next){next=t+1400+Math.random()*1800;const x=innerWidth*(.15+Math.random()*.7),y=60+Math.random()*innerHeight*.3,col=cols[Math.random()*cols.length|0];
+      for(let i=0;i<34;i++){const a=i/34*6.283,sp=1.2+Math.random()*1.8;parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,c:col})}}
+    parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.vx*=.985;p.l-=.018;ctx.globalAlpha=Math.max(0,p.l)*.8;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,7);ctx.fill()}
     ctx.globalAlpha=1};
   fxRaf=requestAnimationFrame(step);
 }
