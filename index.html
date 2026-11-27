@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Meu Treino">
 <script>
+(function(){var t='auto';try{t=localStorage.getItem('mt-theme')||'auto'}catch(e){}if(t!=='auto')document.documentElement.dataset.theme=t;})();
 window.__mtq=[];window.claude={use:n=>window.__mtReady?Promise.resolve(window.__mtReady[n]||null):new Promise(r=>window.__mtq.push([n,r]))};
 (function(){var q=new URLSearchParams(location.search),sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true||q.has('app')||document.referrer.indexOf('android-app://')===0,web=false;try{web=localStorage.getItem('mt-web')==='1'}catch(e){}
 document.documentElement.classList.add(sa||web?'mt-app':'mt-land');if(sa)document.documentElement.classList.add('mt-sa')})();
@@ -270,6 +271,10 @@ html.mt-app:not(.mt-in) #login{display:flex}
 @keyframes sp{to{transform:rotate(360deg)}}
 html.mt-out #login .spin{display:none}html:not(.mt-out) #login .lg{display:none}
 #gMsg{color:#ff8a65;font-size:14px;min-height:20px;margin-top:10px}
+#cfgBtn{width:44px;border-radius:12px;display:grid;place-items:center;color:var(--mut)}
+#cfgBtn svg{width:24px;height:24px}
+.setl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-top:1px solid var(--line);padding:4px 0;font-size:16px}
+.setl span{flex:1}.setl small{color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -300,7 +305,7 @@ html.mt-out #login .spin{display:none}html:not(.mt-out) #login .lg{display:none}
 <header>
   <div class="top">
     <div><h1>Meu treino</h1><div class="sub" id="week"></div></div>
-    <button class="ghost" id="reset">Zerar semana</button>
+    <div style="display:flex;gap:2px;align-items:center"><button class="ghost" id="reset">Zerar semana</button><button id="cfgBtn" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </div>
   <nav class="tabs" id="tabs"><button data-t="treino">Treino</button><button data-t="evo">Evolução</button><button data-t="amigos">Amigos<span id="bdg"></span></button><button data-t="guilda">Guilda<span id="gbdg"></span></button></nav>
   <div id="trHead">
@@ -1365,6 +1370,33 @@ function welcome(){
   $('ad').classList.add('on');const close=()=>$('ad').classList.remove('on');
   $('adx').onclick=close;$('w3').onclick=close;$('w1').onclick=()=>{close();aiWizard()};$('w2').onclick=()=>{close();ownSheet()};
 }
+
+/* ===== configurações ===== */
+function themeNow(){try{return localStorage.getItem('mt-theme')||'auto'}catch(e){return 'auto'}}
+function applyTheme(t){try{localStorage.setItem('mt-theme',t)}catch(e){}if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
+  const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#121314':'#f1f0ec'}
+applyTheme(themeNow());
+function settingsSheet(){
+  const t=themeNow();
+  sheet(`<h2>Configurações</h2>
+  <div class="sub">Tema</div>
+  <div class="seg" style="margin:6px 0 16px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>`<button data-th="${o[0]}" class="${t===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>
+  <div class="hist" style="margin:-8px 0 12px">Automático segue o modo do seu celular.</div>
+  <button class="setl" data-s="nick"><span>Meu nome</span><small>${esc(S.cfg.nick||'Atleta')} ›</small></button>
+  <button class="setl" data-s="foco"><span>Meu foco</span><small>${esc(S.cfg.foco||'definir')} ›</small></button>
+  <button class="setl" data-s="up"><span>Subir carga automático</span><small>${S.cfg.autoUp?'+'+fmtKg(S.cfg.upKg)+' kg':'desligado'} ›</small></button>
+  <button class="setl" data-s="tempo"><span>Tempo do treino otimizado</span><small>${S.cfg.target} min ›</small></button>
+  ${SMP?'<button class="setl" data-s="ai"><span>Montar treino com IA</span><small>›</small></button>':''}
+  <button class="setl del" data-s="out"><span>Sair da conta</span><small>›</small></button>
+  <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
+  $('sheet').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);settingsSheet()});
+  $('sheet').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;
+    if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{S.cfg.nick=v.slice(0,30);change()});
+    else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();
+    else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
+}
+$('cfgBtn').onclick=settingsSheet;
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(themeNow()))}catch(e){}
 
 render();
 
