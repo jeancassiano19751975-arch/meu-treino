@@ -209,6 +209,14 @@ label input,label textarea,label select{margin-top:4px}
 .st{font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px;display:inline-block}
 .st.p{background:var(--line);color:var(--mut)}.st.l{background:var(--acc);color:#fff}.st.e{background:var(--ok);color:#fff}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
+.adj .lbv{width:auto;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;background:none;border:0;color:inherit;font:800 30px "Barlow Condensed"}
+.adj .lbv small{font-family:inherit;font-size:11px;color:var(--acc);font-weight:600;margin-top:2px}
+.lbp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.lbp button{height:56px;border-radius:50%/40%;border:2px solid var(--line);font-weight:700;font-size:17px}
+.lbp button small{display:block;font-size:11px;font-weight:500;color:var(--mut)}
+.lbtot{text-align:center;margin:12px 0 4px}.lbtot b{font-size:34px;display:block}
+.lbchips{display:flex;flex-wrap:wrap;gap:6px;min-height:30px;margin:6px 0}
+.lbchips button{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px}
 .opts button{border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px}
 .opts button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #ad{position:fixed;inset:0;background:#000b;z-index:35;display:none;align-items:center;justify-content:center;padding:20px}
@@ -637,7 +645,7 @@ function renderTreino(){
     <div class="sets">${Array.from({length:e.sets},(_,s)=>`<button class="set ${e.done[s]?'ok':''} ${isSel&&sel.s===s?'sel':''}" data-a="set" data-i="${i}" data-s="${s}" aria-label="Série ${s+1}">${s+1}<small>${e.done[s]?e.done[s]+' rep':esc(e.reps)}</small></button>`).join('')}</div>
     ${isSel?`<div class="chips"><span>Série ${sel.s+1}: quantas reps você fez?</span>${repChips(t,e.done[sel.s],`data-a="rep" data-i="${i}"`)}<button class="chip del" data-a="unset" data-i="${i}">Desmarcar</button></div>`:''}
     <div class="body">
-      <div class="adj"><button data-a="kg" data-i="${i}" data-v="-2.5">−2,5</button><button data-a="kg" data-i="${i}" data-v="-1">−1</button><div class="v">${fmtKg(e.kg)} kg</div><button data-a="kg" data-i="${i}" data-v="1">+1</button><button data-a="kg" data-i="${i}" data-v="2.5">+2,5</button></div>
+      <div class="adj"><button data-a="kg" data-i="${i}" data-v="-2.5">−2,5</button><button data-a="kg" data-i="${i}" data-v="-1">−1</button><button class="v lbv" data-a="lb" data-i="${i}">${fmtKg(e.kg)} kg<small>libras → kg</small></button><button data-a="kg" data-i="${i}" data-v="1">+1</button><button data-a="kg" data-i="${i}" data-v="2.5">+2,5</button></div>
       ${e.drop?`<div class="note">Drop-set na última série: ${[0,...Array.from({length:e.drop},(_,k)=>k+1)].map(k=>fmtKg(dkg(e,k))+' kg').join(' → ')}</div>`:''}
       ${e.note?`<div class="note">${esc(e.note)}</div>`:''}
       ${chart((S.hist[e.id]||[]).slice(-12).map(x=>x.kg))}
@@ -693,6 +701,29 @@ function closeSheet(){$('ov').classList.remove('on')}
 function sheet(h){$('sheet').innerHTML=h;$('ov').classList.add('on');const c=$('cn');if(c)c.onclick=closeSheet}
 $('ov').onclick=e=>{if(e.target.id==='ov')closeSheet()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+const LBK=0.45359237,LBP=[45,35,25,10,5,2.5],LBBAR=[['0','Sem barra'],['10','Barra 10 kg'],['20','Barra 20 kg'],['45lb','Barra 45 lb']];
+function lbSheet(x){
+  const st=Object.assign({p:[],bar:'0',sides:2},x.lb||{});st.p=(st.p||[]).slice(0,30);
+  const barKg=()=>st.bar==='45lb'?45*LBK:+st.bar||0;
+  const tot=()=>{const lb=st.p.reduce((a,b)=>a+b,0)*st.sides;return {lb,kg:Math.round((lb*LBK+barKg())*10)/10}};
+  const draw=()=>{const t=tot();
+    sheet(`<h2>Anilhas em libra → kg</h2><div class="sub">${esc(x.name)} · toque nas anilhas que você colocou${st.sides===2?' em <b>um lado</b>':''}.</div>
+    <div class="seg" style="margin:10px 0 4px"><button data-sd="2" class="${st.sides===2?'on':''}">Dois lados</button><button data-sd="1" class="${st.sides===1?'on':''}">Um lado só</button></div>
+    <div class="opts" style="margin:8px 0">${LBBAR.map(o=>`<button type="button" data-bar="${o[0]}" class="${st.bar===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>
+    <div class="lbp">${LBP.map(v=>`<button data-p="${v}">${fmtKg(v)}<small>lb</small></button>`).join('')}</div>
+    <div class="lbchips">${st.p.length?st.p.map((v,k)=>`<button data-rm="${k}">${fmtKg(v)} lb ✕</button>`).join(''):'<span class="hist">Nenhuma anilha ainda</span>'}</div>
+    <div class="lbtot"><b>${fmtKg(t.kg)} kg</b><span class="hist">${fmtKg(Math.round(t.lb*10)/10)} lb de anilha${st.sides===2?' (somando os dois lados)':''}${barKg()?' + barra':''}</span></div>
+    <div class="row" style="margin-top:12px"><button id="cn" class="sec">Fechar</button><button id="lbc" class="sec">Limpar</button><button id="lbok" class="pri">Usar ${fmtKg(t.kg)} kg</button></div>`);
+    const q=$('sheet');
+    q.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(st.p.length<30)st.p.push(+b.dataset.p);draw()});
+    q.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{st.p.splice(+b.dataset.rm,1);draw()});
+    q.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{st.sides=+b.dataset.sd;draw()});
+    q.querySelectorAll('[data-bar]').forEach(b=>b.onclick=()=>{st.bar=b.dataset.bar;draw()});
+    $('lbc').onclick=()=>{st.p=[];draw()};
+    $('lbok').onclick=()=>{x.kg=tot().kg;x.lb={p:st.p,bar:st.bar,sides:st.sides};closeSheet();change();toast('Peso: '+fmtKg(x.kg)+' kg')};
+  };
+  draw();
+}
 function exSheet(i){
   const e=i==null?{name:'',sets:3,reps:'12',kg:0,rest:60,note:'',link:false,drop:0,dropPct:20}:S.days[cur].ex[i];
   sheet(`<h2>${i==null?'Novo exercício':'Editar exercício'}</h2>
@@ -766,6 +797,7 @@ $('main').onclick=e=>{
     change()}
   else if(a==='rep'){x.done[sel.s]=+b.dataset.n;sel=null;change()}
   else if(a==='unset'){x.done[sel.s]=null;sel=null;change()}
+  else if(a==='lb')lbSheet(x);
   else if(a==='kg'){x.kg=Math.max(0,Math.round((x.kg+parseFloat(b.dataset.v))*100)/100);change()}
   else if(a==='up'&&i>0){[list[i-1],list[i]]=[list[i],list[i-1]];change()}
   else if(a==='down'&&i<list.length-1){[list[i+1],list[i]]=[list[i],list[i+1]];change()}
