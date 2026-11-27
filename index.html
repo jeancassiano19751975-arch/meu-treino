@@ -928,14 +928,15 @@ function renderAmigos(){
   $('main').innerHTML=h;
 }
 function friendSheet(u){
-  const d=fr[u];if(!d)return;const s=parse(d.share),n=nickOf(d),days=Array.isArray(s.days)?s.days.slice(0,7):[],wk=s.wk||{};
+  const self=u===me,d=self?{nick:S.cfg.nick,share:shareJSON()}:fr[u];if(!d)return;const s=parse(d.share),n=nickOf(d),days=Array.isArray(s.days)?s.days.slice(0,7):[],wk=s.wk||{};
   const order=[1,2,3,4,5,6,0];
-  sheet(`<h2>Treino de ${esc(n)}</h2>${s.foco?`<div class="sub" style="margin:-4px 0 8px">Foco: <b style="color:var(--acc)">${esc(String(s.foco).slice(0,30))}</b>${s.nutri||s.personal?' · com '+[s.nutri?'nutri':'',s.personal?'personal':''].filter(Boolean).join(' e '):''}${s.meta?' · '+esc(String(s.meta).slice(0,60)):''}${Array.isArray(s.ach)?' · '+s.ach.length+' conquistas':''}</div>`:''}
+  sheet(`<h2>${self?'Meu perfil':'Treino de '+esc(n)}</h2>${self?`<div class="sub" style="margin:-4px 0 8px">É assim que seus amigos veem você · <b>${esc(n)}</b></div>`:''}${s.foco?`<div class="sub" style="margin:-4px 0 8px">Foco: <b style="color:var(--acc)">${esc(String(s.foco).slice(0,30))}</b>${s.nutri||s.personal?' · com '+[s.nutri?'nutri':'',s.personal?'personal':''].filter(Boolean).join(' e '):''}${s.meta?' · '+esc(String(s.meta).slice(0,60)):''}${Array.isArray(s.ach)?' · '+s.ach.length+' conquistas':''}</div>`:''}
   <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:6px"><div><b>${+wk.n||0}</b>treinos na semana</div><div><b>${((+wk.vol||0)/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} t</b>volume</div><div><b>${+s.streak||0}</b>semanas seguidas</div></div>
   ${spOk(s.song)?`<div class="sub" style="margin-top:8px">🎵 Música do treino</div>${spEmbed(s.song,152)}${spLink(s.song)}`:''}
   ${Array.isArray(s.prs)&&s.prs.length?`<div class="sub" style="margin:8px 0 4px">Recordes: ${s.prs.map(p=>esc(p.name)+' '+fmtKg(+p.kg||0)+' kg').join(' · ')}</div>`:''}
-  ${order.filter(i=>days[i]&&Array.isArray(days[i].ex)&&days[i].ex.length).map(i=>`<div class="fday"><b>${DN[i]} · ${esc(days[i].name)}</b><ul>${days[i].ex.map(e=>`<li>${esc(e.name)} — ${+e.sets||0}×${esc(e.reps)} · ${fmtKg(+e.kg||0)} kg${e.link?' · bi-set':''}${+e.drop?' · drop':''}</li>`).join('')}</ul><button class="sec" style="width:100%" data-c="${i}">Copiar esse treino pra mim</button></div>`).join('')||'<div class="hist">Ainda sem treino montado.</div>'}
-  <div class="row" style="margin-top:12px"><button id="cn">Fechar</button><button class="del sec" id="unf">Desfazer amizade</button></div>`);
+  ${order.filter(i=>days[i]&&Array.isArray(days[i].ex)&&days[i].ex.length).map(i=>`<div class="fday"><b>${DN[i]} · ${esc(days[i].name)}</b><ul>${days[i].ex.map(e=>`<li>${esc(e.name)} — ${+e.sets||0}×${esc(e.reps)} · ${fmtKg(+e.kg||0)} kg${e.link?' · bi-set':''}${+e.drop?' · drop':''}</li>`).join('')}</ul>${self?'':`<button class="sec" style="width:100%" data-c="${i}">Copiar esse treino pra mim</button>`}</div>`).join('')||'<div class="hist">Ainda sem treino montado.</div>'}
+  <div class="row" style="margin-top:12px"><button id="cn">Fechar</button>${self?'<button class="sec" id="msong">Trocar música</button>':'<button class="del sec" id="unf">Desfazer amizade</button>'}</div>`);
+  if(self){$('msong').onclick=songSheet;return}
   $('sheet').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const src=days[+b.dataset.c];
     daySheet('Copiar "'+String(src.name).slice(0,40)+'" para qual dia seu?',-1,dd=>confirmSheet('Substituir o treino de '+DN[dd]+'?',()=>{
       S.days[dd]={name:String(src.name||'Treino').slice(0,60),ex:src.ex.slice(0,30).map(e=>mk(String(e.name||'Exercício').slice(0,60),Math.min(12,Math.max(1,parseInt(e.sets)||3)),String(e.reps||'12').slice(0,10),Math.max(0,+e.kg||0),Math.max(0,parseInt(e.rest)||60),{link:!!e.link,drop:Math.min(3,Math.max(0,parseInt(e.drop)||0)),dropPct:Math.min(50,Math.max(5,parseInt(e.dropPct)||20))}))};
@@ -1702,6 +1703,7 @@ function settingsSheet(){
   <div class="sub">Tema</div>
   <div class="seg" style="margin:6px 0 16px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>`<button data-th="${o[0]}" class="${t===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>
   <div class="hist" style="margin:-8px 0 12px">Automático segue o modo do seu celular.</div>
+  <button class="setl" data-s="me"><span>Meu perfil</span><small>como os amigos me veem ›</small></button>
   <button class="setl" data-s="song"><span>Música do treino</span><small>${spOk(S.cfg.song)?'🎵 definida':'escolher'} ›</small></button>
   <button class="setl" data-s="season"><span>Tema de época</span><small>${(SEASONS[seasonNow()]||['Sem tema'])[0]} ›</small></button>
   <button class="setl" data-s="nick"><span>Meu nome</span><small>${esc(S.cfg.nick||'Atleta')} ›</small></button>
@@ -1712,13 +1714,12 @@ function settingsSheet(){
   ${S.prevDays&&S.cfg.aiAt&&Date.now()-S.cfg.aiAt<3*DAY?'<button class="setl" data-s="aiundo"><span>Voltar pro treino anterior</span><small>›</small></button>':''}
   <button class="setl" data-s="bk"><span>Backups do treino</span><small>›</small></button>
   <button class="setl" data-s="reset"><span>Desmarcar séries da semana</span><small>›</small></button>
-  <button class="setl del" data-s="wipe"><span>Zerar meus dados</span><small>›</small></button>
   <button class="setl del" data-s="out"><span>Sair da conta</span><small>›</small></button>
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
   $('sheet').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);settingsSheet()});
   $('sheet').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;
     if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
-    else if(k==='bk')backupsSheet();else if(k==='season')seasonSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();else if(k==='wipe')wipeSheet();
+    else if(k==='me')friendSheet(me);else if(k==='bk')backupsSheet();else if(k==='season')seasonSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
     else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();else if(k==='aiundo')aiUndo();
     else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
 }
@@ -1772,20 +1773,6 @@ async function backupDaily(){
     const q=await db.collection('data/users/'+me).get();const bks=q.docs.map(d=>d.id).filter(x=>/^bk-\d{8}$/.test(x)).sort();
     for(const old of bks.slice(0,Math.max(0,bks.length-14)))await db.doc('data/users/'+me+'/'+old).delete();
   }catch(e){}
-}
-function emptyWeek(){return DN.map((n,i)=>({name:i===0||i===6?'Descanso':'Treino',ex:[]}))}
-function wipeSheet(){
-  sheet(`<h2>Zerar meus dados</h2><div class="sub">Apaga o seu treino da semana, histórico, recordes, medidas e conquistas, em todos os aparelhos.<br><br>Continuam: seu nome, código, amigos, guilda e configurações.<br><br>Antes de zerar, o app guarda um backup (dá pra voltar em <b>Backups do treino</b>).</div>
-  <form id="wf"><input name="t" placeholder="Digite ZERAR para confirmar" autocomplete="off"><div class="row" style="margin-top:12px"><button type="button" id="cn" class="sec">Cancelar</button><button class="pri del" type="submit">Zerar tudo</button></div></form>`);
-  $('wf').onsubmit=async ev=>{ev.preventDefault();if(ev.target.elements.t.value.trim().toUpperCase()!=='ZERAR'){toast('Digite ZERAR para confirmar');return}
-    if(!synced){toast('Conecte na internet para zerar');return}
-    keepLocalBackup(S,'antes de zerar');
-    try{await db.doc('data/users/'+me+'/bk-'+dkey(Date.now()).replace(/-/g,'')).set({state:JSON.stringify(S),at:Date.now()})}catch(e){}
-    const t=Date.now();
-    Object.assign(S,{days:emptyWeek(),hist:{},log:[],body:[],plans:[],ach:{},achP:{},stat:{},chHist:[],rst:t,dmod:t,touched:true});delete S.prevDays;
-    S.days.forEach(d=>d.ex=[]);fix();daySig=sigDays(S.days);S.mod=t;S._bk=dkey(t).replace(/-/g,'');
-    closeSheet();save();render();toast('Pronto, tudo zerado. Monte seu treino ✅',3000)};
-  setTimeout(()=>$('wf').elements.t.focus(),50);
 }
 async function backupsSheet(){
   sheet('<h2>Backups do treino</h2><div class="sub">Carregando…</div>');
