@@ -380,6 +380,39 @@ html[data-season=halloween] .pri,html[data-season=halloween] .days button.on{bac
 .thg button{display:flex;align-items:center;gap:8px;border-radius:14px;border:1.5px solid var(--line);padding:8px 10px;font-size:14px;text-align:left}
 .thg button.on{border-color:var(--acc);background:var(--acc2)}
 .thg i{width:18px;height:18px;border-radius:50%;flex:none}
+/* chat da guilda */
+.chat{display:flex;flex-direction:column;gap:3px;padding:8px 0 96px}
+.cday{align-self:center;font-size:12px;color:var(--mut);background:var(--card);box-shadow:var(--sh);border-radius:999px;padding:3px 12px;margin:12px 0 6px;text-transform:capitalize}
+.cm{display:flex;gap:8px;max-width:86%;align-items:flex-end;margin-top:1px}
+.cm.gap{margin-top:8px}
+.cm.me{align-self:flex-end;flex-direction:row-reverse}
+.cm .av{width:30px;height:30px;font-size:15px;flex:none}
+.cm .av.hide{visibility:hidden}
+.bb{background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);border-radius:18px 18px 18px 6px;padding:7px 12px 6px;min-width:60px;cursor:pointer;-webkit-user-select:text;user-select:text}
+.cm.me .bb{background:var(--acc);color:#fff;border-radius:18px 18px 6px 18px;border:0}
+.bb .cn{font:700 13px Barlow,sans-serif;color:var(--acc);margin-bottom:1px}
+.bb .tx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.35}
+.bb img{display:block;max-width:100%;max-height:340px;border-radius:12px;margin:4px 0 2px;object-fit:cover}
+.bb .tm{font-size:10.5px;opacity:.65;text-align:right;margin-top:2px}
+.crx{display:flex;gap:4px;flex-wrap:wrap;margin:2px 40px 0}
+.cm.me+.crx,.crx.me{justify-content:flex-end;margin-right:4px}
+.crx button{min-height:26px;font-size:13px;padding:0 8px;border-radius:999px;background:var(--card);box-shadow:var(--sh);border:1px solid var(--line)}
+.crx button.on{border-color:var(--acc);background:var(--acc2)}
+.crx.pick button{min-height:34px;font-size:18px}
+.csys{align-self:center;text-align:center;font-size:12.5px;color:var(--mut);max-width:88%;padding:4px 10px;margin:4px 0}
+.csys b{color:var(--ink);font-weight:600}
+.cproof{align-self:center;width:min(92%,420px);background:var(--card);border:2px solid var(--acc);border-radius:18px;padding:10px 12px;margin:8px 0;box-shadow:var(--sh)}
+.cproof img{display:block;width:100%;max-height:340px;object-fit:cover;border-radius:12px;margin-top:6px}
+.cbar{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:24;padding:8px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.cbar .in{max-width:760px;margin:auto;display:flex;gap:8px;align-items:center}
+.cbar input[type=text]{flex:1;border-radius:999px;background:var(--card);border:1px solid var(--line);padding:11px 16px;min-height:46px}
+.cbar .ib{width:46px;height:46px;min-height:46px;border-radius:50%;display:grid;place-items:center;flex:none;cursor:pointer}
+.cbar .ib svg{width:22px;height:22px}
+.cbar .cam{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.cbar .send{background:var(--acc);color:#fff}
+.cbar #gprev{max-width:760px;margin:0 auto 6px}
+.cbar #gprev:empty{display:none}
+.cbar #gprev img{max-height:110px;border-radius:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -1239,7 +1272,7 @@ function gSubMsgs(){
   const id=S.cfg.g;if(G.mid===id)return;if(G.unsub)try{G.unsub()}catch(e){}G.unsub=null;G.mid=id;G.msgs=[];if(!id)return;
   G.unsub=db.collection('guilds/'+id+'/msgs').orderBy('at','desc').limit(60).onSnapshot(s=>{
     G.msgs=s.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()}));checkProofs();
-    if(tab==='guilda'&&G.sub==='mural'&&$('gList')){$('gList').innerHTML=G.msgs.map(msgHTML).join('')||'<div class="hist">Ainda sem mensagens. Manda a primeira!</div>';gSeen()}
+    if(tab==='guilda'&&G.sub==='mural'&&$('gList')){const mine=G.msgs[0]&&G.msgs[0].by===me&&Date.now()-(+G.msgs[0].at||0)<8000;$('gList').innerHTML=chatHTML();gSeen();chatStick(mine)}
     gBadge();
   },()=>{});
 }
@@ -1247,7 +1280,27 @@ function gSeen(){const g=gCur();if(!g)return;const t=Math.max(0,...G.msgs.map(m=
 function gBadge(){const g=gCur(),n=g&&tab!=='guilda'?G.msgs.filter(m=>m.by!==me&&(+m.at||0)>(S.cfg.gseen[g.id]||0)).length:0;$('gbdg').innerHTML=n?`<span class="badge">${n>9?'9+':n}</span>`:''}
 const okImg=v=>typeof v==='string'&&v.length<300000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
 const RX=['💪','🔥','👏'];
-function msgHTML(m){
+function chatHTML(){
+  const L=G.msgs.slice().reverse();if(!L.length)return '<div class="csys" style="margin-top:30px">Ainda sem mensagens. Manda a primeira! 👋</div>';
+  let h='',pd='',pb='',pt=0;
+  L.forEach((m,i)=>{const t=+m.at||0,dk=dkey(t);
+    if(dk!==pd){h+=`<div class="cday">${dk===dkey(Date.now())?'Hoje':dk===dkey(Date.now()-DAY)?'Ontem':esc(new Date(t).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'}))}</div>`;pd=dk;pb=''}
+    const nx=L[i+1],cont=pb===m.by&&m.k==='msg'&&t-pt<5*60000,last=!nx||nx.by!==m.by||nx.k!=='msg'||dkey(+nx.at||0)!==dk;
+    h+=msgHTML(m,cont,last);pb=m.k==='msg'?m.by:'';pt=t});
+  return h;
+}
+function chatStick(force){const near=innerHeight+scrollY>=document.documentElement.scrollHeight-220;if(force||near)requestAnimationFrame(()=>window.scrollTo(0,document.documentElement.scrollHeight))}
+function msgHTML(m,cont,last){
+  if(cont!==undefined&&m.k!=='proof'){
+    const nk=String(m.nick||'Atleta').slice(0,30),t=+m.at||0,img=okImg(m.img)?m.img:'',R=m.r&&typeof m.r==='object'?m.r:{},mine=m.by===me;
+    const hm=new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    if(m.k==='sys')return `<div class="csys"><b>${esc(mine?'Você':nk)}</b> ${esc(String(m.text||'').slice(0,300))} · ${esc(hm)}</div>`;
+    const cnt=RX.map(e=>[e,Object.values(R).filter(v=>v===e).length]).filter(x=>x[1]);
+    const open=G.rxOpen===m.id;
+    return `<div class="cm ${mine?'me':''} ${cont?'':'gap'}">${mine?'':`<span class="av ${last?'':'hide'}">${esc(nk[0].toUpperCase())}</span>`}<div class="bb" data-a="grxo" data-m="${esc(m.id)}">${!mine&&!cont?`<div class="cn">${esc(nk)}</div>`:''}${img?`<img src="${img}" alt="Foto de ${esc(nk)}" loading="lazy">`:''}${m.text?`<div class="tx">${esc(String(m.text).slice(0,500))}</div>`:''}<div class="tm">${esc(hm)}</div></div></div>
+    ${open?`<div class="crx pick ${mine?'me':''}">${RX.map(e=>`<button data-a="grx" data-m="${esc(m.id)}" data-e="${e}" class="${R[me]===e?'on':''}" aria-label="Reagir ${e}">${e}</button>`).join('')}</div>`:cnt.length?`<div class="crx ${mine?'me':''}">${cnt.map(x=>`<button data-a="grx" data-m="${esc(m.id)}" data-e="${x[0]}" class="${R[me]===x[0]?'on':''}">${x[0]} ${x[1]}</button>`).join('')}</div>`:''}`;
+  }
+  if(cont!==undefined&&m.k==='proof')return '<div class="cproof">'+msgHTML(m).replace(/^<div class="msg"[^>]*>/,'').replace(/<\/div>$/,'')+'</div>';
   const nk=String(m.nick||'Atleta').slice(0,30),sys=m.k==='sys',t=+m.at||0,img=okImg(m.img)?m.img:'',R=m.r&&typeof m.r==='object'?m.r:{};
   const when=dkey(t)===dkey(Date.now())?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):fmtD(t)+' '+new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   if(m.k==='proof'){const okN=Object.entries(m.ok&&typeof m.ok==='object'?m.ok:{}).filter(([u,v])=>v===true&&u!==m.by).length,need=proofNeed(S.cfg.g),mine=m.by===me,iok=m.ok&&m.ok[me]===true,a=ACH.find(x=>x[0]===m.a);
@@ -1282,9 +1335,11 @@ function renderGuild(){
     <div class="row" style="margin-top:6px"><button class="ghost" data-a="gsub" data-v="nova">+ Outra guilda</button><button class="ghost del" data-a="gleave">Sair da guilda</button></div></div>
     <div class="seg">${[['mural','Mural'],['liga','Liga do mês'],['membros','Membros']].map(o=>`<button data-a="gsub" data-v="${o[0]}" class="${G.sub===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
     if(G.sub==='mural'){
-      h+=`<div class="card"><div class="cmp"><label class="sec" for="gfile">Foto</label><input id="gfile" type="file" accept="image/*" hidden><input id="gtxt" type="text" maxlength="500" placeholder="Fala com a galera…"><button class="pri" data-a="gsend">Enviar</button></div>
-      <div id="gprev">${G.pend?`<img src="${G.pend}" alt="Foto escolhida"><button data-a="gunpic" aria-label="Tirar foto">✕</button>`:''}</div>
-      <div id="gList" style="margin-top:8px">${G.msgs.map(msgHTML).join('')||'<div class="hist">Ainda sem mensagens. Manda a primeira!</div>'}</div></div>`;
+      h+=`<div id="gList" class="chat">${chatHTML()}</div>
+      <div class="cbar"><div id="gprev">${G.pend?`<img src="${G.pend}" alt="Foto escolhida"><button data-a="gunpic" aria-label="Tirar foto">✕</button>`:''}</div>
+      <div class="in"><label class="ib cam" for="gfile" aria-label="Enviar foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label><input id="gfile" type="file" accept="image/*" hidden>
+      <input id="gtxt" type="text" maxlength="500" placeholder="Mensagem" enterkeyhint="send" autocomplete="off">
+      <button class="ib send" data-a="gsend" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>`;
     }else if(G.sub==='liga'){
       const L=league(g),now=new Date(),left=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate();
       const cur=L.U.map(u=>({u,n:L.data[u].filter(k=>k.startsWith(L.cm)).length,d:memberData(u)})).sort((a,b)=>b.n-a.n);
@@ -1302,7 +1357,7 @@ function renderGuild(){
   $('main').innerHTML=h;
   const f=$('gfile');if(f)f.onchange=async()=>{const file=f.files&&f.files[0];if(!file)return;try{G.pend=await compress(file);$('gprev').innerHTML=`<img src="${G.pend}" alt="Foto escolhida"><button data-a="gunpic" aria-label="Tirar foto">✕</button>`}catch(e){toast('Não deu pra abrir essa foto')}f.value=''};
   const t=$('gtxt');if(t)t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();gSend()}};
-  if(G.sub==='mural'&&gCur())gSeen();
+  if(G.sub==='mural'&&gCur()){gSeen();if(tab==='guilda')chatStick(true)}
 }
 function compress(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let w=im.width,h=im.height;const m=900;if(w>=h&&w>m){h=h*m/w;w=m}else if(h>m){w=w*m/h;h=m}const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.72,u=c.toDataURL('image/jpeg',q);while(u.length>200000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q)}if(!okImg(u))return rej();res(u)};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 async function gSend(){
@@ -1342,7 +1397,8 @@ async function gAction(a,b){
       S.cfg.g=d.id;G.sub='mural';save();toast('Bem-vindo à '+String(v.name||'guilda').slice(0,40))}catch(e){toast('Não deu pra entrar agora')}}
   else if(a==='gleave'){const g=gCur();confirmSheet('Sair da guilda '+g.name+'?',async()=>{try{const d=await db.doc('guilds/'+g.id).get();const mem=(d.exists&&Array.isArray(d.data().members)?d.data().members:[]).filter(x=>x!==me);
       await db.doc('guilds/'+g.id).update({members:mem});S.cfg.g=null;G.mid=null;save();toast('Você saiu da guilda')}catch(e){toast('Não deu agora')}},'Sair')}
-  else if(a==='grx'){const g=gCur(),m=G.msgs.find(x=>x.id===b.dataset.m);if(!g||!m)return;const cur=m.r&&m.r[me];
+  else if(a==='grxo'){G.rxOpen=G.rxOpen===b.dataset.m?null:b.dataset.m;if($('gList'))$('gList').innerHTML=chatHTML()}
+  else if(a==='grx'){G.rxOpen=null;const g=gCur(),m=G.msgs.find(x=>x.id===b.dataset.m);if(!g||!m)return;const cur=m.r&&m.r[me];
     try{await db.doc('guilds/'+g.id+'/msgs/'+m.id).update({r:{[me]:cur===b.dataset.e?'':b.dataset.e}})}catch(e){}}
   else if(a==='gok'){const g=gCur(),m=G.msgs.find(x=>x.id===b.dataset.m);if(!g||!m||m.by===me)return;const cur=m.ok&&m.ok[me]===true;
     try{await db.doc('guilds/'+g.id+'/msgs/'+m.id).update({ok:{[me]:!cur}});if(!cur)toast('Você confirmou a prova 👊')}catch(e){toast('Não deu pra confirmar')}}
