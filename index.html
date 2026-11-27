@@ -573,14 +573,7 @@ function renderTreino(){
   $('reset').style.visibility=opt?'hidden':'visible';
   const tot=ex.reduce((a,e)=>a+e.sets,0),dn=ex.reduce((a,e)=>a+doneN(e),0);
   const vol=ex.reduce((a,e)=>a+e.kg*e.done.filter(Boolean).reduce((x,y)=>x+y,0),0);
-  const pl=todayPlan();
-  let h=`<div class="card" style="padding:10px 14px">${pl?`<div class="ck"><div style="flex:1"><b>Você avisou: hoje às ${esc(pl.time)}</b><div class="hist">${trainedToday()?'Treinou hoje ✓':'Seus amigos veem esse horário'}${punctualSet(myLogs()).has(dkey(Date.now()))?' · +5 pts pontualidade':''}</div></div><button class="sec" data-a="planx">Cancelar</button></div>`
-   :`<div class="ck"><span style="font-weight:600">Hoje vou às</span><input type="time" id="ptime" value="${esc(S.cfg.ptime||'18:00')}"><button class="pri" data-a="plan">Avisar amigos</button></div>`}</div>
-  <button class="fchip" data-a="foco">${S.cfg.foco?`Foco: <b>${esc(S.cfg.foco)}</b>${S.cfg.nutri||S.cfg.personal?' · com '+[S.cfg.nutri?'nutri':'',S.cfg.personal?'personal':''].filter(Boolean).join(' e '):''}${S.cfg.meta?' · '+esc(S.cfg.meta):''}`:'Definir meu foco (cutting, bulking…)'}<span style="margin-left:auto" class="sub">Mudar</span></button>
-  <button class="fchip" data-a="upcfg">Subir carga automático: <b>${S.cfg.autoUp?'+'+fmtKg(S.cfg.upKg)+' kg':'desligado'}</b>${S.cfg.autoUp?`<span class="hist">(+${fmtKg(S.cfg.upSmall)} até ${fmtKg(S.cfg.upLim)} kg)</span>`:''}<span style="margin-left:auto" class="sub">Mudar</span></button>
-  ${SMP||soc==='off'?`<button class="fchip" data-a="ai" style="border-color:var(--acc)"><b>Montar treino com IA</b><span class="sub" style="margin-left:auto">Responder perguntas ›</span></button>`:''}
-  ${S.prevDays&&S.cfg.aiAt&&Date.now()-S.cfg.aiAt<3*DAY?`<button class="ghost" data-a="aiundo" style="margin-top:2px">Desfazer: voltar pro treino anterior</button>`:''}
-  <div class="dayhead"><h2>${esc(d.name)}</h2><button class="ghost" data-a="rename">Renomear</button></div>`;
+  let h=`<div class="dayhead"><h2>${esc(d.name)}</h2><button class="ghost" data-a="rename">Renomear</button></div>`;
   if(ex.length&&!opt)h+=`<div class="prog"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="stat"><span>${dn} de ${tot} séries</span><span>Volume ${Math.round(vol).toLocaleString('pt-BR')} kg</span></div>`;
   let P=null;
   if(opt&&ex.length){const c=S.cfg,st=buildSteps(ex);P=restFor(st,ex,0,c.target*60);const m=t=>Math.round(t/60),total=P.fixed+P.n*P.rest;
@@ -868,6 +861,8 @@ async function sendReq(){
     change();toast(theyAsked?'Vocês agora são amigos':'Solicitação enviada para '+nickOf(d.data()))}
   catch(e){toast('Não deu pra enviar agora. Tenta de novo.')}
 }
+function checkinHTML(pl){return `<div class="card" style="padding:12px 14px;margin-top:12px">${pl?`<div class="ck"><div style="flex:1"><b>Você avisou: hoje às ${esc(pl.time)}</b><div class="hist">${trainedToday()?'Treinou hoje ✓':'Seus amigos veem esse horário'}${punctualSet(myLogs()).has(dkey(Date.now()))?' · +5 pts pontualidade':''}</div></div><button class="sec" data-a="planx">Cancelar</button></div>`
+   :`<div class="ck"><span style="font-weight:600">Hoje vou às</span><input type="time" id="ptime" value="${esc(S.cfg.ptime||'18:00')}"><button class="pri" data-a="plan">Avisar amigos</button></div>`}</div>`}
 function renderAmigos(){
   let h='';
   if(soc==='loading'){h='<div class="empty">Conectando…</div>'}
@@ -881,6 +876,7 @@ function renderAmigos(){
     if(pend.length)h+=`<div class="card"><h3>Solicitações (${pend.length})</h3>${pend.map(d=>{const n=nickOf(d.data());return `<div class="fr"><div class="av">${esc(n[0].toUpperCase())}</div><div class="nm"><b>${esc(n)}</b><span>quer ser seu amigo</span></div><button class="pri" data-a="acc" data-u="${esc(d.id)}">Aceitar</button><button class="sec" data-a="rej" data-u="${esc(d.id)}">Recusar</button></div>`}).join('')}</div>`;
     const sent=S.soc.out.filter(u=>!fr[u]);
     if(sent.length)h+=`<div class="card"><h3>Enviadas</h3>${sent.map(u=>`<div class="fr"><div class="av" style="background:var(--mut)">?</div><div class="nm"><b>${esc(S.soc.outN[u]||'Amigo')}</b><span>aguardando aceitar</span></div><button class="sec" data-a="cancel" data-u="${esc(u)}">Cancelar</button></div>`).join('')}</div>`;
+    {const pl=todayPlan();h=checkinHTML(pl)+h;}
     h+=todayHTML()+challengesHTML()+rankHTML();
     const F=S.soc.friends.filter(u=>fr[u]);
     h+=`<div class="card"><h3>Amigos</h3>${F.length?F.map(u=>{const d=fr[u],s=parse(d.share),n=nickOf(d),wk=s.wk||{};return `<div class="fr"><div class="av">${esc(n[0].toUpperCase())}</div><div class="nm"><b>${esc(n)}</b><span>${+wk.n||0} treinos na semana${+s.streak?' · 🔥 '+(+s.streak)+' sem.':''}</span></div><button class="sec" data-a="open" data-u="${esc(u)}">Ver treino</button></div>`}).join(''):'<div class="hist">Mande seu código pra galera ou adicione o código de alguém.</div>'}</div>`;
@@ -1570,7 +1566,7 @@ function hello(){const h=new Date().getHours(),n=(S.cfg.nick||'').split(' ')[0],
   return v?`${v[2]}${n?', '+n:''} ${v[3]}`:`${h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}${n?', '+n:''}`}
 let fxRaf=null;
 function startFx(){
-  const c=$('fx');if(fxRaf){cancelAnimationFrame(fxRaf);fxRaf=null}const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+  const c=$('fx');if(fxRaf){cancelAnimationFrame(fxRaf);fxRaf=null}let ctx=null;try{ctx=c.getContext('2d')}catch(e){}if(!ctx)return;ctx.clearRect(0,0,c.width,c.height);
   const v=SEASONS[seasonNow()],kind=v&&v[4];
   if(!kind||!fxOn()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const dpr=Math.min(2,devicePixelRatio||1);const size=()=>{c.width=innerWidth*dpr;c.height=innerHeight*dpr};size();addEventListener('resize',size);
@@ -1627,6 +1623,7 @@ function settingsSheet(){
   <button class="setl" data-s="up"><span>Subir carga automático</span><small>${S.cfg.autoUp?'+'+fmtKg(S.cfg.upKg)+' kg':'desligado'} ›</small></button>
   <button class="setl" data-s="tempo"><span>Tempo do treino otimizado</span><small>${S.cfg.target} min ›</small></button>
   ${SMP?'<button class="setl" data-s="ai"><span>Montar treino com IA</span><small>›</small></button>':''}
+  ${S.prevDays&&S.cfg.aiAt&&Date.now()-S.cfg.aiAt<3*DAY?'<button class="setl" data-s="aiundo"><span>Voltar pro treino anterior</span><small>›</small></button>':''}
   <button class="setl" data-s="reset"><span>Desmarcar séries da semana</span><small>›</small></button>
   <button class="setl del" data-s="out"><span>Sair da conta</span><small>›</small></button>
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
@@ -1634,7 +1631,7 @@ function settingsSheet(){
   $('sheet').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;
     if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
     else if(k==='season')seasonSheet();else if(k==='reset')$('reset').click();
-    else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();
+    else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();else if(k==='aiundo')aiUndo();
     else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
 }
 $('cfgBtn').onclick=settingsSheet;
