@@ -670,13 +670,13 @@ function renderTreino(){
   $('reset').style.visibility=opt?'hidden':'visible';
   const tot=ex.reduce((a,e)=>a+e.sets,0),dn=ex.reduce((a,e)=>a+doneN(e),0);
   const vol=ex.reduce((a,e)=>a+e.kg*e.done.filter(Boolean).reduce((x,y)=>x+y,0),0);
-  const started=!!d.t0||ex.some(doneN),pre=ex.length&&!started,fz=cur===t&&trainedToday();
+  const started=!!d.t0||ex.some(doneN),pre=ex.length&&(opt||!started),fz=cur===t&&trainedToday()&&!started;
   let P=null;if(opt&&ex.length){P=restFor(buildSteps(ex),ex,0,S.cfg.target*60)}
   let h='';
   if(pre){const sets=ex.reduce((a,e)=>a+e.sets,0),est=opt?Math.round((P.fixed+P.n*P.rest)/60):Math.round(ex.reduce((a,e)=>a+e.sets*(45+(+e.rest||60)),0)/60+ex.length*1.5);
     const warn=opt&&P.raw<S.cfg.minRest&&P.n?`<div class="warn" style="margin-top:8px">Não cabe em ${S.cfg.target} min. Tire algum exercício ou aumente o tempo.</div>`:'';
     h+=`<div class="tcard"><div class="tl"><small>${fz?'TREINO DE HOJE FEITO ✅':cur===t?'TREINO DE HOJE':'TREINO DE '+DNF[cur].toUpperCase()}</small><button class="dname" data-a="rename">${esc(d.name)} <i>✎</i></button><span>${ex.length} exercícios · ${sets} séries · ~${est} min${opt?` · <a data-a="cfg">ajustar</a>`:''}</span>${warn}</div><button class="${fz?'sec':'pri'}" data-a="today">${fz?'Repetir':'Começar'}</button></div>`}
-  else h+=`<div class="dayhead"><button class="dname" data-a="rename"><h2>${esc(d.name)}</h2><i>✎</i></button></div>`;
+  else h+=`<div class="dayhead"><button class="dname" data-a="rename"><h2>${esc(d.name)}</h2><i>✎</i></button>${started?'<button class="ghost del" data-a="cancelT">Cancelar treino</button>':''}</div>`;
   P=null;
   if(ex.length&&!opt&&!pre)h+=`<div class="prog"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="stat"><span>${dn} de ${tot} séries</span><span>Volume ${Math.round(vol).toLocaleString('pt-BR')} kg</span></div>`;
   if(opt&&ex.length)P=restFor(buildSteps(ex),ex,0,S.cfg.target*60);
@@ -763,33 +763,54 @@ function lbSheet(x){
 const TUT=[
   [null,'Bem-vindo{n} 👋','Vou te mostrar o app rapidinho. Leva menos de 1 minuto.'],
   ['#days','Dias da semana','Toque num dia pra ver o treino dele. O dia de hoje já vem selecionado.'],
-  ['.tcard','Treino do dia','Mostra o treino do dia escolhido. Toque no nome pra renomear e em Começar pra treinar.'],
-  ['.exh','Seus exercícios','Toque no exercício pra abrir. Marque cada série tocando nos círculos. Tocando no peso do meio, você converte anilhas de libra pra kg.'],
-  ['#tabs','Abas do app','Treino, Evolução, Corpo, Amigos e Guilda. Também dá pra trocar arrastando o dedo pros lados.'],
-  ['[data-t="corpo"]','Corpo','Veja quais músculos você treinou na semana e quais ficaram esquecidos.'],
-  ['[data-t="amigos"]','Amigos','Adicione amigos pelo código, avise o horário que vai treinar e crie desafios.'],
-  ['#cfgBtn','Configurações','Perfil, modo de treino (Padrão ou Otimizar tempo), aquecimento, tema, IA e backups.'],
-  [null,'Pronto! 💪','Bom treino. Se precisar, tudo fica nas Configurações.']
+  ['.tcard','Treino do dia','Toque no nome pra renomear e em Começar pra treinar. Uma vez por dia o app sugere um aquecimento antes.'],
+  ['.exh','Abra um exercício','Toque no exercício destacado pra abrir.',1],
+  ['.ex.open .sets','Séries','Toque no círculo quando terminar cada série. Depois é só escolher quantas repetições você fez.'],
+  ['.ex.open .lbv','Peso','Ajuste o peso nos botões do lado. Tocando no número, você converte anilhas de libra pra kg.'],
+  ['[data-t="corpo"]','Aba Corpo','Toque em Corpo pra ver.',1],
+  ['.body2','Músculos da semana','Os músculos que você treinou na semana ficam vermelhos. Mais embaixo ficam suas medidas.'],
+  ['[data-t="amigos"]','Amigos','Toque em Amigos.',1],
+  ['#main .card','Treine com a galera','Avise o horário que vai, adicione amigos pelo código e crie desafios.'],
+  ['#cfgBtn','Configurações','Modo de treino (Padrão ou Otimizar tempo), perfil, aquecimento, tema, IA e backups.'],
+  [null,'Pronto! 💪','Ao finalizar, dá pra postar o treino nos Stories. Começou sem querer? Toque em Cancelar treino.']
 ];
-function tutDone(){return S.cfg.tut||(()=>{try{return localStorage.getItem('mt-tut')}catch(e){return null}})()}
-function endTut(){$('tut').classList.remove('on');S.cfg.tut=1;S.mod=Date.now();try{localStorage.setItem('mt-tut','1')}catch(e){}save()}
-function showTut(k){
-  const T=$('tut'),vis=q=>{const e=document.querySelector(q);if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0},st=TUT.filter(x=>!x[0]||vis(x[0]));
-  if(k>=st.length){endTut();return}
-  const [sel,h,p]=st[k],el=sel&&document.querySelector(sel),hole=T.querySelector('.th'),box=T.querySelector('.tb');
-  T.classList.add('on');T.querySelector('h3').textContent=h.replace('{n}',S.cfg.nick?', '+S.cfg.nick:'');T.querySelector('p').textContent=p;T.querySelector('.tn').textContent=(k+1)+' de '+st.length;
+const NEWS=[
+  [null,'Novidades 🎉','Uma olhada rápida no que mudou no app.'],
+  ['.tcard','Treino do dia','O treino agora começa por aqui, no botão Começar. Uma vez por dia o app sugere um aquecimento antes.'],
+  ['.exh','Abra um exercício','Toque no exercício destacado.',1],
+  ['.ex.open .lbv','Libras → kg','Tocando no peso do meio, você converte anilhas de libra pra kg.'],
+  ['[data-t="corpo"]','Aba nova: Corpo','Toque em Corpo pra ver.',1],
+  ['.body2','Músculos da semana','Os músculos que você treinou ficam vermelhos. As medidas do corpo agora ficam aqui embaixo.'],
+  ['#cfgBtn','Modo de treino','Padrão ou Otimizar tempo agora fica nas Configurações, junto com aquecimento e tema.'],
+  [null,'Mais duas coisas','Ao finalizar, toque em Postar nos Stories. E se começar sem querer, é só tocar em Cancelar treino.']
+];
+const TUT_V=2;
+function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
+function tutDone(){return tutLv()>=TUT_V}
+function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
+function showTut(k,L){
+  L=L||TUT;const T=$('tut'),vis=q=>{const e=document.querySelector(q);if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
+  while(k<L.length&&L[k][0]&&!vis(L[k][0]))k++;
+  if(k>=L.length){endTut();if(tab!=='treino'){tab='treino';open=null;render();window.scrollTo(0,0)}return}
+  const [sel,h,p,tap]=L[k],el=sel&&document.querySelector(sel),hole=T.querySelector('.th'),box=T.querySelector('.tb');
+  T.classList.add('on');T.querySelector('h3').textContent=h.replace('{n}',S.cfg.nick?', '+S.cfg.nick:'');T.querySelector('p').textContent=p;T.querySelector('.tn').textContent=(k+1)+' de '+L.length;
+  T.querySelector('.tf span:last-child').textContent=tap?'👆 Toque no destaque':'Toque na tela pra continuar';
   box.style.top=box.style.bottom='';
-  if(el){el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect(),pad=6;hole.className='th';
+  let R=null;
+  if(el){el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect(),pad=6;R=r;hole.className='th';
     Object.assign(hole.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
     if(r.top+r.height/2<innerHeight/2)box.style.top=Math.min(innerHeight-200,r.bottom+16)+'px';else box.style.bottom=Math.min(innerHeight-200,innerHeight-r.top+16)+'px'}
   else{hole.className='th none';hole.removeAttribute('style');box.style.top='35%'}
-  T.onclick=ev=>{if(ev.target.closest('.tsk')){endTut();return}showTut(k+1)};
+  T.onclick=ev=>{if(ev.target.closest('.tsk')){endTut();return}
+    if(tap&&el){const x=ev.clientX,y=ev.clientY,inside=R&&x>=R.left-8&&x<=R.right+8&&y>=R.top-8&&y<=R.bottom+8;if(!inside&&ev.clientX!==undefined&&(x||y))return;
+      el.click();setTimeout(()=>showTut(k+1,L),350);return}
+    showTut(k+1,L)};
 }
 function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);if(tab!=='treino'){tab='treino';render()}open=null;render();showTut(0)},800);
+    if(++ok<2)return;clearInterval(iv);const L=tutLv()>=1?NEWS:TUT;if(tab!=='treino'){tab='treino';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos ===== */
 const MUS=[['peito','Peito'],['costas','Costas'],['ombros','Ombros'],['trapezio','Trapézio'],['biceps','Bíceps'],['triceps','Tríceps'],['abdomen','Abdômen'],['lombar','Lombar'],['gluteos','Glúteos'],['quadriceps','Quadríceps'],['posterior','Posterior'],['panturrilha','Panturrilha']];
@@ -1001,6 +1022,7 @@ $('main').onclick=e=>{
   const a=b.dataset.a,i=+b.dataset.i,list=S.days[cur].ex,x=list[i];
   if(a==='today'){todayStart();return}
   if(a==='add'){exSheet(null);return}
+  if(a==='cancelT'){confirmSheet('Cancelar o treino de agora? As séries marcadas serão desmarcadas e nada vai pro histórico.',()=>{const dd=S.days[cur];delete dd.t0;dd.ex.forEach(e=>e.done=[]);sel=null;open=null;$('timer').classList.remove('on');change();toast('Treino cancelado')},'Cancelar treino');return}
   if(a==='more'){moreSheet(i);return}
   if(a==='toggle'){open=open===x.id?null:x.id;render()}
   else if(a==='set'){const s=+b.dataset.s;
@@ -1052,9 +1074,10 @@ function enter(k){
   drawP();
 }
 function advance(){const p=X.st[X.k];if(p&&p.t==='work'&&p.d===0){const e=exs()[p.i];if(!e.done[p.s])e.done[p.s]=tgt(e);X.last={i:p.i,s:p.s};save()}enter(X.k+1)}
-function startSess(){
+function startSess(force){
   const ex=S.days[cur].ex;if(!ex.length){toast('Inclua exercícios primeiro');return}
-  if(wuNeed())return wuSheet(startSess);
+  if(!force&&ex.some(doneN))return confirmSheet('Começar o treino guiado do zero? As séries que você já marcou serão desmarcadas.',()=>startSess(true),'Começar');
+  if(wuNeed())return wuSheet(()=>startSess(true));
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
   ex.forEach(e=>e.done=[]);
   X={day:cur,st:buildSteps(ex),start:Date.now(),goal:S.cfg.target*60,paused:null,last:null};
@@ -1089,7 +1112,12 @@ $('pvmain').onclick=()=>{if(!X)return;if(X.paused)togglePause();if(X.ph==='done'
 $('pvplus').onclick=()=>{if(X&&X.ph!=='done'){X.end+=15000;X.dur+=15;drawP()}};
 $('pvpause').onclick=togglePause;
 $('pvkg').onclick=ev=>{const b=ev.target.closest('[data-k]');if(!b||!X)return;const p=X.st[X.k],nw=p.t==='work'?p:p.t==='drop'?X.st[X.k+1]:nextWork(X.k+1);if(!nw)return;const t=exs()[nw.i];t.kg=Math.max(0,Math.round((t.kg+parseFloat(b.dataset.k))*100)/100);save();drawP()};
-$('pvstop').onclick=()=>{if(!X)return;if(X.ph==='done')return closeSess(true);if(!X.paused)togglePause();confirmSheet('Encerrar o treino agora?',()=>closeSess(exs().some(doneN)),'Encerrar')};
+$('pvstop').onclick=()=>{if(!X)return;if(X.ph==='done')return closeSess(true);if(!X.paused)togglePause();const any=exs().some(doneN);
+  sheet(`<h2>Encerrar o treino?</h2><div class="sub">${any?'Você pode salvar o que já fez ou descartar, se começou sem querer.':'Nenhuma série feita ainda, nada vai pro histórico.'}</div>
+  ${any?'<button class="pri" id="stS" style="width:100%;margin-top:14px">Salvar o que fiz</button>':''}<button class="sec del" id="stD" style="width:100%;margin-top:10px">${any?'Descartar treino':'Encerrar'}</button><button class="sec" id="stV" style="width:100%;margin-top:10px">Voltar pro treino</button>`);
+  if(any)$('stS').onclick=()=>{closeSheet();closeSess(true)};
+  $('stD').onclick=()=>{closeSheet();closeSess(false);toast('Treino descartado')};
+  $('stV').onclick=()=>{closeSheet();if(X&&X.paused)togglePause()}};
 function closeSess(log){
   clearInterval(xInt);let prs=[],min=0;
   if(log){min=Math.round(((X.paused||Date.now())-X.start)/60000);prs=logWorkout(X.day,min||1,{g:Math.abs((min||1)-X.goal/60)<=5})}
