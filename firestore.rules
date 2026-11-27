@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+
+    // Treino de cada pessoa: só ela lê e escreve
+    match /data/users/{uid}/{doc} {
+      allow read, write: if signed() && me() == uid;
+    }
+
+    // Perfil público (código, nome, amigos, desafios): qualquer pessoa logada lê, só o dono escreve
+    match /profiles/{uid} {
+      allow read: if signed();
+      allow write: if signed() && me() == uid;
+    }
+
+    // Guildas
+    match /guilds/{gid} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.by == me()
+        && request.resource.data.members == [me()];
+      // membro pode mudar a lista; quem não é membro só pode se adicionar
+      allow update: if signed()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+        && (me() in resource.data.members
+            || (request.resource.data.members.hasAll(resource.data.members)
+                && request.resource.data.members.size() == resource.data.members.size() + 1
+                && me() in request.resource.data.members))
+        && request.resource.data.members.size() <= 40;
+
+      function member() { return me() in get(/databases/$(database)/documents/guilds/$(gid)).data.members; }
+
+      match /msgs/{mid} {
+        allow read: if signed() && member();
+        allow create: if signed() && member() && request.resource.data.by == me();
+        allow update: if signed() && member()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r']);
+        allow delete: if signed() && member()
+          && (resource.data.by == me() || resource.data.at < request.time.toMillis() - 45 * 86400000);
+      }
+    }
+  }
+}
