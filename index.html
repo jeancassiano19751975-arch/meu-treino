@@ -375,7 +375,7 @@ if(!S||!S.days)S=seed();
 function fix(){
   S.cfg=Object.assign({autoUp:true,upKg:5,upSmall:2.5,upLim:20,mode:'std',target:60,spr:3,swap:120,trans:15,minRest:30,maxRest:120,nick:''},S.cfg||{});
   if(!S.cfg.v2){S.cfg.v2=1;S.cfg.maxRest=120}
-  S.hist=S.hist||{};S.log=S.log||[];S.body=S.body||[];S.soc=Object.assign({friends:[],out:[],declined:[],outN:{},acc:{},chs:[],declCh:[],paid:{}},S.soc||{});S.plans=S.plans||[];S.ach=S.ach||{};S.stat=S.stat||{};S.chHist=S.chHist||[];S.cfg.gseen=S.cfg.gseen||{};
+  S.hist=S.hist||{};S.log=S.log||[];S.body=S.body||[];S.soc=Object.assign({friends:[],out:[],declined:[],outN:{},acc:{},chs:[],declCh:[],paid:{}},S.soc||{});S.plans=S.plans||[];S.ach=S.ach||{};S.achP=S.achP||{};S.stat=S.stat||{};S.chHist=S.chHist||[];S.cfg.gseen=S.cfg.gseen||{};
   S.days.forEach(d=>d.ex.forEach(e=>{e.link=!!e.link;e.drop=e.drop||0;e.dropPct=e.dropPct||20;e.done=(e.done||[]).map(v=>v===true?tgt(e):v||null)}));
 }
 const repN=r=>{const m=String(r).match(/\d+/g);if(!m)return 12;return m.map(Number).reduce((a,b)=>a+b,0)/m.length};
@@ -1093,10 +1093,10 @@ function stats(){
 }
 function checkAch(){
   const st=stats(),nw=[];
-  ACH.forEach(a=>{if(!S.ach[a[0]]&&st[a[4]]>=a[5]){S.ach[a[0]]=Date.now();nw.push(a)}});
+  ACH.forEach(a=>{if(!S.ach[a[0]]&&!S.achP[a[0]]&&st[a[4]]>=a[5]){if(a[3]>=3)S.achP[a[0]]={t:Date.now()};else S.ach[a[0]]=Date.now();nw.push(a)}});
   if(!nw.length)return;
   const big=nw.filter(a=>a[3]>=2);achQ.push(...(big.length?big:nw).slice(0,3));
-  nw.slice(0,3).forEach(a=>gAuto('desbloqueou a conquista "'+a[1]+'" ('+TIER[a[3]]+')'));
+  nw.slice(0,3).forEach(a=>gAuto((a[3]>=3?'desbloqueou (falta validar) a conquista "':'desbloqueou a conquista "')+a[1]+'" ('+TIER[a[3]]+')'));
   setTimeout(maybeAd,300);
 }
 function medal(t,on){const c=on?TC[t]:'var(--line)';
@@ -1104,21 +1104,22 @@ function medal(t,on){const c=on?TC[t]:'var(--line)';
 let achAll=false;
 function achHTML(){
   const st=stats(),n=ACH.filter(a=>S.ach[a[0]]).length;
-  const L=ACH.map(a=>({a,on:!!S.ach[a[0]],p:Math.min(1,(st[a[4]]||0)/a[5]),cur:st[a[4]]||0})).sort((x,y)=>x.on!==y.on?(x.on?-1:1):x.on?S.ach[y.a[0]]-S.ach[x.a[0]]:y.p-x.p);
-  const show=achAll?L:L.slice(0,8);
+  const L=ACH.map(a=>({a,on:!!S.ach[a[0]]||!!S.achP[a[0]],pd:!S.ach[a[0]]&&S.achP[a[0]],p:Math.min(1,(st[a[4]]||0)/a[5]),cur:st[a[4]]||0})).sort((x,y)=>!!x.pd!==!!y.pd?(x.pd?-1:1):x.on!==y.on?(x.on?-1:1):x.on?(S.ach[y.a[0]]||0)-(S.ach[x.a[0]]||0):y.p-x.p);
+  const show=achAll?L:L.slice(0,Math.max(8,L.filter(x=>x.pd).length));
   const fmtV=(a,v)=>a[4]==='vmax'||a[4]==='vtot'?(Math.floor(v/100)/10).toLocaleString('pt-BR')+' t':Math.floor(v).toLocaleString('pt-BR');
   return `<div class="card"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Conquistas</h3><span class="cond" style="font-size:22px;font-weight:800">${n}<span class="sub"> / ${ACH.length}</span></span></div>
   <div class="mbar" style="margin-top:6px"><i style="width:${n/ACH.length*100}%"></i></div>
-  <div class="achg">${show.map(x=>`<div class="ach ${x.on?'':'off'}">${medal(x.a[3],x.on)}<div style="flex:1"><b>${x.a[1]}</b><div class="hist">${x.a[2]}</div><div class="hist" style="color:${TC[x.a[3]]}">${TIER[x.a[3]]}${x.on?' · '+fmtD(S.ach[x.a[0]]):' · '+fmtV(x.a,x.cur)+' de '+fmtV(x.a,x.a[5])}</div>${x.on?'':`<div class="mbar"><i style="width:${x.p*100}%;background:${TC[x.a[3]]}"></i></div>`}</div></div>`).join('')}</div>
+  <div class="achg">${show.map(x=>`<div class="ach ${x.on?'':'off'}">${medal(x.a[3],x.on)}<div style="flex:1"><b>${x.a[1]}</b><div class="hist">${x.a[2]}</div><div class="hist" style="color:${TC[x.a[3]]}">${TIER[x.a[3]]}${x.pd?' · pendente':x.on?' · '+fmtD(S.ach[x.a[0]])+(x.a[3]>=3?' · validada ✓':''):' · '+fmtV(x.a,x.cur)+' de '+fmtV(x.a,x.a[5])}</div>${x.pd?(x.pd.m?`<div class="hist">Prova enviada · ${x.pd.n||0} de ${proofNeed(x.pd.g)} confirmações</div><button class="ghost" style="padding:0;min-height:32px" data-a="proof" data-id="${x.a[0]}">Enviar outra foto</button>`:`<button class="pri" style="margin-top:6px;min-height:36px;border-radius:10px;padding:0 10px;font-size:14px" data-a="proof" data-id="${x.a[0]}">Validar com foto</button>`):''}${x.on?'':`<div class="mbar"><i style="width:${x.p*100}%;background:${TC[x.a[3]]}"></i></div>`}</div></div>`).join('')}</div>
   <button class="sec" style="width:100%;margin-top:10px" data-a="achall">${achAll?'Mostrar menos':'Ver todas as '+ACH.length}</button></div>`;
 }
 function showAch(a){
   $('ad').innerHTML=`<div class="adc"><button class="adx" id="adx" aria-label="Fechar">✕</button>
   <div class="adt" style="background:${a[3]===4?'#151617':a[3]===3?'#b07d00':'var(--acc)'}"><div style="width:110px;margin:auto">${medal(a[3],true).replace('<svg','<svg style="width:110px;height:110px"')}</div><div class="k">Conquista desbloqueada · ${TIER[a[3]]}</div><h2 id="adh">${a[1]}</h2></div>
-  <div class="adb"><div class="sub">${a[2]}</div><div class="row" style="margin-top:16px"><button class="pri" id="ady">Boa!</button></div></div></div>`;
+  <div class="adb"><div class="sub">${a[2]}</div>${a[3]>=3?'<div class="hist" style="margin-top:8px">Conquista fodona precisa de prova: poste uma foto no mural da guilda e 2 amigos confirmam.</div>':''}<div class="row" style="margin-top:16px">${a[3]>=3?'<button class="sec" id="adp">Validar agora</button>':''}<button class="pri" id="ady">Boa!</button></div></div></div>`;
   $('ad').classList.add('on');buzz([80,60,80,60,200]);beep(880,120);
   const close=()=>{$('ad').classList.remove('on');setTimeout(maybeAd,400)};
   $('adx').onclick=close;$('ady').onclick=close;$('ad').onclick=e=>{if(e.target.id==='ad')close()};
+  const vp=$('adp');if(vp)vp.onclick=()=>{close();proofSheet(a[0])};
 }
 
 /* ===== guilda ===== */
@@ -1131,14 +1132,14 @@ function gInit(){
     G.list=s.docs.filter(d=>d.exists).map(d=>{const v=d.data();return {id:d.id,name:String(v.name||'Guilda').slice(0,40),code:String(v.code||''),by:v.by,members:Array.isArray(v.members)?v.members.filter(x=>typeof x==='string').slice(0,40):[],at:v.at}});
     if(G.list.length&&!S.stat.gd){S.stat.gd=1;checkAch();save()}
     if(!gCur())S.cfg.g=G.list[0]?G.list[0].id:null;
-    gSubMsgs();watchMembers();gLeagueStat();
+    gSubMsgs();watchMembers();gLeagueStat();checkProofs(true);
     if(tab==='guilda')render();else renderFeed();
   },()=>{});
 }
 function gSubMsgs(){
   const id=S.cfg.g;if(G.mid===id)return;if(G.unsub)try{G.unsub()}catch(e){}G.unsub=null;G.mid=id;G.msgs=[];if(!id)return;
   G.unsub=db.collection('guilds/'+id+'/msgs').orderBy('at','desc').limit(60).onSnapshot(s=>{
-    G.msgs=s.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()}));
+    G.msgs=s.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()}));checkProofs();
     if(tab==='guilda'&&G.sub==='mural'&&$('gList')){$('gList').innerHTML=G.msgs.map(msgHTML).join('')||'<div class="hist">Ainda sem mensagens. Manda a primeira!</div>';gSeen()}
     gBadge();
   },()=>{});
@@ -1150,6 +1151,10 @@ const RX=['💪','🔥','👏'];
 function msgHTML(m){
   const nk=String(m.nick||'Atleta').slice(0,30),sys=m.k==='sys',t=+m.at||0,img=okImg(m.img)?m.img:'',R=m.r&&typeof m.r==='object'?m.r:{};
   const when=dkey(t)===dkey(Date.now())?new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):fmtD(t)+' '+new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  if(m.k==='proof'){const okN=Object.entries(m.ok&&typeof m.ok==='object'?m.ok:{}).filter(([u,v])=>v===true&&u!==m.by).length,need=proofNeed(S.cfg.g),mine=m.by===me,iok=m.ok&&m.ok[me]===true,a=ACH.find(x=>x[0]===m.a);
+    return `<div class="msg" style="border:2px solid var(--acc);border-radius:14px;padding:10px;margin:8px 0"><div class="mh"><span class="av sm">${esc(nk[0].toUpperCase())}</span><b>${esc(mine?'Você':nk)}</b><span class="tag">PROVA</span><span class="hist">${esc(when)}</span></div>
+    <div class="mt">Conquista <b>${esc(a?a[1]:String(m.an||'').slice(0,40))}</b>${a?' ('+TIER[a[3]]+')':''}${m.text&&!/^Prova da conquista/.test(m.text)?'<br>'+esc(String(m.text).slice(0,300)):''}</div>${img?`<img class="mi" src="${img}" alt="Prova de ${esc(nk)}" loading="lazy">`:''}
+    <div class="rx" style="align-items:center"><span class="hist" style="flex:1">${okN>=need?'✅ Validada pela galera':okN+' de '+need+' confirmações'}</span>${mine?'':`<button data-a="gok" data-m="${esc(m.id)}" class="${iok?'on':''}" style="min-height:36px">${iok?'✓ Confirmado':'Confirmar'}</button>`}</div></div>`}
   return `<div class="msg ${sys?'sys':''}"><div class="mh"><span class="av sm">${esc(nk[0].toUpperCase())}</span><b>${esc(m.by===me?'Você':nk)}</b><span class="hist">${esc(when)}</span></div>
   ${m.text?`<div class="mt">${sys?esc(nk)+' ':''}${esc(String(m.text).slice(0,500))}</div>`:''}${img?`<img class="mi" src="${img}" alt="Foto postada por ${esc(nk)}" loading="lazy">`:''}
   <div class="rx">${RX.map(e=>{const n=Object.values(R).filter(v=>v===e).length;return `<button data-a="grx" data-m="${esc(m.id)}" data-e="${e}" class="${R[me]===e?'on':''}" aria-label="Reagir ${e}">${e}${n?' '+n:''}</button>`}).join('')}</div></div>`;
@@ -1218,6 +1223,7 @@ async function gAction(a,b){
   if(a==='foco')return focoSheet();
   if(a==='achall'){achAll=!achAll;return render()}
   if(a==='ai')return aiWizard();
+  if(a==='proof')return proofSheet(b.dataset.id);
   if(a==='upcfg')return upSheet();
   if(a==='aiundo')return aiUndo();
   if(!db||!me)return;
@@ -1239,6 +1245,8 @@ async function gAction(a,b){
       await db.doc('guilds/'+g.id).update({members:mem});S.cfg.g=null;G.mid=null;save();toast('Você saiu da guilda')}catch(e){toast('Não deu agora')}},'Sair')}
   else if(a==='grx'){const g=gCur(),m=G.msgs.find(x=>x.id===b.dataset.m);if(!g||!m)return;const cur=m.r&&m.r[me];
     try{await db.doc('guilds/'+g.id+'/msgs/'+m.id).update({r:{[me]:cur===b.dataset.e?'':b.dataset.e}})}catch(e){}}
+  else if(a==='gok'){const g=gCur(),m=G.msgs.find(x=>x.id===b.dataset.m);if(!g||!m||m.by===me)return;const cur=m.ok&&m.ok[me]===true;
+    try{await db.doc('guilds/'+g.id+'/msgs/'+m.id).update({ok:{[me]:!cur}});if(!cur)toast('Você confirmou a prova 👊')}catch(e){toast('Não deu pra confirmar')}}
   else if(a==='gadd'){const u=b.dataset.u,d=memberData(u);S.soc.out=[...new Set([...S.soc.out,u])];S.soc.outN[u]=d?d.nick:'Amigo';change();toast('Solicitação enviada')}
 }
 
@@ -1399,6 +1407,46 @@ function nameSheet(){
     S.cfg.nick=v.slice(0,30);S.cfg.nickOk=1;$('ov').onclick=e=>{if(e.target.id==='ov')closeSheet()};closeSheet();change();toast('Prazer, '+S.cfg.nick+'! 💪');setTimeout(welcome,500)};
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!S.cfg.nickOk&&$('nmf'))e.stopImmediatePropagation()},true);
+
+/* ===== prova das conquistas fodonas ===== */
+function proofNeed(gid){const g=G.list.find(x=>x.id===gid)||gCur();const n=g?g.members.length-1:0;return Math.max(1,Math.min(2,n))}
+function proofSheet(id){
+  const a=ACH.find(x=>x[0]===id);if(!a)return;
+  if(soc!=='on'||!G.list.length){sheet(`<h2>Precisa de uma guilda</h2><div class="sub">A prova vai pro mural da guilda pra galera confirmar. Crie ou entre numa guilda primeiro.</div><div class="row" style="margin-top:14px"><button id="cn">Fechar</button><button class="pri" id="pg">Ir pra Guilda</button></div>`);$('pg').onclick=()=>{closeSheet();tab='guilda';render()};return}
+  const g=gCur();if(g.members.length<2){toast('Chame pelo menos 1 amigo pra guilda pra validar');return}
+  let pic=null;
+  sheet(`<h2>Validar "${a[1]}"</h2><div class="sub">Tire ou escolha uma foto que prove (na academia, com a galera, o print do relógio…). Ela vai pro mural da <b>${esc(g.name)}</b> e ${proofNeed(g.id)} ${proofNeed(g.id)>1?'amigos precisam':'amigo precisa'} confirmar.</div>
+  <label class="sec" for="pf" style="display:grid;place-items:center;min-height:120px;margin:12px 0;border-radius:14px;cursor:pointer;color:var(--ink)" id="pbox">Toque pra escolher a foto</label><input id="pf" type="file" accept="image/*" hidden>
+  <input id="pt" maxlength="200" placeholder="Legenda (opcional)">
+  <div class="row" style="margin-top:12px"><button id="cn">Cancelar</button><button class="pri" id="ps" disabled>Enviar prova</button></div>`);
+  $('pf').onchange=async()=>{const f=$('pf').files&&$('pf').files[0];if(!f)return;try{pic=await compress(f);$('pbox').innerHTML=`<img src="${pic}" alt="Foto escolhida" style="max-height:220px;border-radius:12px">`;$('ps').disabled=false}catch(e){toast('Não deu pra abrir essa foto')}};
+  $('ps').onclick=async()=>{if(!pic)return;$('ps').disabled=true;$('ps').textContent='Enviando…';
+    try{const r=await db.collection('guilds/'+g.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:($('pt').value.trim()||'Prova da conquista "'+a[1]+'"').slice(0,300),img:pic,at:Date.now(),k:'proof',a:id,an:a[1],ok:{},r:{}});
+      S.achP[id]=Object.assign({},S.achP[id]||{t:Date.now()},{m:r.id,g:g.id,n:0});S.stat.ph=(S.stat.ph||0)+1;closeSheet();change();toast('Prova enviada! Agora é só a galera confirmar')}
+    catch(e){toast('Não enviou. Tenta de novo.');$('ps').disabled=false;$('ps').textContent='Enviar prova'}};
+}
+let proofT=0;
+async function checkProofs(force){
+  if(!db||!me||soc!=='on')return;if(!force&&Date.now()-proofT<8000)return;proofT=Date.now();let ch=false;
+  for(const id of Object.keys(S.achP)){const p=S.achP[id];if(!p||!p.m||!p.g)continue;
+    try{const d=await db.doc('guilds/'+p.g+'/msgs/'+p.m).get();if(!d.exists){delete p.m;ch=true;continue}
+      const v=d.data(),n=Object.entries(v.ok&&typeof v.ok==='object'?v.ok:{}).filter(([u,x])=>x===true&&u!==me).length;
+      if(n!==p.n){p.n=n;ch=true}
+      if(n>=proofNeed(p.g)){const a=ACH.find(x=>x[0]===id);S.ach[id]=Date.now();delete S.achP[id];ch=true;toast('🏅 Conquista "'+(a?a[1]:id)+'" validada pela galera!',3500);gAuto('teve a conquista "'+(a?a[1]:id)+'" validada pela galera 🏅')}
+    }catch(e){}}
+  if(ch){save();if(tab==='evo')render()}
+}
+
+/* ===== arrastar pros lados pra trocar de aba ===== */
+{const TABS=['treino','evo','amigos','guilda'];let sx=null,sy=0,t0=0;
+  document.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('.days,.opts,.seg,.chips,.sets,input,textarea,select,.cal,.chart,.mi,#gList img')||$('ov').classList.contains('on')||$('ad').classList.contains('on')||$('pv').classList.contains('on')||document.documentElement.classList.contains('mt-land')){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;t0=Date.now()},{passive:true});
+  document.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8||Date.now()-t0>700)return;
+    const i=TABS.indexOf(tab),j=i+(dx<0?1:-1);if(j<0||j>=TABS.length)return;
+    tab=TABS[j];closeSheet();render();window.scrollTo(0,0);
+    try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('main').animate([{transform:`translateX(${dx<0?40:-40}px)`,opacity:.4},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'})}catch(err){}
+  },{passive:true});
+}
 
 /* ===== configurações ===== */
 function themeNow(){try{return localStorage.getItem('mt-theme')||'auto'}catch(e){return 'auto'}}

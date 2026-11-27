@@ -33,9 +33,15 @@ service cloud.firestore {
 
       match /msgs/{mid} {
         allow read: if signed() && member();
-        allow create: if signed() && member() && request.resource.data.by == me();
-        allow update: if signed() && member()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r']);
+        allow create: if signed() && member() && request.resource.data.by == me()
+          && (!('ok' in request.resource.data) || request.resource.data.ok.size() == 0);
+        // reagir: só mexe na própria reação; confirmar prova: só outra pessoa, só o próprio voto
+        allow update: if signed() && member() && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r'])
+            && request.resource.data.r.diff(resource.data.r).affectedKeys().hasOnly([me()]))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok'])
+            && resource.data.by != me()
+            && request.resource.data.ok.diff(resource.data.ok).affectedKeys().hasOnly([me()])));
         allow delete: if signed() && member()
           && (resource.data.by == me() || resource.data.at < request.time.toMillis() - 45 * 86400000);
       }
