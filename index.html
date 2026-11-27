@@ -16,8 +16,9 @@
 <script>
 (function(){var t='auto';try{t=localStorage.getItem('mt-theme')||'auto'}catch(e){}if(t!=='auto')document.documentElement.dataset.theme=t;})();
 window.__mtq=[];window.claude={use:n=>window.__mtReady?Promise.resolve(window.__mtReady[n]||null):new Promise(r=>window.__mtq.push([n,r]))};
-(function(){var q=new URLSearchParams(location.search),sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true||q.has('app')||document.referrer.indexOf('android-app://')===0,web=false;try{web=localStorage.getItem('mt-web')==='1'}catch(e){}
-document.documentElement.classList.add(sa||web?'mt-app':'mt-land');if(sa)document.documentElement.classList.add('mt-sa')})();
+(function(){var mm=function(q){try{return matchMedia(q).matches}catch(e){return false}},sa=mm('(display-mode: standalone)')||mm('(display-mode: fullscreen)')||mm('(display-mode: minimal-ui)')||navigator.standalone===true||document.referrer.indexOf('android-app://')===0;
+try{localStorage.removeItem('mt-web')}catch(e){}
+document.documentElement.classList.add(sa?'mt-app':'mt-land');if(sa)document.documentElement.classList.add('mt-sa')})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -293,7 +294,7 @@ html.mt-out #login .spin{display:none}html:not(.mt-out) #login .lg{display:none}
   <div class="steps" id="stIos"><b>No iPhone:</b><ol><li>Toque em <b>Compartilhar</b> (o quadrado com a seta, embaixo no Safari)</li><li>Escolha <b>Adicionar à Tela de Início</b></li><li>Toque em <b>Adicionar</b> e abra pelo ícone</li></ol></div>
   <div class="steps" id="stAnd"><b>No Android:</b><ol><li>Toque nos <b>3 pontinhos</b> do Chrome</li><li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></li><li>Abra o Meu Treino pelo ícone</li></ol></div>
   <div class="steps" id="stDone"><b>Instalado!</b> Abra o <b>Meu Treino</b> pelo ícone na sua tela inicial.</div>
-  <button class="web" id="webBtn">Prefiro usar no navegador</button>
+  <p class="web" style="text-decoration:none;cursor:default">Depois de instalar, abra pelo ícone na tela inicial.</p>
 </section>
 <section class="gate" id="login" aria-label="Entrar">
   <img class="logo" src="icon-192.png" alt="" width="96" height="96">
@@ -335,7 +336,6 @@ html.mt-out #login .spin{display:none}html:not(.mt-out) #login .lg{display:none}
   addEventListener('appinstalled',()=>{$g('stDone').classList.add('on');$g('stAnd').classList.remove('on');$g('instBtn').style.display='none'});
   $g('instBtn').onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice.catch(()=>null);dp=null;if(r&&r.outcome==='accepted'){$g('stDone').classList.add('on');$g('instBtn').style.display='none'}}else{$g(ios?'stIos':'stAnd').classList.add('on')}};
   if(ios){$g('instBtn').textContent='Como instalar no iPhone';}
-  $g('webBtn').onclick=()=>{try{localStorage.setItem('mt-web','1')}catch(e){}document.documentElement.classList.remove('mt-land');document.documentElement.classList.add('mt-app')};
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
@@ -1315,7 +1315,7 @@ async function aiGen(again){
     aiPreview();
   }catch(e){clearInterval(iv);
     const m={cancelled:'Você parou a montagem.',not_granted:'Pra usar a IA, permita o acesso quando o app pedir.',rate_limited:'Muitos pedidos agora. Tenta de novo daqui a pouco.',invalid_json:'A IA respondeu num formato estranho. Tenta de novo.',refused:'A IA não conseguiu montar com essas respostas. Tenta mudar algo.'}[e&&e.code]||'Deu um problema ao montar. Tenta de novo.';
-    sheet(`<h2>Não deu certo</h2><div class="sub">${m}</div><div class="row" style="margin-top:16px"><button id="cn">Fechar</button><button class="pri" id="air">Tentar de novo</button></div>`);
+    sheet(`<h2>Não deu certo</h2><div class="sub">${m}</div><div class="hist" style="margin-top:8px;overflow-wrap:anywhere">Detalhe: ${esc(String(e&&(e.message||e.code)||'').slice(0,240))}</div><div class="row" style="margin-top:16px"><button id="cn">Fechar</button><button class="pri" id="air">Tentar de novo</button></div>`);
     $('air').onclick=()=>aiGen(true);
   }
 }
