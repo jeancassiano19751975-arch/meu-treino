@@ -522,9 +522,12 @@ const tgt=e=>Math.max(1,Math.round(repN(e.reps)));
 fix();
 const $=id=>document.getElementById(id);
 function toast(t,ms=1900){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms)}
+let synced=false,daySig='';
+const sigDays=d=>JSON.stringify((d||[]).map(x=>[x.name,(x.ex||[]).map(e=>[e.id,e.name,e.sets,e.reps,e.kg,e.rest,e.note,e.link,e.drop,e.dropPct,e.up])]));
 function save(){
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
-  if(ref){clearTimeout(saveT);saveT=setTimeout(()=>{ref.set({state:JSON.stringify(S),at:Date.now()}).catch(()=>{})},800)}
+  if(!synced)return; /* nunca escreve no servidor antes de ler o que já existe lá */
+  if(ref){clearTimeout(saveT);saveT=setTimeout(()=>{ref.set({state:JSON.stringify(S),at:Date.now()}).catch(()=>{});backupDaily()},800)}
   pushProfile();
 }
 const fmtKg=k=>(Math.round(k*100)/100).toString().replace('.',',');
@@ -735,7 +738,7 @@ function cfgSheet(){
   $('cf').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target),n=(k,d)=>{const v=parseFloat(String(f.get(k)).replace(',','.'));return isFinite(v)&&v>=0?v:d};
     Object.assign(S.cfg,{target:n('target',60)||60,spr:n('spr',3)||3,swap:n('swap',120),trans:n('trans',15),minRest:n('minRest',30),maxRest:Math.max(n('maxRest',120),15)});closeSheet();change();toast('Ajustes salvos')};
 }
-function change(){S.touched=true;checkAch();save();render()}
+function change(){S.touched=true;S.mod=Date.now();const g=sigDays(S.days);if(g!==daySig){daySig=g;S.dmod=Date.now()}checkAch();save();render()}
 function finishToast(prs,base){const m=[];if(prs.length)m.push('🏆 Recorde: '+prs.join(', '));if(lastUps.length)m.push('⬆️ Carga subiu: '+lastUps.join(', '));toast(m.length?m.join(' · '):base,m.length?5000:2000)}
 function upSheet(){const c=S.cfg;
   sheet(`<h2>Subir carga automático</h2><div class="sub">Quando você fizer <b>todas as séries no máximo de reps</b> (ex: 4×12, ou 10 reps num exercício de 8-10), o peso sobe sozinho ao finalizar o treino.</div>
@@ -855,7 +858,7 @@ function shareJSON(){
   return JSON.stringify({days:S.days.map(d=>({name:d.name,ex:d.ex.map(e=>({name:e.name,sets:e.sets,reps:e.reps,kg:e.kg,link:e.link,drop:e.drop,dropPct:e.dropPct,rest:e.rest}))})),wk:{n:w.n,vol:w.vol},streak:streak(),dates:myDatesArr().slice(-500),pdates:[...punctualSet(myLogs())].slice(-500),foco:S.cfg.foco||'',song:spOk(S.cfg.song)?S.cfg.song:null,nutri:!!S.cfg.nutri,personal:!!S.cfg.personal,meta:S.cfg.meta||'',ach:Object.keys(S.ach),pts:myScore().pts,plan:todayPlan()||null,prs:records().sort((a,b)=>b.kg-a.kg).slice(0,8).map(r=>({name:r.name,kg:r.kg}))});
 }
 function pushProfile(){
-  if(!db||!me||!S.cfg.code||soc==='ro')return;
+  if(!db||!me||!S.cfg.code||soc==='ro'||!synced)return;
   clearTimeout(pubT);pubT=setTimeout(async()=>{
     const body={code:S.cfg.code,nick:S.cfg.nick||'Atleta',friends:S.soc.friends,out:S.soc.out,declined:S.soc.declined,chs:S.soc.chs,acc:S.soc.acc,declCh:S.soc.declCh,paid:S.soc.paid,share:shareJSON()};
     const str=JSON.stringify(body);if(str===pubLast)return;
@@ -1526,7 +1529,7 @@ function aiPreview(){
   $('aiown').onclick=ownSheet;
 }
 function aiApply(){
-  const P=AI.plan;S.prevDays=JSON.parse(JSON.stringify(S.days));S.cfg.aiAt=Date.now();
+  const P=AI.plan;keepLocalBackup(S,'antes do treino da IA');S.prevDays=JSON.parse(JSON.stringify(S.days));S.cfg.aiAt=Date.now();
   S.days=S.days.map((d,i)=>P.days[i]?{name:P.days[i].name,ex:P.days[i].ex.map(e=>mk(e.name,e.sets,e.reps,0,e.rest,{note:e.note,link:e.link,drop:e.drop}))}:{name:'Descanso',ex:[]});
   const fm={'Hipertrofia (ganhar músculo)':'Hipertrofia','Cutting (secar/definir)':'Cutting','Bulking (ganhar massa)':'Bulking','Força':'Força','Recomposição corporal':'Recomposição','Resistência':'Resistência','Saúde e condicionamento':'Saúde'};
   if(fm[AI.ans.obj[0]])S.cfg.foco=fm[AI.ans.obj[0]];
@@ -1707,13 +1710,14 @@ function settingsSheet(){
   <button class="setl" data-s="tempo"><span>Tempo do treino otimizado</span><small>${S.cfg.target} min ›</small></button>
   ${SMP?'<button class="setl" data-s="ai"><span>Montar treino com IA</span><small>›</small></button>':''}
   ${S.prevDays&&S.cfg.aiAt&&Date.now()-S.cfg.aiAt<3*DAY?'<button class="setl" data-s="aiundo"><span>Voltar pro treino anterior</span><small>›</small></button>':''}
+  <button class="setl" data-s="bk"><span>Backups do treino</span><small>›</small></button>
   <button class="setl" data-s="reset"><span>Desmarcar séries da semana</span><small>›</small></button>
   <button class="setl del" data-s="out"><span>Sair da conta</span><small>›</small></button>
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
   $('sheet').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);settingsSheet()});
   $('sheet').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;
     if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
-    else if(k==='season')seasonSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
+    else if(k==='bk')backupsSheet();else if(k==='season')seasonSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
     else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();else if(k==='aiundo')aiUndo();
     else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
 }
@@ -1722,18 +1726,75 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>app
 
 render();
 
-/* ===== sincroniza o seu treino com a sua conta ===== */
+/* ===== sincroniza o seu treino com a sua conta (com junção segura e backups) ===== */
+const SAMPLE=['Supino reto','Puxada frontal','Agachamento livre','Desenvolvimento halteres','Levantamento terra'];
+function isSample(days){const n=new Set();(days||[]).forEach(d=>(d.ex||[]).forEach(e=>n.add(e.name)));return SAMPLE.every(x=>n.has(x))&&n.size<=26}
+function richness(x){return (x.log||[]).length*5+Object.values(x.hist||{}).reduce((a,h)=>a+h.length,0)+(x.body||[]).length+(x.days||[]).reduce((a,d)=>a+(d.ex||[]).length,0)}
+function unionBy(a,b,key,pick){const m=new Map();[...(a||[]),...(b||[])].forEach(x=>{if(!x)return;const k=key(x);const o=m.get(k);m.set(k,o&&pick?pick(o,x):x)});return [...m.values()]}
+function mergeState(L,Rm){
+  const A=JSON.parse(JSON.stringify(L||{})),B=JSON.parse(JSON.stringify(Rm||{}));
+  if(!A.days)return B;if(!B.days)return A;
+  let w;const da=A.dmod||0,db_=B.dmod||0;
+  if(da!==db_)w=da>db_?A:B;else{const sa=isSample(A.days),sb=isSample(B.days);w=sa&&!sb?B:sb&&!sa?A:richness(A)>richness(B)?A:B}
+  const out=JSON.parse(JSON.stringify(B));
+  out.days=w.days;out.dmod=Math.max(da,db_);if(w.prevDays)out.prevDays=w.prevDays;else delete out.prevDays;
+  const newer=(A.mod||0)>(B.mod||0)?A:B,older=newer===A?B:A;
+  out.cfg=Object.assign({},older.cfg||{},newer.cfg||{});out.cfg.code=(B.cfg&&B.cfg.code)||(A.cfg&&A.cfg.code);out.cfg.nickOk=!!((A.cfg||{}).nickOk||(B.cfg||{}).nickOk);
+  out.log=unionBy(A.log,B.log,x=>x.d).sort((a,b)=>a.d-b.d);
+  out.hist={};new Set([...Object.keys(A.hist||{}),...Object.keys(B.hist||{})]).forEach(k=>{out.hist[k]=unionBy((A.hist||{})[k],(B.hist||{})[k],x=>x.d).sort((a,b)=>a.d-b.d)});
+  out.body=unionBy(A.body,B.body,x=>x.d).sort((a,b)=>a.d-b.d);
+  out.plans=unionBy(A.plans,B.plans,x=>x.date,(o,n)=>(n.at||0)>(o.at||0)?n:o);
+  out.ach=Object.assign({},A.ach||{},B.ach||{});Object.keys(A.ach||{}).forEach(k=>{if(B.ach&&B.ach[k])out.ach[k]=Math.min(A.ach[k],B.ach[k])});
+  out.achP=Object.assign({},A.achP||{},B.achP||{});Object.keys(out.achP).forEach(k=>{if(out.ach[k])delete out.achP[k]});
+  out.stat={};new Set([...Object.keys(A.stat||{}),...Object.keys(B.stat||{})]).forEach(k=>{out.stat[k]=Math.max((A.stat||{})[k]||0,(B.stat||{})[k]||0)});
+  out.chHist=unionBy(A.chHist,B.chHist,x=>x.id);
+  const sa=A.soc||{},sb=B.soc||{},u=k=>[...new Set([...(sa[k]||[]),...(sb[k]||[])])];
+  out.soc=Object.assign({},sa,sb,{friends:u('friends'),out:u('out'),declined:u('declined'),declCh:u('declCh'),acc:Object.assign({},sa.acc,sb.acc),paid:Object.assign({},sa.paid,sb.paid),outN:Object.assign({},sa.outN,sb.outN),chs:unionBy(sa.chs,sb.chs,x=>x.id,(o,n)=>(n.at||0)>(o.at||0)?n:o).slice(-12)});
+  out.touched=!!(A.touched||B.touched);out.mod=Math.max(A.mod||0,B.mod||0);
+  return out;
+}
+function keepLocalBackup(st,why){try{const L=JSON.parse(localStorage.getItem('treino-bk')||'[]');L.unshift({at:Date.now(),why,state:st});localStorage.setItem('treino-bk',JSON.stringify(L.slice(0,4)))}catch(e){}}
+async function backupDaily(){
+  if(!ref||!me||!synced)return;const k=dkey(Date.now()).replace(/-/g,'');if(S._bk===k)return;
+  if(!(S.log||[]).length&&isSample(S.days))return;
+  S._bk=k;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  try{await db.doc('data/users/'+me+'/bk-'+k).set({state:JSON.stringify(S),at:Date.now()});
+    const q=await db.collection('data/users/'+me).get();const bks=q.docs.map(d=>d.id).filter(x=>/^bk-\d{8}$/.test(x)).sort();
+    for(const old of bks.slice(0,Math.max(0,bks.length-14)))await db.doc('data/users/'+me+'/'+old).delete();
+  }catch(e){}
+}
+async function backupsSheet(){
+  sheet('<h2>Backups do treino</h2><div class="sub">Carregando…</div>');
+  let list=[];
+  try{const q=await db.collection('data/users/'+me).get();list=q.docs.filter(d=>/^bk-\d{8}$/.test(d.id)).map(d=>({id:d.id,src:'nuvem',d:d.id.slice(3),state:(d.data()||{}).state})).sort((a,b)=>b.d.localeCompare(a.d))}catch(e){}
+  try{JSON.parse(localStorage.getItem('treino-bk')||'[]').forEach((b,i)=>list.push({id:'l'+i,src:'este aparelho',d:dkey(b.at).replace(/-/g,''),state:JSON.stringify(b.state),why:b.why}))}catch(e){}
+  const fd=x=>x.slice(6,8)+'/'+x.slice(4,6)+'/'+x.slice(0,4);
+  sheet(`<h2>Backups do treino</h2><div class="sub">O app guarda 1 cópia por dia na nuvem (últimos 14 dias). Restaurar volta o treino daquele dia e <b>soma</b> o histórico, sem apagar nada.</div>
+  ${list.length?list.map((b,i)=>{let info='';try{const st=JSON.parse(b.state);info=(st.log||[]).length+' treinos · '+st.days.reduce((a,d)=>a+d.ex.length,0)+' exercícios'}catch(e){}return `<button class="setl" data-b="${i}"><span>${fd(b.d)} <small>(${b.src})</small><br><small>${esc(info)}</small></span><small>Restaurar ›</small></button>`}).join(''):'<div class="hist" style="margin:14px 0">Ainda não tem backup. O primeiro é feito hoje.</div>'}
+  <div class="row" style="margin-top:12px"><button id="cn" class="sec">Fechar</button></div>`);
+  $('sheet').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const it=list[+b.dataset.b];confirmSheet('Voltar o treino pro dia '+fd(it.d)+'?',()=>{try{const st=JSON.parse(it.state);keepLocalBackup(S,'antes de restaurar');st.dmod=Date.now();const m=mergeState(st,S);m.days=st.days;m.dmod=Date.now();S=m;fix();daySig=sigDays(S.days);save();render();toast('Treino restaurado ✅')}catch(e){toast('Esse backup está com problema')}},'Restaurar')});
+}
 (async()=>{
   try{
     const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
     if(!d||!u){soc='off';render();return}
     const id=await u.id();if(!id){soc='off';render();return}
-    db=d;me=id;ref=db.collection('data/users/'+id).doc('treino');
+    db=d;me=id;
     if(u.name){const nm=await u.name().catch(()=>'');if(nm)window.__mtName=nm}
-    const r=await ref.get();const v=r&&r.exists?r.data():null;
-    if(v&&v.state){const st=JSON.parse(v.state);if(st&&st.days&&!X){S=st;fix();try{localStorage.setItem(LS,v.state)}catch(e){}render()}}
-    else if(S.touched)save();
+    if(S._uid&&S._uid!==id){keepLocalBackup(S,'outra conta');S=seed();fix()}
+    const docRef=db.collection('data/users/'+id).doc('treino');
+    let v=null,ok=false,tries=0;
+    while(!ok){try{const r=await docRef.get();v=r&&r.exists?r.data():null;ok=true}catch(e){tries++;if(tries===2)toast('Sem conexão com o servidor. Seus dados estão salvos aqui, tentando de novo…',4000);await new Promise(x=>setTimeout(x,Math.min(15000,2000*tries)))}}
+    let remote=null;try{remote=v&&v.state?JSON.parse(v.state):null}catch(e){remote=null}
+    keepLocalBackup(S,'ao abrir');
+    if(remote&&remote.days){const m=mergeState(S,remote);if(!X){S=m;fix()}}
+    S._uid=id;ref=docRef;synced=true;daySig=sigDays(S.days);
+    try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+    const changed=!remote||JSON.stringify(S)!==v.state;
+    if(changed&&(S.touched||(S.log||[]).length))ref.set({state:JSON.stringify(S),at:Date.now()}).catch(()=>{});
+    backupDaily();render();
   }catch(e){}
+  if(!synced)return;
   if(!S.cfg.nick&&window.__mtName){S.cfg.nick=String(window.__mtName).slice(0,30);save()}
   initSocial();
   if(!S.cfg.nickOk)nameSheet();
