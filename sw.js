@@ -1,13 +1,12 @@
-// Service worker do Meu Treino: abre rápido e funciona sem internet
-const V='mt-v4';
+// Service worker do Meu Treino: abre rápido, funciona sem internet e avisa quando tem versão nova
+const V='mt-v5';
 const SHELL=['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))))});
+self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
-  if(e.request.mode==='navigate'||u.pathname.endsWith('.html')||u.pathname.endsWith('/')){
-    e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(x=>x.put('./index.html',c));return r}).catch(()=>caches.match('./index.html')));return;
-  }
-  e.respondWith(caches.match(e.request).then(h=>h||fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(V).then(x=>x.put(e.request,c))}return r})));
+  const nav=e.request.mode==='navigate';
+  e.respondWith(caches.open(V).then(c=>c.match(nav?'./index.html':e.request,{ignoreSearch:nav}).then(h=>h||fetch(e.request).then(r=>{if(r.ok&&!nav)c.put(e.request,r.clone());return r}).catch(()=>c.match('./index.html')))));
 });

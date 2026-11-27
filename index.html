@@ -276,6 +276,10 @@ html.mt-out #login .spin{display:none}html:not(.mt-out) #login .lg{display:none}
 #cfgBtn svg{width:24px;height:24px}
 .setl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-top:1px solid var(--line);padding:4px 0;font-size:16px}
 .setl span{flex:1}.setl small{color:var(--mut)}
+#upd{position:fixed;left:50%;transform:translate(-50%,-160%);top:calc(10px + env(safe-area-inset-top));z-index:45;display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--acc);color:#fff;border-radius:16px;padding:10px 20px;box-shadow:0 8px 28px #0005;transition:transform .35s;min-width:260px;font-size:13px}
+#upd b{font:700 18px "Barlow Condensed",sans-serif}
+#upd.on{transform:translate(-50%,0)}
+html.mt-land #upd{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -320,6 +324,7 @@ html.mt-out #login .spin{display:none}html:not(.mt-out) #login .lg{display:none}
 <div class="bar" id="bar"><div><button class="sec" id="addEx">+ Exercício</button><button class="pri" id="finish">Finalizar treino</button></div></div>
 <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
+<button id="upd" aria-live="polite"><b>Nova atualização disponível</b><span>Toque para atualizar</span></button>
 <div id="ad" role="dialog" aria-modal="true" aria-labelledby="adh"></div>
 <section class="pv" id="pv" aria-live="polite">
   <div class="pvtop"><div>Tempo de treino<b id="pvel">0:00</b></div><div style="text-align:center">Meta<b id="pvgoal">60 min</b></div><div style="text-align:right">Termina às<b id="pvend">--:--</b></div></div>
@@ -336,7 +341,15 @@ html.mt-out #login .spin{display:none}html:not(.mt-out) #login .lg{display:none}
   addEventListener('appinstalled',()=>{$g('stDone').classList.add('on');$g('stAnd').classList.remove('on');$g('instBtn').style.display='none'});
   $g('instBtn').onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice.catch(()=>null);dp=null;if(r&&r.outcome==='accepted'){$g('stDone').classList.add('on');$g('instBtn').style.display='none'}}else{$g(ios?'stIos':'stAnd').classList.add('on')}};
   if(ios){$g('instBtn').textContent='Como instalar no iPhone';}
-  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  if('serviceWorker' in navigator)addEventListener('load',async()=>{
+    let reg;try{reg=await navigator.serviceWorker.register('sw.js')}catch(e){return}
+    const hadCtl=!!navigator.serviceWorker.controller;let reloading=false;
+    const show=w=>{if(!w||!hadCtl)return;const b=$g('upd');b.classList.add('on');b.onclick=()=>{b.textContent='Atualizando…';w.postMessage('skip')}};
+    if(reg.waiting)show(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')show(w)})});
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading||!hadCtl)return;reloading=true;location.reload()});
+    const chk=()=>reg.update().catch(()=>{});setInterval(chk,15*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+  });
 }
 </script>
 <script>
