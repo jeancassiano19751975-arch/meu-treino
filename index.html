@@ -725,7 +725,7 @@ function socAction(a,b){
   const u=b.dataset.u;
   if(a==='copy'){try{navigator.clipboard.writeText(S.cfg.code).then(()=>toast('Código copiado'),()=>toast('Código: '+S.cfg.code))}catch(e){toast('Código: '+S.cfg.code)}}
   else if(a==='logout')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair');
-  else if(a==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{S.cfg.nick=v.slice(0,30);change()});
+  else if(a==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
   else if(a==='send')sendReq();
   else if(a==='acc'){S.soc.friends=[...new Set([...S.soc.friends,u])];S.soc.declined=S.soc.declined.filter(x=>x!==u);change();toast('Agora vocês são amigos')}
   else if(a==='rej'){S.soc.declined=[...new Set([...S.soc.declined,u])];change();toast('Solicitação recusada')}
@@ -1362,6 +1362,7 @@ function ownSheet(){
 }
 function aiUndo(){if(!S.prevDays)return;confirmSheet('Voltar pro treino que você tinha antes?',()=>{S.days=S.prevDays;delete S.prevDays;delete S.cfg.aiAt;change();toast('Treino anterior de volta')},'Voltar')}
 function welcome(){
+  if(!S.cfg.nickOk)return;
   if(S.touched||S.cfg.onb||X)return;S.cfg.onb=1;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
   $('ad').innerHTML=`<div class="adc"><button class="adx" id="adx" aria-label="Fechar">✕</button>
   <div class="adt"><div class="k">Bem-vindo ao Meu Treino</div><h2 id="adh">Como você quer montar seu treino?</h2></div>
@@ -1370,6 +1371,21 @@ function welcome(){
   $('ad').classList.add('on');const close=()=>$('ad').classList.remove('on');
   $('adx').onclick=close;$('w3').onclick=close;$('w1').onclick=()=>{close();aiWizard()};$('w2').onclick=()=>{close();ownSheet()};
 }
+
+/* ===== nome no primeiro acesso ===== */
+function nameSheet(){
+  sheet(`<div style="text-align:center"><div class="sub">Bem-vindo ao Meu Treino</div><h2 style="margin-top:4px">Como a galera te chama?</h2>
+  <div class="sub" style="margin-bottom:12px">Esse nome aparece pros seus amigos, na guilda e no ranking.</div></div>
+  <form id="nmf"><input name="n" maxlength="30" autocomplete="nickname" placeholder="Seu nome ou apelido" value="${esc(S.cfg.nick||'')}" style="font-size:20px;text-align:center">
+  <div id="nmerr" class="warn" style="text-align:center;min-height:20px"></div>
+  <button class="pri" type="submit" style="width:100%;min-height:54px;border-radius:14px;font:700 20px 'Barlow Condensed'">Continuar</button></form>`);
+  $('ov').onclick=null;
+  const f=$('nmf');setTimeout(()=>{try{f.elements.n.focus();f.elements.n.select()}catch(e){}},80);
+  f.onsubmit=ev=>{ev.preventDefault();const v=f.elements.n.value.trim().replace(/\s+/g,' ');
+    if(v.length<2){$('nmerr').textContent='Coloca pelo menos 2 letras';return}
+    S.cfg.nick=v.slice(0,30);S.cfg.nickOk=1;$('ov').onclick=e=>{if(e.target.id==='ov')closeSheet()};closeSheet();change();toast('Prazer, '+S.cfg.nick+'! 💪');setTimeout(welcome,500)};
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!S.cfg.nickOk&&$('nmf'))e.stopImmediatePropagation()},true);
 
 /* ===== configurações ===== */
 function themeNow(){try{return localStorage.getItem('mt-theme')||'auto'}catch(e){return 'auto'}}
@@ -1391,7 +1407,7 @@ function settingsSheet(){
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
   $('sheet').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);settingsSheet()});
   $('sheet').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;
-    if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{S.cfg.nick=v.slice(0,30);change()});
+    if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
     else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();
     else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
 }
@@ -1414,6 +1430,7 @@ render();
   }catch(e){}
   if(!S.cfg.nick&&window.__mtName){S.cfg.nick=String(window.__mtName).slice(0,30);save()}
   initSocial();
+  if(!S.cfg.nickOk)nameSheet();
 })();
 }
 </script>
