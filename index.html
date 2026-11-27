@@ -380,6 +380,10 @@ html[data-season=halloween] .pri,html[data-season=halloween] .days button.on{bac
 .thg button{display:flex;align-items:center;gap:8px;border-radius:14px;border:1.5px solid var(--line);padding:8px 10px;font-size:14px;text-align:left}
 .thg button.on{border-color:var(--acc);background:var(--acc2)}
 .thg i{width:18px;height:18px;border-radius:50%;flex:none}
+.spf{display:block;width:100%;border:0;border-radius:14px;margin-top:8px;background:#121212}
+.bb .spf{min-width:240px}
+.song{display:flex;align-items:center;gap:10px;margin-top:8px}
+.song a{color:#1db954;font-weight:600;font-size:14px;text-decoration:none}
 /* chat da guilda */
 .chat{display:flex;flex-direction:column;gap:3px;padding:8px 0 96px}
 .cday{align-self:center;font-size:12px;color:var(--mut);background:var(--card);box-shadow:var(--sh);border-radius:999px;padding:3px 12px;margin:12px 0 6px;text-transform:capitalize}
@@ -848,7 +852,7 @@ let db=null,me=null,soc='loading',inc=[],fr={},pubT=null,pubLast='',pubBusy=fals
 const SAFE='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function shareJSON(){
   const w=weekStats();
-  return JSON.stringify({days:S.days.map(d=>({name:d.name,ex:d.ex.map(e=>({name:e.name,sets:e.sets,reps:e.reps,kg:e.kg,link:e.link,drop:e.drop,dropPct:e.dropPct,rest:e.rest}))})),wk:{n:w.n,vol:w.vol},streak:streak(),dates:myDatesArr().slice(-500),pdates:[...punctualSet(myLogs())].slice(-500),foco:S.cfg.foco||'',nutri:!!S.cfg.nutri,personal:!!S.cfg.personal,meta:S.cfg.meta||'',ach:Object.keys(S.ach),pts:myScore().pts,plan:todayPlan()||null,prs:records().sort((a,b)=>b.kg-a.kg).slice(0,8).map(r=>({name:r.name,kg:r.kg}))});
+  return JSON.stringify({days:S.days.map(d=>({name:d.name,ex:d.ex.map(e=>({name:e.name,sets:e.sets,reps:e.reps,kg:e.kg,link:e.link,drop:e.drop,dropPct:e.dropPct,rest:e.rest}))})),wk:{n:w.n,vol:w.vol},streak:streak(),dates:myDatesArr().slice(-500),pdates:[...punctualSet(myLogs())].slice(-500),foco:S.cfg.foco||'',song:spOk(S.cfg.song)?S.cfg.song:null,nutri:!!S.cfg.nutri,personal:!!S.cfg.personal,meta:S.cfg.meta||'',ach:Object.keys(S.ach),pts:myScore().pts,plan:todayPlan()||null,prs:records().sort((a,b)=>b.kg-a.kg).slice(0,8).map(r=>({name:r.name,kg:r.kg}))});
 }
 function pushProfile(){
   if(!db||!me||!S.cfg.code||soc==='ro')return;
@@ -866,6 +870,7 @@ const nickOf=d=>String(d&&d.nick||'Atleta').slice(0,30);
 function socAction(a,b){
   const u=b.dataset.u;
   if(a==='copy'){try{navigator.clipboard.writeText(S.cfg.code).then(()=>toast('Código copiado'),()=>toast('Código: '+S.cfg.code))}catch(e){toast('Código: '+S.cfg.code)}}
+  else if(a==='song')songSheet();
   else if(a==='logout')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair');
   else if(a==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
   else if(a==='send')sendReq();
@@ -906,7 +911,7 @@ function renderAmigos(){
   else{
     if(soc==='ro')h+=`<div class="card warn" style="margin-top:12px">Não consegui salvar seu perfil. Verifique a internet e abra o app de novo.</div>`;
     h+=`<div class="card"><div class="sub">Seu código</div><div class="row" style="align-items:center"><div class="code" style="flex:1">${esc(S.cfg.code||'······')}</div><button class="sec" style="flex:none;padding:0 14px" data-a="copy">Copiar</button></div>
-    <div class="row" style="align-items:center;margin-top:6px"><div class="sub" style="flex:1">Aparece como <b>${esc(S.cfg.nick||'Atleta')}</b></div><button class="ghost" data-a="nick">Mudar nome</button></div><div class="row" style="justify-content:flex-end"><button class="ghost del" data-a="logout">Sair da conta</button></div></div>`;
+    <div class="row" style="align-items:center;margin-top:6px"><div class="sub" style="flex:1">Aparece como <b>${esc(S.cfg.nick||'Atleta')}</b></div><button class="ghost" data-a="nick">Mudar nome</button></div>${spOk(S.cfg.song)?spEmbed(S.cfg.song,80):'<button class="ghost" data-a="song" style="padding:0">+ Colocar minha música do treino</button>'}<div class="row" style="justify-content:flex-end"><button class="ghost del" data-a="logout">Sair da conta</button></div></div>`;
     h+=`<div class="card"><h3>Adicionar amigo</h3><div class="row"><input id="fcode" maxlength="6" placeholder="Código do amigo" autocapitalize="characters" style="flex:2;text-transform:uppercase;letter-spacing:.1em"><button class="pri" style="flex:1;border-radius:12px" data-a="send">Enviar</button></div></div>`;
     const pend=inc.filter(d=>!S.soc.friends.includes(d.id)&&!S.soc.declined.includes(d.id));
     if(pend.length)h+=`<div class="card"><h3>Solicitações (${pend.length})</h3>${pend.map(d=>{const n=nickOf(d.data());return `<div class="fr"><div class="av">${esc(n[0].toUpperCase())}</div><div class="nm"><b>${esc(n)}</b><span>quer ser seu amigo</span></div><button class="pri" data-a="acc" data-u="${esc(d.id)}">Aceitar</button><button class="sec" data-a="rej" data-u="${esc(d.id)}">Recusar</button></div>`}).join('')}</div>`;
@@ -924,6 +929,7 @@ function friendSheet(u){
   const order=[1,2,3,4,5,6,0];
   sheet(`<h2>Treino de ${esc(n)}</h2>${s.foco?`<div class="sub" style="margin:-4px 0 8px">Foco: <b style="color:var(--acc)">${esc(String(s.foco).slice(0,30))}</b>${s.nutri||s.personal?' · com '+[s.nutri?'nutri':'',s.personal?'personal':''].filter(Boolean).join(' e '):''}${s.meta?' · '+esc(String(s.meta).slice(0,60)):''}${Array.isArray(s.ach)?' · '+s.ach.length+' conquistas':''}</div>`:''}
   <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:6px"><div><b>${+wk.n||0}</b>treinos na semana</div><div><b>${((+wk.vol||0)/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} t</b>volume</div><div><b>${+s.streak||0}</b>semanas seguidas</div></div>
+  ${spOk(s.song)?`<div class="sub" style="margin-top:8px">🎵 Música do treino</div>${spEmbed(s.song,152)}${spLink(s.song)}`:''}
   ${Array.isArray(s.prs)&&s.prs.length?`<div class="sub" style="margin:8px 0 4px">Recordes: ${s.prs.map(p=>esc(p.name)+' '+fmtKg(+p.kg||0)+' kg').join(' · ')}</div>`:''}
   ${order.filter(i=>days[i]&&Array.isArray(days[i].ex)&&days[i].ex.length).map(i=>`<div class="fday"><b>${DN[i]} · ${esc(days[i].name)}</b><ul>${days[i].ex.map(e=>`<li>${esc(e.name)} — ${+e.sets||0}×${esc(e.reps)} · ${fmtKg(+e.kg||0)} kg${e.link?' · bi-set':''}${+e.drop?' · drop':''}</li>`).join('')}</ul><button class="sec" style="width:100%" data-c="${i}">Copiar esse treino pra mim</button></div>`).join('')||'<div class="hist">Ainda sem treino montado.</div>'}
   <div class="row" style="margin-top:12px"><button id="cn">Fechar</button><button class="del sec" id="unf">Desfazer amizade</button></div>`);
@@ -1297,7 +1303,7 @@ function msgHTML(m,cont,last){
     if(m.k==='sys')return `<div class="csys"><b>${esc(mine?'Você':nk)}</b> ${esc(String(m.text||'').slice(0,300))} · ${esc(hm)}</div>`;
     const cnt=RX.map(e=>[e,Object.values(R).filter(v=>v===e).length]).filter(x=>x[1]);
     const open=G.rxOpen===m.id;
-    return `<div class="cm ${mine?'me':''} ${cont?'':'gap'}">${mine?'':`<span class="av ${last?'':'hide'}">${esc(nk[0].toUpperCase())}</span>`}<div class="bb" data-a="grxo" data-m="${esc(m.id)}">${!mine&&!cont?`<div class="cn">${esc(nk)}</div>`:''}${img?`<img src="${img}" alt="Foto de ${esc(nk)}" loading="lazy">`:''}${m.text?`<div class="tx">${esc(String(m.text).slice(0,500))}</div>`:''}<div class="tm">${esc(hm)}</div></div></div>
+    return `<div class="cm ${mine?'me':''} ${cont?'':'gap'}">${mine?'':`<span class="av ${last?'':'hide'}">${esc(nk[0].toUpperCase())}</span>`}<div class="bb" data-a="grxo" data-m="${esc(m.id)}">${!mine&&!cont?`<div class="cn">${esc(nk)}</div>`:''}${img?`<img src="${img}" alt="Foto de ${esc(nk)}" loading="lazy">`:''}${m.text?`<div class="tx">${esc(String(m.text).slice(0,500))}</div>`:''}${spEmbed(spParse(m.text),80)}<div class="tm">${esc(hm)}</div></div></div>
     ${open?`<div class="crx pick ${mine?'me':''}">${RX.map(e=>`<button data-a="grx" data-m="${esc(m.id)}" data-e="${e}" class="${R[me]===e?'on':''}" aria-label="Reagir ${e}">${e}</button>`).join('')}</div>`:cnt.length?`<div class="crx ${mine?'me':''}">${cnt.map(x=>`<button data-a="grx" data-m="${esc(m.id)}" data-e="${x[0]}" class="${R[me]===x[0]?'on':''}">${x[0]} ${x[1]}</button>`).join('')}</div>`:''}`;
   }
   if(cont!==undefined&&m.k==='proof')return '<div class="cproof">'+msgHTML(m).replace(/^<div class="msg"[^>]*>/,'').replace(/<\/div>$/,'')+'</div>';
@@ -1351,7 +1357,7 @@ function renderGuild(){
       <div class="card"><h3>Campeões</h3>${L.hist.length?L.hist.slice(0,12).map(hh=>`<div class="pr"><div><b>${esc(new Date(kts(hh.m+'-01')).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}</b></div><div class="r">🥇 ${esc(hh.win.map(u=>u===me?'Você':(memberData(u)||{}).nick||'…').join(' e '))} · ${hh.n} dias</div></div>`).join(''):'<div class="hist">O primeiro campeão sai no fim deste mês.</div>'}</div>`;
     }else{
       h+=`<div class="card"><h3>Membros</h3>${[me,...g.members.filter(u=>u!==me)].map(u=>{const d=u===me?null:(fr[u]||ext[u]),sh=u===me?JSON.parse(shareJSON()):parse(d&&d.share),nk=u===me?'Você':d?nickOf(d):'…',pt=patOf(u===me?myScore().pts:Math.max(0,+sh.pts||0)),isF=u===me||S.soc.friends.includes(u)&&fr[u],sent=S.soc.out.includes(u);
-        return `<div class="rk ${u===me?'me':''}"><div class="mini">${insignia(pt.i)}</div><div class="nm"><b>${esc(nk)}${u===g.by?' <span class="tag">fundador</span>':''}</b><span>${pt.n}${sh.foco?' · '+esc(String(sh.foco).slice(0,20)):''}${Array.isArray(sh.ach)?' · '+sh.ach.length+' conquistas':''}</span></div>${isF?'':`<button class="sec" style="flex:none;padding:0 10px;font-size:14px" data-a="gadd" data-u="${esc(u)}" ${sent?'disabled':''}>${sent?'Enviado':'Adicionar'}</button>`}</div>`}).join('')}</div>`;
+        return `<div class="rk ${u===me?'me':''}"><div class="mini">${insignia(pt.i)}</div><div class="nm"><b>${esc(nk)}${u===g.by?' <span class="tag">fundador</span>':''}</b><span>${pt.n}${spOk(sh.song)?' · 🎵':''}${sh.foco?' · '+esc(String(sh.foco).slice(0,20)):''}${Array.isArray(sh.ach)?' · '+sh.ach.length+' conquistas':''}</span></div>${isF?'':`<button class="sec" style="flex:none;padding:0 10px;font-size:14px" data-a="gadd" data-u="${esc(u)}" ${sent?'disabled':''}>${sent?'Enviado':'Adicionar'}</button>`}</div>`}).join('')}</div>`;
     }
   }
   $('main').innerHTML=h;
@@ -1663,6 +1669,25 @@ function seasonSheet(){
 }
 applySeason();
 
+/* ===== música (Spotify, sem chave de API: player oficial embutido) ===== */
+const SPRE=/open\.spotify\.com\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?(track|album|playlist|artist|episode)\/([A-Za-z0-9]{22})/;
+function spParse(t){const m=String(t||'').match(SPRE);return m?{type:m[1],id:m[2]}:null}
+function spOk(o){return !!o&&/^(track|album|playlist|artist|episode)$/.test(o.type)&&/^[A-Za-z0-9]{22}$/.test(o.id)}
+function spEmbed(o,h){if(!spOk(o))return '';return `<iframe class="spf" src="https://open.spotify.com/embed/${o.type}/${o.id}?utm_source=generator" height="${h||152}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify"></iframe>`}
+function spLink(o){return spOk(o)?`<div class="song"><a href="https://open.spotify.com/${o.type}/${o.id}" target="_blank" rel="noopener">Abrir no Spotify ›</a></div>`:''}
+function songSheet(){
+  const cur=spOk(S.cfg.song)?S.cfg.song:null;
+  sheet(`<h2>Música do treino</h2><div class="sub">No Spotify, abra a música ou playlist → <b>Compartilhar</b> → <b>Copiar link</b> e cole aqui. Ela aparece no seu perfil pros amigos e pra guilda.</div>
+  <input id="spIn" style="margin-top:12px" placeholder="https://open.spotify.com/track/…" value="${cur?'https://open.spotify.com/'+cur.type+'/'+cur.id:''}">
+  <div id="spPrev">${cur?spEmbed(cur):''}</div>
+  <div class="row" style="margin-top:12px">${cur?'<button class="sec del" id="spDel">Tirar</button>':''}<button class="sec" id="cn">Fechar</button><button class="pri" id="spSave">Salvar</button></div>
+  ${cur&&G.list.length?'<button class="ghost" id="spSend" style="margin-top:6px;width:100%">Mandar no chat da guilda</button>':''}`);
+  const inp=$('spIn');inp.oninput=()=>{const o=spParse(inp.value);$('spPrev').innerHTML=o?spEmbed(o):''};
+  $('spSave').onclick=()=>{const o=spParse(inp.value);if(!o){toast('Cole um link do Spotify (música, álbum ou playlist)');return}S.cfg.song=o;closeSheet();change();toast('Música salva no seu perfil 🎵')};
+  const d=$('spDel');if(d)d.onclick=()=>{delete S.cfg.song;closeSheet();change()};
+  const sd=$('spSend');if(sd)sd.onclick=async()=>{const g=gCur();if(!g)return;try{await db.collection('guilds/'+g.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'🎵 Minha música do treino: https://open.spotify.com/'+cur.type+'/'+cur.id,img:'',at:Date.now(),k:'msg',r:{}});closeSheet();toast('Mandei no chat da guilda')}catch(e){toast('Não deu pra mandar')}};
+}
+
 /* ===== configurações ===== */
 function themeNow(){try{return localStorage.getItem('mt-theme')||'auto'}catch(e){return 'auto'}}
 function applyTheme(t){try{localStorage.setItem('mt-theme',t)}catch(e){}if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
@@ -1674,6 +1699,7 @@ function settingsSheet(){
   <div class="sub">Tema</div>
   <div class="seg" style="margin:6px 0 16px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>`<button data-th="${o[0]}" class="${t===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>
   <div class="hist" style="margin:-8px 0 12px">Automático segue o modo do seu celular.</div>
+  <button class="setl" data-s="song"><span>Música do treino</span><small>${spOk(S.cfg.song)?'🎵 definida':'escolher'} ›</small></button>
   <button class="setl" data-s="season"><span>Tema de época</span><small>${(SEASONS[seasonNow()]||['Sem tema'])[0]} ›</small></button>
   <button class="setl" data-s="nick"><span>Meu nome</span><small>${esc(S.cfg.nick||'Atleta')} ›</small></button>
   <button class="setl" data-s="foco"><span>Meu foco</span><small>${esc(S.cfg.foco||'definir')} ›</small></button>
@@ -1687,7 +1713,7 @@ function settingsSheet(){
   $('sheet').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);settingsSheet()});
   $('sheet').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;
     if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
-    else if(k==='season')seasonSheet();else if(k==='reset')$('reset').click();
+    else if(k==='season')seasonSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
     else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();else if(k==='aiundo')aiUndo();
     else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
 }
