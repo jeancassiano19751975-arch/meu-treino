@@ -840,7 +840,15 @@ const NEWS4=[
   ['[data-t="corpo"]','Aba Corpo','Toque em Corpo.',1],
   ['.cseg','Dieta e bioimpedância','Coloque a dieta da nutri e seus exames: pelo PDF, foto do papel ou digitando. A IA lê e você confere antes de salvar.']
 ];
-const TUT_V=4;
+const NEWS5=[
+  [null,'Novidade 🎉','Agora dá pra conversar com cada amigo e receber notificações.'],
+  ['[data-t="amigos"]','Aba Amigos','Toque em Amigos.',1],
+  ['.chatb','Chat pessoal','Toque no 💬 do lado do amigo pra conversar só com ele. Dá pra mandar foto e o seu treino do dia. A bolinha vermelha avisa mensagem nova.'],
+  ['.live','Treinando agora','Quando um amigo começa o treino, aparece isso em verde do lado do nome.'],
+  ['[data-a="plan"]','Avisar o horário','Marque a hora e toque aqui: seus amigos recebem uma notificação.'],
+  [null,'Notificações 🔔','Você recebe aviso quando um amigo te manda mensagem, marca o horário ou começa a treinar. Liga e desliga em Configurações › Notificações.']
+];
+const TUT_V=5;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -866,7 +874,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),L=lv>=3?NEWS4:lv>=2?NEWS3.concat(NEWS4.slice(1)):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1)):TUT;if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N5=NEWS5.slice(1),L=lv>=4?NEWS5:lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos ===== */
 const MUS=[['peito','Peito'],['costas','Costas'],['ombros','Ombros'],['trapezio','Trapézio'],['biceps','Bíceps'],['triceps','Tríceps'],['abdomen','Abdômen'],['lombar','Lombar'],['gluteos','Glúteos'],['quadriceps','Quadríceps'],['posterior','Posterior'],['panturrilha','Panturrilha']];
@@ -1158,9 +1166,32 @@ async function dmSend(txt){
   }catch(e){toast('Não enviou. Tenta de novo.')}
   DM.busy=false;
 }
+function openFromUrl(){try{const q=new URLSearchParams(location.search),d=q.get('dm'),t=q.get('tab');if(!d&&!t)return;history.replaceState(history.state,'',location.pathname+'?app=1');if(t&&TABS.includes(t)){tab=t;render()}if(d&&fr[d])setTimeout(()=>dmOpen(d),300)}catch(e){}}
+navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const u=e.data&&e.data.open;if(!u)return;try{const q=new URL(u).searchParams,d=q.get('dm'),t=q.get('tab');if(d&&fr[d]){closeSheet();dmOpen(d)}else if(t&&TABS.includes(t)){if(DM.cur)dmClose();tab=t;render()}}catch(x){}});
 /* notificações: só disparam quando o servidor de push estiver configurado */
-const PUSH_URL='';
-async function mtNotify(type,to,data){if(!PUSH_URL||!me)return;try{const tk=window.mtIdToken?await window.mtIdToken():'';await fetch(PUSH_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tk,type,to,data})})}catch(e){}}
+const PUSH_URL='https://meu-treino-push.jeancassiano19751975.workers.dev';
+const pushOK=()=>!!(PUSH_URL&&'serviceWorker' in navigator&&'PushManager' in window&&window.Notification);
+async function pushPost(path,b){const tk=window.mtIdToken?await window.mtIdToken():'';if(!tk)throw 0;const r=await fetch(PUSH_URL+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tk,...b})});if(!r.ok)throw r.status;return r.json()}
+async function mtNotify(type,to,data){if(!PUSH_URL||!me||soc!=='on')return;try{await pushPost('/send',{type,to,data})}catch(e){}}
+async function pushSub(ask){
+  if(!pushOK()||!me)return false;
+  try{if(Notification.permission==='default'){if(!ask)return false;if(await Notification.requestPermission()!=='granted')return false}
+    if(Notification.permission!=='granted')return false;
+    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(!sub){const k=(await (await fetch(PUSH_URL+'/vapid')).json()).key;sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})}
+    const day=dkey(Date.now()),mark=me+'|'+sub.endpoint.slice(-24)+'|'+day;
+    if(ask||localStorage.getItem('mt-psub')!==mark){await pushPost('/sub',{sub:sub.toJSON()});localStorage.setItem('mt-psub',mark)}
+    return true}catch(e){return false}
+}
+async function pushOff(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await pushPost('/unsub',{endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}}catch(e){}localStorage.removeItem('mt-psub');localStorage.setItem('mt-push','0')}
+function pushAskSheet(){
+  sheet(`<div style="text-align:center;font-size:44px">🔔</div><h2 style="text-align:center">Ativar notificações?</h2><div class="sub" style="text-align:center">Você fica sabendo quando um amigo te manda mensagem, avisa o horário do treino ou começa a treinar.</div>
+  <button class="pri" id="paY" style="width:100%;margin-top:16px">Ativar</button><button class="sec" id="paN" style="width:100%;margin-top:8px">Agora não</button>`);
+  $('paY').onclick=async()=>{closeSheet();const ok=await pushSub(true);localStorage.setItem('mt-push',ok?'1':'0');localStorage.setItem('mt-pask','1');toast(ok?'Notificações ativadas 🔔':(window.Notification&&Notification.permission==='denied'?'Notificações bloqueadas. Libere nas configurações do celular.':'Não deu pra ativar agora'))};
+  $('paN').onclick=()=>{localStorage.setItem('mt-pask','1');closeSheet()};
+}
+function pushBoot(){if(!pushOK()||!me)return;if(Notification.permission==='granted'&&localStorage.getItem('mt-push')!=='0'){pushSub(false).then(ok=>{if(ok)localStorage.setItem('mt-push','1')})}
+  else if(Notification.permission==='default'&&!localStorage.getItem('mt-pask')){let n=0;const iv=setInterval(()=>{if(++n>90||localStorage.getItem('mt-pask'))return clearInterval(iv);if(n<3||!tutDone()||X||DM.cur||$('ov').classList.contains('on')||$('tut').classList.contains('on')||$('ad').classList.contains('on'))return;clearInterval(iv);pushAskSheet()},2000)}}
 
 /* ===== aquecimento (1x por dia) ===== */
 const r25=v=>Math.max(0,Math.round(v/2.5)*2.5);
@@ -1197,6 +1228,7 @@ function moreSheet(i){const e=S.days[cur].ex[i],n=S.days[cur].ex.length;
   $('sheet').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=b.dataset.o;closeSheet();setTimeout(()=>exAct(o,i),0)})}
 function todayStart(){
   setTimeout(pushProfile,1500);
+  {const d=S.days[cur];if(!d.t0&&!trainedToday())setTimeout(()=>{if(S.days[cur].t0||X)mtNotify('live',[],{n:d.name||''})},2500)}
   const go=()=>{if(S.cfg.mode==='opt')return startSess();const d=S.days[cur];d.t0=Date.now();open=d.ex[0].id;change();toast('Bom treino! Marque as séries conforme for fazendo 💪',2500)};
   if(wuNeed())wuSheet(go);else go();
 }
@@ -1457,7 +1489,7 @@ function socAction(a,b){
   else if(a==='cancel'){S.soc.out=S.soc.out.filter(x=>x!==u);change()}
   else if(a==='open')friendSheet(u);
   else if(a==='dm')dmOpen(u);
-  else if(a==='plan'){const t=($('ptime')||{}).value||'18:00';S.cfg.ptime=t;S.plans=S.plans.filter(p=>p.date!==dkey(Date.now()));S.plans.push({date:dkey(Date.now()),time:t,at:Date.now()});S.plans=S.plans.slice(-200);change();toast(soc==='on'?'Seus amigos vão ver: hoje às '+t:'Horário salvo')}
+  else if(a==='plan'){const t=($('ptime')||{}).value||'18:00';S.cfg.ptime=t;S.plans=S.plans.filter(p=>p.date!==dkey(Date.now()));S.plans.push({date:dkey(Date.now()),time:t,at:Date.now()});S.plans=S.plans.slice(-200);change();toast(soc==='on'?'Seus amigos vão ver: hoje às '+t:'Horário salvo');mtNotify('checkin',[],{h:t})}
   else if(a==='planx'){S.plans=S.plans.filter(p=>p.date!==dkey(Date.now()));change()}
   else if(a==='rkm'){rkMode=b.dataset.v;render()}
   else if(a==='newch')chSheet();
@@ -1526,7 +1558,7 @@ async function initSocial(){
     if(!S.cfg.code){for(let t=0;t<5;t++){let c='';for(let k=0;k<6;k++)c+=SAFE[Math.floor(Math.random()*SAFE.length)];
       const q=await db.collection('profiles').where('code','==',c).limit(1).get();if(q.empty){S.cfg.code=c;break}}
       save()}
-    soc='on';pushProfile();dmWatch();
+    soc='on';pushProfile();dmWatch();pushBoot();openFromUrl();
     const col=db.collection('profiles');
     col.where('out','array-contains',me).onSnapshot(s=>{inc=s.docs.filter(d=>d.exists&&d.id!==me);if(tab==='amigos')render()},()=>{});
     col.where('friends','array-contains',me).onSnapshot(s=>{fr={};let ch=false;
@@ -2286,16 +2318,16 @@ function settingsSheet(){
   const t=themeNow();
   const H=t=>`<div class="sub" style="margin:18px 0 2px;font-weight:700;letter-spacing:.06em;font-size:12px">${t}</div>`,L=(k,a,b,c='')=>`<button class="setl ${c}" data-s="${k}"><span>${a}</span><small>${b} ›</small></button>`;
   sheet(`<h2>Configurações</h2>
-  ${H('PERFIL')}${L('me','Meu perfil','como os amigos me veem')}${L('nick','Meu nome',esc(S.cfg.nick||'Atleta'))}${L('song','Música do treino',spOk(S.cfg.song)?'🎵 definida':'escolher')}
+  ${H('PERFIL')}${L('me','Meu perfil','como os amigos me veem')}${L('nick','Meu nome',esc(S.cfg.nick||'Atleta'))}${L('song','Música do treino',spOk(S.cfg.song)?'🎵 definida':'escolher')}${pushOK()?L('push','Notificações',localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'?'🔔 ligadas':'desligadas'):''}
   ${H('TREINO')}${L('mode','Modo de treino',S.cfg.mode==='opt'?'Otimizar tempo':'Padrão')}${S.cfg.mode==='opt'?L('tempo','Tempo do treino',S.cfg.target+' min'):''}${L('foco','Meu foco',esc(S.cfg.foco||'definir'))}${L('up','Subir carga automático',S.cfg.autoUp?'+'+fmtKg(S.cfg.upKg)+' kg':'desligado')}${L('wu','Aquecimento sugerido',S.cfg.wu===false?'desligado':'ligado')}${SMP?L('ai','Montar treino com IA',''):''}${S.prevDays&&S.cfg.aiAt&&Date.now()-S.cfg.aiAt<3*DAY?L('aiundo','Voltar pro treino anterior',''):''}
   ${H('APARÊNCIA')}<div class="seg" style="margin:8px 0 4px">${[['dark','Azul-marinho'],['light','Claro'],['auto','Automático']].map(o=>`<button data-th="${o[0]}" class="${t===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>${L('season','Tema de época',(SEASONS[seasonNow()]||['Sem tema'])[0])}
   ${H('DADOS E CONTA')}${L('bk','Backups do treino','')}${L('reset','Desmarcar séries da semana','')}${L('out','Sair da conta','','del')}
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
   $('sheet').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);settingsSheet()});
   $('sheet').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;
-    if(!['ai','aiundo','out','reset','wu','mode'].includes(k))sheetParent=settingsSheet;
+    if(!['ai','aiundo','out','reset','wu','mode','push'].includes(k))sheetParent=settingsSheet;
     if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
-    else if(k==='me')friendSheet(me);else if(k==='mode')modeSheet();else if(k==='wu'){S.cfg.wu=S.cfg.wu===false?true:false;save();settingsSheet();toast(S.cfg.wu?'Aquecimento ligado':'Aquecimento desligado')}else if(k==='bk')backupsSheet();else if(k==='season')seasonSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
+    else if(k==='me')friendSheet(me);else if(k==='push'){if(localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'){pushOff().then(()=>{settingsSheet();toast('Notificações desligadas')})}else{pushSub(true).then(ok=>{localStorage.setItem('mt-push',(ok)?'1':'0');settingsSheet();toast(ok?'Notificações ativadas 🔔':(Notification.permission==='denied'?'Bloqueadas no celular. Libere em Configurações > Apps > Meu Treino > Notificações.':'Não deu pra ativar agora'))})}}else if(k==='mode')modeSheet();else if(k==='wu'){S.cfg.wu=S.cfg.wu===false?true:false;save();settingsSheet();toast(S.cfg.wu?'Aquecimento ligado':'Aquecimento desligado')}else if(k==='bk')backupsSheet();else if(k==='season')seasonSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
     else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();else if(k==='aiundo')aiUndo();
     else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
 }
