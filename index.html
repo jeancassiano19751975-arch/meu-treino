@@ -209,6 +209,7 @@ label input,label textarea,label select{margin-top:4px}
 .st{font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px;display:inline-block}
 .st.p{background:var(--line);color:var(--mut)}.st.l{background:var(--acc);color:#fff}.st.e{background:var(--ok);color:#fff}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
+.pvbox{margin-top:12px;background:var(--acc2);border:1.5px solid var(--acc);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;text-align:left}.pvbox b{display:block;font-size:16px;margin-bottom:4px}.pvbox small{display:block;margin-top:6px;color:var(--mut);font-size:13px}
 .cseg button{font-size:14px;padding-left:4px;padding-right:4px}
 .wdots{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;text-align:center}.wdots i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 3px}.wdots small{font-size:11px;color:var(--mut)}
 .meal ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.45}.meal li span{color:var(--mut)}.meal.ok ul,.meal.ok b{opacity:.6}.row .mchk{flex:0 0 auto!important;width:auto;min-height:42px;padding:0 14px;border-radius:12px;font-size:14px}
@@ -1691,7 +1692,8 @@ function achHTML(){
 function showAch(a){
   $('ad').innerHTML=`<div class="adc"><button class="adx" id="adx" aria-label="Fechar">✕</button>
   <div class="adt" style="background:${a[3]===4?'#151617':a[3]===3?'#b07d00':'var(--acc)'}"><div style="width:110px;margin:auto">${medal(a[3],true).replace('<svg','<svg style="width:110px;height:110px"')}</div><div class="k">Conquista desbloqueada · ${TIER[a[3]]}</div><h2 id="adh">${a[1]}</h2></div>
-  <div class="adb"><div class="sub">${a[2]}</div>${a[3]>=3?'<div class="hist" style="margin-top:8px">Conquista fodona precisa de prova: poste uma foto no mural da guilda e 2 amigos confirmam.</div>':''}<div class="row" style="margin-top:16px">${a[3]>=3?'<button class="sec" id="adp">Validar agora</button>':''}<button class="pri" id="ady">Boa!</button></div></div></div>`;
+  <div class="adb"><div class="sub">${a[2]}</div>${a[3]>=3?`<div class="pvbox"><b>📷 Falta validar</b>Pra essa conquista valer, tire uma foto agora e mande pra sua guilda. ${(()=>{try{const n=G.list.length?proofNeed(gCur().id):2;return n+(n>1?' amigos confirmam':' amigo confirma')}catch(e){return '2 amigos confirmam'}})()}.<small>Dica: tire na academia, com o relógio ou a hora aparecendo.</small></div>
+  <button class="pri" id="adp" style="width:100%;margin-top:14px">Tirar foto agora</button><button class="sec" id="ady" style="width:100%;margin-top:8px">Depois</button><div class="hist" style="margin-top:8px;text-align:center">Se deixar pra depois, ela fica pendente em Evolução → Conquistas.</div>`:'<div class="row" style="margin-top:16px"><button class="pri" id="ady">Boa!</button></div>'}</div></div>`;
   $('ad').classList.add('on');buzz([80,60,80,60,200]);beep(880,120);
   const close=()=>{$('ad').classList.remove('on');setTimeout(maybeAd,400)};
   $('adx').onclick=close;$('ady').onclick=close;$('ad').onclick=e=>{if(e.target.id==='ad')close()};
