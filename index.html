@@ -209,6 +209,13 @@ label input,label textarea,label select{margin-top:4px}
 .st{font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px;display:inline-block}
 .st.p{background:var(--line);color:var(--mut)}.st.l{background:var(--acc);color:#fff}.st.e{background:var(--ok);color:#fff}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
+.cseg button{font-size:14px;padding-left:4px;padding-right:4px}
+.wdots{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;text-align:center}.wdots i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 3px}.wdots small{font-size:11px;color:var(--mut)}
+.meal ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.45}.meal li span{color:var(--mut)}.meal.ok ul,.meal.ok b{opacity:.6}.row .mchk{flex:0 0 auto!important;width:auto;min-height:42px;padding:0 14px;border-radius:12px;font-size:14px}
+.bstat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.bstat div{background:var(--acc2);border-radius:14px;padding:10px 12px}.bstat small{display:block;font-size:12px;color:var(--mut)}
+.bstat b{display:block;font:800 24px/1.15 'Barlow Condensed'}.bstat b span{font:600 13px system-ui;color:var(--mut);margin-left:3px}.bstat em{font-style:normal;font-size:13px;font-weight:700}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.bgrid label span{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}.bgrid input{width:100%}
+html[data-dk] .bstat div{background:rgba(255,255,255,.07)}
 .dname{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;display:flex;align-items:center;gap:8px;max-width:100%}
 .dname h2{margin:0}.dname i{font-style:normal;font-size:14px;color:var(--mut);opacity:.8}
 .tcard .dname{font:800 24px/1.15 "Barlow Condensed";margin:2px 0}.tcard a{color:var(--acc);font-weight:600;text-decoration:underline;cursor:pointer}
@@ -568,7 +575,7 @@ if(!S||!S.days)S=seed();
 function fix(){
   S.cfg=Object.assign({autoUp:true,upKg:5,upSmall:2.5,upLim:20,mode:'std',target:60,spr:3,swap:120,trans:15,minRest:30,maxRest:120,nick:''},S.cfg||{});
   if(!S.cfg.v2){S.cfg.v2=1;S.cfg.maxRest=120}
-  S.hist=S.hist||{};S.log=S.log||[];S.body=S.body||[];S.soc=Object.assign({friends:[],out:[],declined:[],outN:{},acc:{},chs:[],declCh:[],paid:{}},S.soc||{});S.plans=S.plans||[];S.ach=S.ach||{};S.achP=S.achP||{};S.stat=S.stat||{};S.chHist=S.chHist||[];S.cfg.gseen=S.cfg.gseen||{};
+  S.hist=S.hist||{};S.log=S.log||[];S.body=S.body||[];S.soc=Object.assign({friends:[],out:[],declined:[],outN:{},acc:{},chs:[],declCh:[],paid:{}},S.soc||{});S.plans=S.plans||[];S.ach=S.ach||{};S.achP=S.achP||{};S.stat=S.stat||{};S.chHist=S.chHist||[];S.cfg.gseen=S.cfg.gseen||{};S.diet=S.diet||null;S.dietLog=S.dietLog||{};S.bio=S.bio||[];S.bioDel=S.bioDel||[];
   S.days.forEach(d=>d.ex.forEach(e=>{e.link=!!e.link;e.drop=e.drop||0;e.dropPct=e.dropPct||20;e.done=(e.done||[]).map(v=>v===true?tgt(e):v||null)}));
 }
 const repN=r=>{const m=String(r).match(/\d+/g);if(!m)return 12;return m.map(Number).reduce((a,b)=>a+b,0)/m.length};
@@ -773,7 +780,8 @@ const TUT=[
   ['[data-t="treino"]','Semana','Toque em Semana: é onde você monta e edita o treino de cada dia.',1],
   ['#days','Dias da semana','Escolha o dia pra ver e editar o treino dele.'],
   ['[data-t="corpo"]','Aba Corpo','Toque em Corpo pra ver.',1],
-  ['.body2','Músculos da semana','Os músculos que você treinou na semana ficam vermelhos. Mais embaixo ficam suas medidas.'],
+  ['.body2','Músculos da semana','Os músculos que você treinou na semana ficam vermelhos.'],
+  ['.cseg','Dieta e bioimpedância','Aqui você coloca a dieta da nutri e seus exames: pelo PDF, foto do papel ou digitando. A IA lê pra você.'],
   ['[data-t="amigos"]','Amigos','Toque em Amigos.',1],
   ['#main .card','Treine com a galera','Avise o horário que vai, adicione amigos pelo código e crie desafios.'],
   ['#cfgBtn','Configurações','Modo de treino (Padrão ou Otimizar tempo), perfil, aquecimento, tema, IA e backups.'],
@@ -795,7 +803,12 @@ const NEWS3=[
   ['[data-t="treino"]','Aba Semana','Toque em Semana: é aqui que você monta e edita os treinos de cada dia.',1],
   ['#days','Dias da semana','Escolha o dia pra ver e editar. Pra treinar, é só voltar na aba Hoje.']
 ];
-const TUT_V=3;
+const NEWS4=[
+  [null,'Novidade 🎉','Agora o app tem uma área pra Nutri: dieta e bioimpedância.'],
+  ['[data-t="corpo"]','Aba Corpo','Toque em Corpo.',1],
+  ['.cseg','Dieta e bioimpedância','Coloque a dieta da nutri e seus exames: pelo PDF, foto do papel ou digitando. A IA lê e você confere antes de salvar.']
+];
+const TUT_V=4;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -821,7 +834,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),L=lv>=2?NEWS3:lv>=1?NEWS.concat(NEWS3.slice(1)):TUT;if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),L=lv>=3?NEWS4:lv>=2?NEWS3.concat(NEWS4.slice(1)):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1)):TUT;if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos ===== */
 const MUS=[['peito','Peito'],['costas','Costas'],['ombros','Ombros'],['trapezio','Trapézio'],['biceps','Bíceps'],['triceps','Tríceps'],['abdomen','Abdômen'],['lombar','Lombar'],['gluteos','Glúteos'],['quadriceps','Quadríceps'],['posterior','Posterior'],['panturrilha','Panturrilha']];
@@ -877,18 +890,142 @@ function medidasBind(){
     Object.keys(BM).forEach(k=>{const v=parseFloat(String(f.get(k)).replace(',','.'));if(isFinite(v)&&v>0){o[k]=v;any=true}});
     if(!any){toast('Preencha pelo menos uma medida');return}S.body.push(o);change();toast('Medidas registradas')};
 }
+let corpoSub='mus';
 function renderCorpo(){
+  const seg=`<div class="seg cseg" style="margin:4px 0 14px">${[['mus','Músculos'],['diet','Dieta'],['bio','Bioimpedância']].map(o=>`<button data-cs="${o[0]}" class="${corpoSub===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
+  if(corpoSub==='diet')renderDiet(seg);else if(corpoSub==='bio')renderBio(seg);else renderMus(seg);
+  $('main').querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{corpoSub=b.dataset.cs;renderCorpo();window.scrollTo(0,0)});
+}
+function renderMus(seg){
   const {out,last}=muscleWeek(),r1=v=>Math.round(v*10)/10;
   const rows=MUS.map(([k,n])=>({k,n,v:out[k],l:last[k]})).sort((a,b)=>a.v-b.v);
   const ago=t=>{if(!t)return 'nunca treinou';const d=Math.floor((Date.now()-t)/DAY);return d<1?'hoje':d===1?'ontem':'há '+d+' dias'};
   const off=rows.filter(r=>r.v<=0);
-  $('main').innerHTML=`<div class="dayhead"><h2>Músculos da semana</h2></div>
+  $('main').innerHTML=seg+`<div class="dayhead"><h2>Músculos da semana</h2></div>
   <div class="sub">Séries feitas desde segunda. O ideal é perto de 10 séries por músculo na semana.</div>
   <div class="body2"><figure>${bodySVG('f',out)}<figcaption>Frente</figcaption></figure><figure>${bodySVG('b',out)}<figcaption>Costas</figcaption></figure></div>
   <div class="mleg">${['Parado','Pouco (1–5)','Bom (6–9)','Ótimo (10+)'].map((t,i)=>`<span><i style="background:${mFill(i)}"></i>${t}</span>`).join('')}</div>
   ${off.length?`<div class="card" style="padding:12px 14px;margin-bottom:10px"><b>Esquecidos essa semana:</b> ${off.map(r=>esc(r.n)).join(', ')}</div>`:'<div class="card" style="padding:12px 14px;margin-bottom:10px"><b>Todos os músculos treinados essa semana 💪</b></div>'}
   ${rows.map(r=>`<div class="mrow"><b>${r.n}</b><div class="mb"><i style="width:${Math.min(100,r.v*10)}%"></i></div><span class="${r.v<=0?'z':''}">${r.v>0?r1(r.v).toLocaleString('pt-BR')+(r.v===1?' série':' séries'):ago(r.l)}</span></div>`).join('')}
-  <div class="hist" style="margin-top:12px">Exercícios compostos contam meia série para os músculos auxiliares (ex.: supino conta pra tríceps e ombro).</div>`+medidasHTML();
+  <div class="hist" style="margin-top:12px">Exercícios compostos contam meia série para os músculos auxiliares (ex.: supino conta pra tríceps e ombro).</div>`;
+}
+
+/* ===== Nutri: dieta + bioimpedância ===== */
+const BIOF=[['peso','Peso','kg',0],['gord','Gordura','%',-1],['gordKg','Massa de gordura','kg',-1],['musc','Massa muscular','kg',1],['magra','Massa magra','kg',1],['agua','Água','%',1],['visc','Gordura visceral','',-1],['tmb','Taxa metabólica','kcal',0],['idade','Idade metabólica','anos',-1],['imc','IMC','',0]];
+const nfmt=v=>v==null||v===''||isNaN(v)?'—':(+v).toLocaleString('pt-BR',{maximumFractionDigits:1});
+function fileToPart(f){return new Promise((res,rej)=>{
+  if(f.type==='application/pdf'){if(f.size>15e6)return rej('O PDF é grande demais (máx. 15 MB).');const r=new FileReader();r.onload=()=>res({data:String(r.result).split(',')[1],mimeType:'application/pdf'});r.onerror=()=>rej('Não deu pra abrir o arquivo.');r.readAsDataURL(f);return}
+  if(!/^image\//.test(f.type))return rej('Escolha um PDF ou uma foto.');
+  const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res({data:c.toDataURL('image/jpeg',.85).split(',')[1],mimeType:'image/jpeg'})};im.onerror=()=>rej('Não deu pra abrir a foto.');im.src=u})}
+const AIP={
+ diet:`Você recebe o plano alimentar passado por um(a) nutricionista (PDF ou foto). Extraia em JSON exatamente neste formato:
+{"kcal":número ou null,"prot":gramas ou null,"carb":gramas ou null,"fat":gramas ou null,"meals":[{"name":"Café da manhã","time":"07:00" ou null,"items":[{"f":"Ovo mexido","q":"2 unidades"}]}],"notes":"orientações gerais curtas" ou null}
+Regras: copie nomes de alimentos e quantidades como estão no documento, em português. Se houver opções ou substituições, coloque como item com "f" começando com "Opção:" ou junte em notes. Não invente nada que não esteja no documento. Se o arquivo não for um plano alimentar, responda {"error":"não parece um plano alimentar"}.`,
+ bio:`Você recebe o resultado de um exame de bioimpedância (PDF ou foto). Extraia em JSON exatamente neste formato, com números usando ponto decimal:
+{"date":"AAAA-MM-DD" ou null,"peso":kg,"gord":percentual de gordura corporal,"gordKg":kg de gordura,"musc":kg de massa muscular (esquelética, se houver),"magra":kg de massa magra ou livre de gordura,"agua":percentual de água corporal,"visc":nível de gordura visceral,"tmb":taxa metabólica basal em kcal,"idade":idade metabólica em anos,"imc":IMC}
+Use null para o que não aparecer. Não invente valores. Se não for um exame de bioimpedância, responda {"error":"não parece um exame de bioimpedância"}.`};
+function nutriSrc(kind){
+  sheet(`<h2>${kind==='diet'?'Colocar a dieta':'Novo exame de bioimpedância'}</h2><div class="sub">${kind==='diet'?'Use o arquivo que a nutri te passou.':'Use o resultado que a balança ou a nutri te entregou.'}</div>
+  <button class="setl" data-src="pdf"><span>📄 Importar PDF ou imagem<br><small style="color:var(--mut)">A IA lê e preenche pra você conferir</small></span><small>›</small></button>
+  <button class="setl" data-src="foto"><span>📷 Tirar foto do papel<br><small style="color:var(--mut)">A IA lê a foto e preenche</small></span><small>›</small></button>
+  <button class="setl" data-src="man"><span>✍️ Preencher na mão</span><small>›</small></button>
+  <div class="row" style="margin-top:14px"><button id="cn" class="sec">Cancelar</button></div>`);
+  $('sheet').querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{const m=b.dataset.src;closeSheet();if(m==='man')return kind==='diet'?dietEdit(S.diet?JSON.parse(JSON.stringify(S.diet)):null):bioEdit(null);pickFile(kind,m)});
+}
+function pickFile(kind,mode){
+  const inp=document.createElement('input');inp.type='file';inp.accept=mode==='foto'?'image/*':'application/pdf,image/*';if(mode==='foto')inp.setAttribute('capture','environment');
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)readWithAI(kind,f)};inp.click();
+}
+async function readWithAI(kind,f){
+  if(!SMP||!SMP.file){toast('A leitura automática não está disponível agora. Preencha na mão.',3500);return kind==='diet'?dietEdit(null):bioEdit(null)}
+  const ac=new AbortController();
+  sheet(`<h2>Lendo o arquivo…</h2><div class="sub">A IA está lendo ${esc(f.name||'a imagem')}. Leva uns 10 a 30 segundos.</div><div class="row" style="margin-top:16px"><button id="aiX" class="sec">Cancelar</button></div>`);
+  $('aiX').onclick=()=>{ac.abort();closeSheet()};
+  try{const part=await fileToPart(f);const r=await SMP.file(AIP[kind],part,{signal:ac.signal});
+    if(ac.signal.aborted)return;closeSheet();
+    if(!r||r.error){toast((r&&r.error?'A IA disse: '+r.error+'. ':'')+'Confira o arquivo ou preencha na mão.',4000);return}
+    if(kind==='diet'){const d={at:0,by:'ia',kcal:r.kcal??null,prot:r.prot??null,carb:r.carb??null,fat:r.fat??null,notes:r.notes||'',meals:(r.meals||[]).map(m=>({id:uid(),name:String(m.name||'Refeição'),time:m.time||'',items:(m.items||[]).map(i=>({f:String(i.f||''),q:String(i.q||'')})).filter(i=>i.f)}))};
+      if(!d.meals.length){toast('Não encontrei refeições no arquivo. Preencha na mão.',3500);return dietEdit(null)}
+      dietEdit(d,true)}
+    else{const e={id:null,src:'ia'};BIOF.forEach(([k])=>{const v=r[k];e[k]=v==null||v===''||isNaN(+v)?null:+v});let dt=r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:dkey(Date.now());e.d=new Date(dt+'T12:00').getTime();bioEdit(e,true)}
+  }catch(err){if(ac.signal.aborted||(err&&err.code==='cancelled'))return;closeSheet();toast(typeof err==='string'?err:err&&err.code==='rate_limited'?'A IA está ocupada agora, tenta de novo em alguns minutos.':'Não deu pra ler o arquivo. Tenta outra foto ou preencha na mão.',4000)}
+}
+/* --- dieta --- */
+function dietEdit(d,fromAI){
+  let D=d||{meals:[{id:uid(),name:'Café da manhã',time:'07:00',items:[]},{id:uid(),name:'Almoço',time:'12:00',items:[]},{id:uid(),name:'Lanche',time:'16:00',items:[]},{id:uid(),name:'Jantar',time:'20:00',items:[]}],notes:'',kcal:null,prot:null,carb:null,fat:null};
+  const toTxt=m=>m.items.map(i=>i.q?i.f+' — '+i.q:i.f).join('\n'),fromTxt=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s+[—–-]\s+(.*)$/);return m?{f:m[1].trim(),q:m[2].trim()}:{f:l,q:''}});
+  const collect=()=>{const q=$('sheet');D.meals=[...q.querySelectorAll('[data-meal]')].map(el=>({id:el.dataset.meal,name:el.querySelector('[name=mn]').value.trim()||'Refeição',time:el.querySelector('[name=mt]').value,items:fromTxt(el.querySelector('[name=mi]').value)}));
+    ['kcal','prot','carb','fat'].forEach(k=>{const v=q.querySelector('[name='+k+']').value;D[k]=v===''?null:+v});D.notes=q.querySelector('[name=notes]').value.trim()};
+  const draw=()=>{sheet(`<h2>${fromAI?'Confira a dieta':'Dieta'}</h2>${fromAI?'<div class="warn" style="margin-bottom:10px">A IA leu o arquivo. Confira tudo antes de salvar, ela pode errar.</div>':''}
+    <div class="sub">Um alimento por linha. Use " — " pra separar a quantidade (ex.: Arroz — 4 colheres).</div>
+    ${D.meals.map(m=>`<div class="card" data-meal="${m.id}" style="padding:12px;margin:10px 0"><div class="row" style="gap:8px"><input name="mn" value="${esc(m.name)}" placeholder="Refeição" style="flex:2"><input name="mt" type="time" value="${esc(m.time||'')}" style="flex:1"><button class="ghost del" data-rm="${m.id}" aria-label="Remover refeição" style="flex:none">✕</button></div>
+      <textarea name="mi" rows="${Math.max(3,m.items.length+1)}" placeholder="Ovo mexido — 2 unidades" style="width:100%;margin-top:8px">${esc(toTxt(m))}</textarea></div>`).join('')}
+    <button class="addx" id="dAdd">+ Refeição</button>
+    <div class="sub" style="margin-top:8px">Metas do dia (opcional)</div>
+    <div class="row" style="gap:6px">${[['kcal','kcal'],['prot','Prot (g)'],['carb','Carb (g)'],['fat','Gord (g)']].map(([k,l])=>`<input name="${k}" type="number" inputmode="decimal" placeholder="${l}" value="${D[k]??''}" style="min-width:0">`).join('')}</div>
+    <textarea name="notes" rows="2" placeholder="Orientações da nutri (opcional)" style="width:100%;margin-top:8px">${esc(D.notes||'')}</textarea>
+    <div class="row" style="margin-top:14px"><button id="cn" class="sec">Cancelar</button><button id="dSave" class="pri">Salvar dieta</button></div>`);
+    $('dAdd').onclick=()=>{collect();D.meals.push({id:uid(),name:'',time:'',items:[]});draw()};
+    $('sheet').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{collect();D.meals=D.meals.filter(m=>m.id!==b.dataset.rm);draw()});
+    $('dSave').onclick=()=>{collect();D.meals=D.meals.filter(m=>m.items.length||m.name);if(!D.meals.length){toast('Coloque pelo menos uma refeição');return}
+      if(S.diet)keepLocalBackup(S,'antes de trocar a dieta');D.at=Date.now();D.by=D.by||'manual';S.diet=D;closeSheet();corpoSub='diet';change();toast('Dieta salva 🥗')}};
+  draw();
+}
+function dietDay(k){return (S.dietLog[k]&&S.dietLog[k].m)||[]}
+function renderDiet(seg){
+  const D=S.diet;
+  if(!D){$('main').innerHTML=seg+`<div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:44px">🥗</div><h3 style="margin:6px 0">Coloque a dieta da sua nutri</h3><div class="sub">Importe o PDF, tire foto do papel ou monte na mão. Depois é só marcar as refeições do dia.</div>
+    <button class="pri" data-nsrc="diet" style="width:100%;margin-top:14px">Colocar dieta</button></div><div class="hist" style="margin-top:8px">Sua dieta fica só na sua conta. Amigos e guilda não veem.</div>`;
+    $('main').querySelector('[data-nsrc]').onclick=()=>nutriSrc('diet');return}
+  const k=dkey(Date.now()),done=dietDay(k),ids=D.meals.map(m=>m.id),nd=done.filter(x=>ids.includes(x)).length,ws=wStart(Date.now());
+  const week=[0,1,2,3,4,5,6].map(i=>{const t=ws+i*DAY,kk=dkey(t),n=dietDay(kk).filter(x=>ids.includes(x)).length;return {l:DN[new Date(t).getDay()],p:ids.length?n/ids.length:0,fut:t>Date.now()}});
+  const mac=[['kcal',''],['prot','g prot'],['carb','g carb'],['fat','g gord']].filter(([q])=>D[q]!=null).map(([q,u])=>q==='kcal'?nfmt(D[q])+' kcal':nfmt(D[q])+' '+u).join(' · ');
+  $('main').innerHTML=seg+`<div class="card"><div class="row" style="align-items:center"><div style="flex:1"><div class="sub" style="margin:0">Hoje</div><b style="font:800 26px/1.1 'Barlow Condensed'">${nd} de ${ids.length} refeições</b>${mac?`<div class="hist" style="margin-top:2px">Meta: ${mac}</div>`:''}</div></div>
+    <div class="mb" style="height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px"><i style="display:block;height:100%;width:${ids.length?nd/ids.length*100:0}%;background:var(--acc)"></i></div>
+    <div class="wdots">${week.map(w=>`<div><i style="background:${w.fut?'transparent':w.p>=.99?'var(--acc)':w.p>0?'color-mix(in srgb,var(--acc) 45%,var(--card))':'var(--line)'};${w.fut?'border:1px dashed var(--line)':''}"></i><small>${w.l}</small></div>`).join('')}</div></div>
+  ${D.meals.map(m=>{const ok=done.includes(m.id);return `<div class="card meal${ok?' ok':''}"><div class="row" style="align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><b>${esc(m.name)}</b>${m.time?`<span class="hist"> · ${esc(m.time)}</span>`:''}
+    <ul>${m.items.map(i=>`<li>${esc(i.f)}${i.q?` <span>— ${esc(i.q)}</span>`:''}</li>`).join('')}</ul></div>
+    <button class="${ok?'pri':'sec'} mchk" data-ml="${m.id}" aria-pressed="${ok}">${ok?'✓ Feito':'Marcar'}</button></div></div>`}).join('')}
+  ${D.notes?`<details class="card" style="padding:12px 14px"><summary><b>Orientações da nutri</b></summary><div style="white-space:pre-wrap;margin-top:8px;font-size:14px">${esc(D.notes)}</div></details>`:''}
+  <div class="row" style="margin:6px 0 4px"><button class="sec" data-dact="edit">Editar dieta</button><button class="sec" data-dact="new">Trocar dieta</button></div>
+  <div class="hist" style="margin-top:6px">Siga sempre as orientações da sua nutricionista. Sua dieta fica só na sua conta.</div>`;
+  const q=$('main');
+  q.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{const id=b.dataset.ml,cur2=dietDay(k).slice(),i=cur2.indexOf(id);if(i>=0)cur2.splice(i,1);else cur2.push(id);S.dietLog[k]={m:cur2,at:Date.now()};
+    const all=ids.every(x=>cur2.includes(x));change();if(all&&i<0)toast('Dieta de hoje completa! 💚',2500)});
+  q.querySelector('[data-dact="edit"]').onclick=()=>dietEdit(JSON.parse(JSON.stringify(S.diet)));
+  q.querySelector('[data-dact="new"]').onclick=()=>nutriSrc('diet');
+}
+/* --- bioimpedância --- */
+function bioEdit(e,fromAI){
+  const E=e||{id:null,d:Date.now(),src:'manual'};const isNew=!E.id||!S.bio.some(x=>x.id===E.id);
+  sheet(`<h2>${fromAI?'Confira o exame':isNew?'Novo exame':'Exame'}</h2>${fromAI?'<div class="warn" style="margin-bottom:10px">A IA leu o arquivo. Confira os números antes de salvar.</div>':''}
+  <label class="sub" style="display:block;margin:6px 0 4px">Data do exame</label><input name="bd" type="date" value="${dkey(E.d||Date.now())}" style="width:100%">
+  <div class="bgrid">${BIOF.map(([k,l,u])=>`<label><span>${l}${u?' ('+u+')':''}</span><input name="${k}" type="number" inputmode="decimal" step="any" value="${E[k]??''}"></label>`).join('')}</div>
+  <div class="hist">Deixe em branco o que o seu exame não tiver.</div>
+  <div class="row" style="margin-top:14px">${isNew?'<button id="cn" class="sec">Cancelar</button>':'<button id="bDel" class="sec del">Excluir</button>'}<button id="bSave" class="pri">Salvar</button></div>`);
+  $('bSave').onclick=()=>{const q=$('sheet'),n={id:isNew?uid():E.id,src:E.src||'manual',at:Date.now(),d:new Date(q.querySelector('[name=bd]').value+'T12:00').getTime()||Date.now()};let any=false;
+    BIOF.forEach(([k])=>{const v=q.querySelector('[name='+k+']').value;n[k]=v===''?null:+v;if(n[k]!=null)any=true});if(!any){toast('Preencha pelo menos um valor');return}
+    S.bio=S.bio.filter(x=>x.id!==n.id);S.bio.push(n);S.bio.sort((a,b)=>a.d-b.d);closeSheet();corpoSub='bio';change();toast('Exame salvo 📊')};
+  if(!isNew)$('bDel').onclick=()=>confirmSheet('Excluir esse exame?',()=>{S.bio=S.bio.filter(x=>x.id!==E.id);S.bioDel.push(E.id);change()},'Excluir');
+}
+let bioK='gord';
+function renderBio(seg){
+  const L=S.bio||[];
+  if(!L.length){$('main').innerHTML=seg+`<div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:44px">📊</div><h3 style="margin:6px 0">Seus exames de bioimpedância</h3><div class="sub">Importe o PDF, tire foto do resultado ou preencha na mão. O app mostra sua evolução a cada exame.</div>
+    <button class="pri" data-nsrc="bio" style="width:100%;margin-top:14px">Colocar exame</button></div>`+medidasHTML();
+    $('main').querySelector('[data-nsrc]').onclick=()=>nutriSrc('bio');medidasBind();return}
+  const a=L[L.length-1],b=L.length>1?L[L.length-2]:null;
+  const cell=([k,l,u,dir])=>{if(a[k]==null)return '';let dl='';if(b&&b[k]!=null){const d=Math.round((a[k]-b[k])*10)/10;if(d){const good=dir===0?null:(d>0)===(dir>0);dl=`<em style="color:${good==null?'var(--mut)':good?'var(--ok)':'#e5535f'}">${d>0?'+':''}${nfmt(d)}</em>`}}
+    return `<div><small>${l}</small><b>${nfmt(a[k])}<span>${u}</span></b>${dl}</div>`};
+  const avail=BIOF.filter(([k])=>L.filter(x=>x[k]!=null).length>=2);if(avail.length&&!avail.some(f=>f[0]===bioK))bioK=avail[0][0];
+  $('main').innerHTML=seg+`<div class="card"><div class="row" style="align-items:center"><div style="flex:1"><div class="sub" style="margin:0">Último exame</div><b style="font:800 24px/1.1 'Barlow Condensed'">${new Date(a.d).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})}</b></div><button class="ghost" data-bx="${a.id}" style="flex:0 0 auto;width:auto">Editar</button></div>
+    ${b?`<div class="hist" style="margin-top:2px">Comparado com ${new Date(b.d).toLocaleDateString('pt-BR')}</div>`:''}<div class="bstat">${BIOF.map(cell).join('')}</div></div>
+  ${avail.length?`<div class="card"><h3>Evolução</h3><div class="opts" style="margin:8px 0">${avail.map(([k,l])=>`<button data-bk="${k}" class="${k===bioK?'on':''}">${l}</button>`).join('')}</div>${chart(L.filter(x=>x[bioK]!=null).map(x=>x[bioK]))}</div>`:''}
+  <div class="card"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Exames</h3><button class="pri" data-nsrc="bio" style="flex:0 0 auto;width:auto;padding:0 16px">+ Novo</button></div>
+    ${L.slice().reverse().map(x=>`<button class="setl" data-bx="${x.id}"><span>${new Date(x.d).toLocaleDateString('pt-BR')}<br><small style="color:var(--mut)">${[x.peso!=null?nfmt(x.peso)+' kg':'',x.gord!=null?nfmt(x.gord)+'% gordura':'',x.musc!=null?nfmt(x.musc)+' kg músculo':''].filter(Boolean).join(' · ')}</small></span><small>›</small></button>`).join('')}</div>`+medidasHTML();
+  const q=$('main');q.querySelectorAll('[data-nsrc]').forEach(x=>x.onclick=()=>nutriSrc('bio'));
+  q.querySelectorAll('[data-bx]').forEach(x=>x.onclick=()=>bioEdit(JSON.parse(JSON.stringify(S.bio.find(y=>y.id===x.dataset.bx)))));
+  q.querySelectorAll('[data-bk]').forEach(x=>x.onclick=()=>{bioK=x.dataset.bk;renderCorpo()});
   medidasBind();
 }
 
@@ -2049,6 +2186,10 @@ function mergeState(L,Rm){
   out.chHist=unionBy(A.chHist,B.chHist,x=>x.id);
   const sa=A.soc||{},sb=B.soc||{},u=k=>[...new Set([...(sa[k]||[]),...(sb[k]||[])])];
   out.soc=Object.assign({},sa,sb,{friends:u('friends'),out:u('out'),declined:u('declined'),declCh:u('declCh'),acc:Object.assign({},sa.acc,sb.acc),paid:Object.assign({},sa.paid,sb.paid),outN:Object.assign({},sa.outN,sb.outN),chs:unionBy(sa.chs,sb.chs,x=>x.id,(o,n)=>(n.at||0)>(o.at||0)?n:o).slice(-12)});
+  out.diet=A.diet&&B.diet?((A.diet.at||0)>(B.diet.at||0)?A.diet:B.diet):(A.diet||B.diet||null);
+  out.dietLog=Object.assign({},A.dietLog||{});Object.entries(B.dietLog||{}).forEach(([k,v])=>{const o=out.dietLog[k];if(!o||(v.at||0)>(o.at||0))out.dietLog[k]=v});
+  out.bioDel=[...new Set([...(A.bioDel||[]),...(B.bioDel||[])])];
+  out.bio=unionBy(A.bio,B.bio,x=>x.id,(o,n)=>(n.at||0)>(o.at||0)?n:o).filter(x=>!out.bioDel.includes(x.id)).sort((a,b)=>a.d-b.d);
   out.rst=Math.max(A.rst||0,B.rst||0);
   out.touched=!!(A.touched||B.touched);out.mod=Math.max(A.mod||0,B.mod||0);
   return out;
