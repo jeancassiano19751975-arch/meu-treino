@@ -46,5 +46,21 @@ service cloud.firestore {
           && (resource.data.by == me() || resource.data.at < request.time.toMillis() - 45 * 86400000);
       }
     }
+
+    // Chat pessoal entre dois amigos: id = uids em ordem, separados por "_"
+    match /dms/{pair} {
+      function inPair() { return me() in pair.split('_'); }
+      allow get: if signed() && inPair();
+      allow list: if signed() && me() in resource.data.u;
+      allow create, update: if signed() && inPair()
+        && request.resource.data.u == pair.split('_');
+      match /msgs/{mid} {
+        allow read: if signed() && inPair();
+        allow create: if signed() && inPair() && request.resource.data.by == me()
+          && request.resource.data.text is string && request.resource.data.text.size() <= 600
+          && (!('img' in request.resource.data) || request.resource.data.img.size() <= 300000);
+        allow delete: if signed() && inPair() && resource.data.by == me();
+      }
+    }
   }
 }

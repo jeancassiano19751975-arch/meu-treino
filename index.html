@@ -209,6 +209,17 @@ label input,label textarea,label select{margin-top:4px}
 .st{font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px;display:inline-block}
 .st.p{background:var(--line);color:var(--mut)}.st.l{background:var(--acc);color:#fff}.st.e{background:var(--ok);color:#fff}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
+.dmv{position:fixed;inset:0;z-index:25;background:var(--bg);display:none;flex-direction:column}.dmv.on{display:flex}
+html[data-dk] .dmv{background:linear-gradient(180deg,#0c1a33 0%,#132650 60%,#1f3b73 100%)}
+.dmh{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}.dmh .ghost{flex:none;width:auto;font-size:22px;padding:4px 8px}.dmh b{display:block;font-size:17px}.dmh small{color:var(--ok);font-size:12px;font-weight:600}
+.dml{flex:1;overflow-y:auto;padding:10px 14px 16px;-webkit-overflow-scrolling:touch}
+.dmc{border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent)}
+.cbar2{display:flex;align-items:center;gap:6px}.cbar2 input{flex:1;min-width:0;border-radius:999px;padding:11px 14px}.dmic{flex:none;width:auto;font-size:20px;padding:6px;cursor:pointer}.dms{flex:none;width:44px;height:44px;border-radius:50%;padding:0;font-size:18px}
+.dmpv{position:relative;display:inline-block;margin:0 0 8px}.dmpv img{max-height:110px;border-radius:12px}.dmpv button{position:absolute;top:4px;right:4px;width:auto;padding:2px 8px}
+.chatb{flex:0 0 auto!important;width:auto;position:relative;padding:0 12px;font-size:18px}.udot{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#e5535f}
+.live{color:var(--ok);font-weight:700;font-style:normal}
+.dml .cday{width:fit-content;margin:10px auto;padding:3px 12px}
+body.dmopen{overflow:hidden}
 .lastv{font-size:13px;color:var(--mut);margin:2px 0 10px}.lastv b{color:var(--ink)}.lastv em{font-style:normal;color:var(--ok);font-weight:600}
 .mcard{display:flex;align-items:center;gap:12px}.mcard small{display:block;font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--acc)}.mcard b{display:block;font:800 24px/1.15 "Barlow Condensed"}.mcard span{font-size:13px;color:var(--mut)}
 .pvbox{margin-top:12px;background:var(--acc2);border:1.5px solid var(--acc);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;text-align:left}.pvbox b{display:block;font-size:16px;margin-bottom:4px}.pvbox small{display:block;margin-top:6px;color:var(--mut);font-size:13px}
@@ -529,6 +540,7 @@ html[data-dk] .seg button.on{background:#fff;color:#12264d}
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="feed"></div>
 <main id="main"></main>
+<section id="dm" class="dmv" aria-label="Conversa"></section>
 <div id="tut" role="dialog" aria-label="Tutorial"><div class="th"></div><div class="tb"><h3></h3><p></p><div class="tf"><span class="tn"></span><span>Toque na tela pra continuar</span></div></div><button class="tsk" type="button">Pular</button></div>
 <div class="timer" id="timer"><span>Descanso <b id="tleft">0:00</b></span><button id="tplus">+15s</button><button id="tstop">Pular</button></div>
 <div class="bar" id="bar"><div><button class="sec" id="addEx">+ Exercício</button><button class="pri" id="finish">Finalizar treino</button></div></div>
@@ -1100,6 +1112,56 @@ async function monthSheet(y,m){
     else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();toast('Imagem salva. Poste nos Stories pela galeria.',3500)}};
 }
 
+/* ===== chat pessoal (DM) ===== */
+function liveAt(){const n=Date.now(),ok=t=>t&&n-t<3*3600e3;if(X&&ok(X.start))return X.start;const d=S.days.find(x=>ok(x.t0));return d?d.t0:0}
+const isLive=d=>d&&+d.live&&Date.now()-(+d.live)<3*3600e3;
+const DM={list:{},cur:null,msgs:[],unsub:null,lsub:null,pend:null,busy:false};
+const pairOf=u=>[me,u].sort().join('_');
+function dmUnreadOf(u){const d=DM.list[pairOf(u)];return !!(d&&d.last&&d.last.by!==me&&(+d.last.at||0)>(+((d.rd||{})[me])||0))}
+function dmUnread(){return Object.values(DM.list).filter(d=>d.last&&d.last.by!==me&&(+d.last.at||0)>(+((d.rd||{})[me])||0)).length}
+function updBdg(){const n=(window.__pi||0)+dmUnread();$('bdg').innerHTML=n?`<span class="badge">${n>9?'9+':n}</span>`:''}
+function dmWatch(){if(DM.lsub||!db||!me)return;try{DM.lsub=db.collection('dms').where('u','array-contains',me).onSnapshot(q=>{DM.list={};q.docs.forEach(d=>{if(d.exists)DM.list[d.id]=d.data()});updBdg();if(tab==='amigos'&&!DM.cur)render()},()=>{})}catch(e){}}
+function dmOpen(u){
+  if(!db||!me){toast('Entre na sua conta pra conversar');return}
+  const d=fr[u];const n=d?nickOf(d):'Amigo';DM.cur=u;DM.msgs=[];DM.pend=null;
+  const el=$('dm');el.innerHTML=`<div class="dmh"><button class="ghost" id="dmX" aria-label="Voltar">←</button><span class="av">${esc(n[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(n)}</b><small id="dmSt">${isLive(d)?'● treinando agora':''}</small></div></div>
+  <div class="dml" id="dmL"><div class="csys" style="margin-top:30px">Carregando…</div></div>
+  <div class="dmc"><div id="dmPrev"></div><div class="cbar2"><label class="ghost dmic" aria-label="Mandar foto">📷<input type="file" accept="image/*" id="dmF" hidden></label><button class="ghost dmic" id="dmW" aria-label="Mandar meu treino de hoje">🏋️</button><input id="dmT" placeholder="Mensagem" maxlength="500" autocomplete="off"><button class="pri dms" id="dmS" aria-label="Enviar">➤</button></div></div>`;
+  el.classList.add('on');document.body.classList.add('dmopen');
+  $('dmX').onclick=dmClose;
+  $('dmS').onclick=()=>dmSend();$('dmT').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();dmSend()}};
+  $('dmW').onclick=()=>{const t=new Date().getDay(),dd=S.days[t];if(!dd.ex.length)return toast('Hoje não tem treino montado');dmSend('🏋️ Meu treino de hoje: '+dd.name+'\n'+dd.ex.map(e=>'• '+e.name+' — '+e.sets+'×'+e.reps+(e.kg?' · '+fmtKg(e.kg)+' kg':'')).join('\n'))};
+  $('dmF').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;try{DM.pend=await compress(f);$('dmPrev').innerHTML=`<div class="dmpv"><img src="${DM.pend}" alt="Foto escolhida"><button class="ghost" id="dmPx" aria-label="Tirar foto">✕</button></div>`;$('dmPx').onclick=()=>{DM.pend=null;$('dmPrev').innerHTML=''}}catch(e){toast('Não deu pra abrir essa foto')}ev.target.value=''};
+  if(DM.unsub)DM.unsub();
+  DM.unsub=db.collection('dms/'+pairOf(u)+'/msgs').orderBy('at','desc').limit(80).onSnapshot(q=>{DM.msgs=q.docs.filter(x=>x.exists).map(x=>({id:x.id,...x.data()}));dmDraw();dmRead()},()=>{$('dmL').innerHTML='<div class="csys" style="margin-top:30px">Não deu pra carregar a conversa.</div>'});
+}
+function dmClose(){if(DM.unsub){DM.unsub();DM.unsub=null}DM.cur=null;$('dm').classList.remove('on');$('dm').innerHTML='';document.body.classList.remove('dmopen');if(tab==='amigos')render()}
+function dmDraw(){
+  const L=DM.msgs.slice().reverse(),box=$('dmL');if(!box)return;
+  if(!L.length){box.innerHTML='<div class="csys" style="margin-top:30px">Nenhuma mensagem ainda. Manda um oi! 👋</div>';return}
+  let h='',pd='';
+  L.forEach((m,i)=>{const t=+m.at||0,dk=dkey(t),mine=m.by===me,img=okImg(m.img)?m.img:'',nx=L[i+1];
+    if(dk!==pd){h+=`<div class="cday">${dk===dkey(Date.now())?'Hoje':dk===dkey(Date.now()-DAY)?'Ontem':esc(new Date(t).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'}))}</div>`;pd=dk}
+    const hm=new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),cont=nx&&nx.by===m.by&&dkey(+nx.at||0)===dk;
+    h+=`<div class="cm ${mine?'me':''} ${cont?'':'gap'}"><div class="bb">${img?`<img src="${img}" alt="Foto" loading="lazy">`:''}${m.text?`<div class="tx" style="white-space:pre-wrap">${esc(String(m.text).slice(0,600))}</div>`:''}${spEmbed(spParse(m.text),80)}<div class="tm">${esc(hm)}</div></div></div>`});
+  const near=box.scrollHeight-box.scrollTop-box.clientHeight<200;box.innerHTML=h;if(near||!box.dataset.s){box.scrollTop=box.scrollHeight;box.dataset.s=1}
+}
+function dmRead(){if(!DM.cur)return;const t=Math.max(0,...DM.msgs.map(m=>+m.at||0));if(!t)return;const p=pairOf(DM.cur),d=DM.list[p];if(d&&(+((d.rd||{})[me])||0)>=t)return;
+  db.doc('dms/'+p).set({u:[me,DM.cur].sort(),rd:{[me]:t}},{merge:true}).catch(()=>{})}
+async function dmSend(txt){
+  if(!DM.cur||DM.busy)return;const inp=$('dmT'),text=String(txt!=null?txt:(inp&&inp.value||'')).trim().slice(0,600),img=DM.pend||'';if(!text&&!img)return;
+  DM.busy=true;const at=Date.now(),p=pairOf(DM.cur);
+  try{await db.collection('dms/'+p+'/msgs').add({by:me,text,img,at});
+    await db.doc('dms/'+p).set({u:[me,DM.cur].sort(),last:{by:me,at,t:(img&&!text?'📷 Foto':text).slice(0,80)},rd:{[me]:at}},{merge:true});
+    if(txt==null&&inp)inp.value='';DM.pend=null;if($('dmPrev'))$('dmPrev').innerHTML='';
+    mtNotify('dm',[DM.cur],{t:text?text.slice(0,80):'📷 Foto'});
+  }catch(e){toast('Não enviou. Tenta de novo.')}
+  DM.busy=false;
+}
+/* notificações: só disparam quando o servidor de push estiver configurado */
+const PUSH_URL='';
+async function mtNotify(type,to,data){if(!PUSH_URL||!me)return;try{const tk=window.mtIdToken?await window.mtIdToken():'';await fetch(PUSH_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tk,type,to,data})})}catch(e){}}
+
 /* ===== aquecimento (1x por dia) ===== */
 const r25=v=>Math.max(0,Math.round(v/2.5)*2.5);
 function wuEx(){return S.days[cur].ex.find(e=>e.kg>=20&&!/min/i.test(e.reps))}
@@ -1134,6 +1196,7 @@ function moreSheet(i){const e=S.days[cur].ex[i],n=S.days[cur].ex.length;
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
   $('sheet').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=b.dataset.o;closeSheet();setTimeout(()=>exAct(o,i),0)})}
 function todayStart(){
+  setTimeout(pushProfile,1500);
   const go=()=>{if(S.cfg.mode==='opt')return startSess();const d=S.days[cur];d.t0=Date.now();open=d.ex[0].id;change();toast('Bom treino! Marque as séries conforme for fazendo 💪',2500)};
   if(wuNeed())wuSheet(go);else go();
 }
@@ -1309,6 +1372,7 @@ function enter(k){
 }
 function advance(){const p=X.st[X.k];if(p&&p.t==='work'&&p.d===0){const e=exs()[p.i];if(!e.done[p.s])e.done[p.s]=tgt(e);X.last={i:p.i,s:p.s};save()}enter(X.k+1)}
 function startSess(force){
+  setTimeout(pushProfile,1500);
   const ex=S.days[cur].ex;if(!ex.length){toast('Inclua exercícios primeiro');return}
   if(!force&&ex.some(doneN))return confirmSheet('Começar o treino guiado do zero? As séries que você já marcou serão desmarcadas.',()=>startSess(true),'Começar');
   if(wuNeed())return wuSheet(()=>startSess(true));
@@ -1353,6 +1417,7 @@ $('pvstop').onclick=()=>{if(!X)return;if(X.ph==='done')return closeSess(true);if
   $('stD').onclick=()=>{closeSheet();closeSess(false);toast('Treino descartado')};
   $('stV').onclick=()=>{closeSheet();if(X&&X.paused)togglePause()}};
 function closeSess(log){
+  setTimeout(pushProfile,1500);
   clearInterval(xInt);let prs=[],min=0;
   if(log){min=Math.round(((X.paused||Date.now())-X.start)/60000);prs=logWorkout(X.day,min||1,{g:Math.abs((min||1)-X.goal/60)<=5})}
   else exs().forEach(e=>e.done=[]);
@@ -1370,7 +1435,7 @@ function shareJSON(){
 function pushProfile(){
   if(!db||!me||!S.cfg.code||soc==='ro'||!synced)return;
   clearTimeout(pubT);pubT=setTimeout(async()=>{
-    const body={code:S.cfg.code,nick:S.cfg.nick||'Atleta',friends:S.soc.friends,out:S.soc.out,declined:S.soc.declined,chs:S.soc.chs,acc:S.soc.acc,declCh:S.soc.declCh,paid:S.soc.paid,share:shareJSON()};
+    const body={code:S.cfg.code,nick:S.cfg.nick||'Atleta',friends:S.soc.friends,out:S.soc.out,declined:S.soc.declined,chs:S.soc.chs,acc:S.soc.acc,declCh:S.soc.declCh,paid:S.soc.paid,share:shareJSON(),live:liveAt()};
     const str=JSON.stringify(body);if(str===pubLast)return;
     if(pubBusy){pubAgain=true;return}pubBusy=true;
     try{await db.doc('profiles/'+me).set({...body,at:Date.now()});pubLast=str}
@@ -1391,6 +1456,7 @@ function socAction(a,b){
   else if(a==='rej'){S.soc.declined=[...new Set([...S.soc.declined,u])];change();toast('Solicitação recusada')}
   else if(a==='cancel'){S.soc.out=S.soc.out.filter(x=>x!==u);change()}
   else if(a==='open')friendSheet(u);
+  else if(a==='dm')dmOpen(u);
   else if(a==='plan'){const t=($('ptime')||{}).value||'18:00';S.cfg.ptime=t;S.plans=S.plans.filter(p=>p.date!==dkey(Date.now()));S.plans.push({date:dkey(Date.now()),time:t,at:Date.now()});S.plans=S.plans.slice(-200);change();toast(soc==='on'?'Seus amigos vão ver: hoje às '+t:'Horário salvo')}
   else if(a==='planx'){S.plans=S.plans.filter(p=>p.date!==dkey(Date.now()));change()}
   else if(a==='rkm'){rkMode=b.dataset.v;render()}
@@ -1433,7 +1499,7 @@ function renderAmigos(){
     const F=S.soc.friends.filter(u=>fr[u]);
     if(!F.length)h+=codeCard+'<div class="hist" style="margin:-4px 4px 14px">Mande seu código pra galera ou coloque o código de um amigo.</div>';
     h+=todayHTML()+challengesHTML()+rankHTML();
-    if(F.length)h+=`<div class="card"><h3>Amigos</h3>${F.length?F.map(u=>{const d=fr[u],s=parse(d.share),n=nickOf(d),wk=s.wk||{};return `<div class="fr"><div class="av">${esc(n[0].toUpperCase())}</div><div class="nm"><b>${esc(n)}</b><span>${+wk.n||0} treinos na semana${+s.streak?' · 🔥 '+(+s.streak)+' sem.':''}</span></div><button class="sec" data-a="open" data-u="${esc(u)}">Ver treino</button></div>`}).join(''):''}</div>`;
+    if(F.length)h+=`<div class="card"><h3>Amigos</h3>${F.length?F.map(u=>{const d=fr[u],s=parse(d.share),n=nickOf(d),wk=s.wk||{};return `<div class="fr"><div class="av">${esc(n[0].toUpperCase())}</div><div class="nm"><b>${esc(n)}</b><span>${isLive(d)?'<em class="live">● treinando agora</em>':`${+wk.n||0} treinos na semana`}${+s.streak?' · 🔥 '+(+s.streak)+' sem.':''}</span></div><button class="sec chatb" data-a="dm" data-u="${esc(u)}" aria-label="Conversar com ${esc(n)}">💬${dmUnreadOf(u)?'<i class="udot"></i>':''}</button><button class="sec" data-a="open" data-u="${esc(u)}">Ver treino</button></div>`}).join(''):''}</div>`;
     if(F.length)h+=codeCard;
   }
   $('main').innerHTML=h;
@@ -1460,7 +1526,7 @@ async function initSocial(){
     if(!S.cfg.code){for(let t=0;t<5;t++){let c='';for(let k=0;k<6;k++)c+=SAFE[Math.floor(Math.random()*SAFE.length)];
       const q=await db.collection('profiles').where('code','==',c).limit(1).get();if(q.empty){S.cfg.code=c;break}}
       save()}
-    soc='on';pushProfile();
+    soc='on';pushProfile();dmWatch();
     const col=db.collection('profiles');
     col.where('out','array-contains',me).onSnapshot(s=>{inc=s.docs.filter(d=>d.exists&&d.id!==me);if(tab==='amigos')render()},()=>{});
     col.where('friends','array-contains',me).onSnapshot(s=>{fr={};let ch=false;
@@ -1620,7 +1686,7 @@ function renderFeed(){
   gBadge();
   const pend=inc.filter(d=>!S.soc.friends.includes(d.id)&&!S.soc.declined.includes(d.id)).length;
   const inv=soc==='on'?allCh().filter(c=>c.by!==me&&!S.soc.declCh.includes(c.id)&&S.soc.acc[c.id]!==terms(c)&&chInfo(c).st==='pend').length:0;
-  $('bdg').innerHTML=pend+inv?`<span class="badge">${pend+inv}</span>`:'';
+  window.__pi=pend+inv;updBdg();
   if(soc==='off'){$('feed').innerHTML=loginHTML();maybeAd();return}
   if(tab==='amigos'||soc!=='on'){$('feed').innerHTML='';maybeAd();return}
   const L=friendsToday().filter(x=>!x.done).slice(0,3);
@@ -2244,6 +2310,7 @@ $('cfgBtn').onclick=settingsSheet;
     const done=()=>arm();
     if($('tut').classList.contains('on')){endTut();return done()}
     if($('ov').classList.contains('on')){closeSheet();return done()}
+    if(DM.cur){dmClose();return done()}
     if(X&&$('pv').classList.contains('on')){$('pvstop').click();return done()}
     if((tab==='hoje'||tab==='treino')&&open!=null){open=null;render();return done()}
     if(tab!=='hoje'){let t=tabStack.pop();while(t&&t===tab)t=tabStack.pop();goingBack=true;tab=t||'hoje';open=null;render();window.scrollTo(0,0);return done()}
