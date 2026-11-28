@@ -659,7 +659,9 @@ function chart(vals){
 }
 
 /* ===== render geral ===== */
+let lastTab=null,tabStack=[],goingBack=false;
 function render(){
+  if(lastTab!==null&&tab!==lastTab){if(!goingBack){tabStack.push(lastTab);if(tabStack.length>20)tabStack.shift()}}goingBack=false;lastTab=tab;
   $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   if(tab==='hoje'){const td=new Date().getDay();cur=hojeCur!=null&&hojeDate===dkey(Date.now())?hojeCur:td}
   $('trHead').style.display=tab==='treino'?'':'none';
@@ -744,7 +746,8 @@ $('tplus').onclick=()=>{tLeft=Math.max(tLeft,0)+15;clearInterval(tInt);tInt=setI
 $('tstop').onclick=()=>{clearInterval(tInt);$('timer').classList.remove('on')};
 
 /* ===== folhas ===== */
-function closeSheet(){$('ov').classList.remove('on')}
+let sheetParent=null;
+function closeSheet(){$('ov').classList.remove('on');const p=sheetParent;sheetParent=null;if(p)p()}
 function sheet(h){$('sheet').innerHTML=h;$('ov').classList.add('on');const c=$('cn');if(c)c.onclick=closeSheet}
 $('ov').onclick=e=>{if(e.target.id==='ov')closeSheet()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
@@ -1129,10 +1132,10 @@ function exSheet(i){
     if(i==null){const n={id:uid(),done:[],...o};S.days[cur].ex.push(n);open=n.id;toast('Exercício incluído')}
     else{const x=S.days[cur].ex[i];Object.assign(x,o);x.done.length=Math.min(x.done.length,o.sets);toast('Salvo')}
     closeSheet();change()};
-  setTimeout(()=>$('f').elements.name.focus(),50);
+  setTimeout(()=>{const _e=$('f');if(_e)_e.elements.name.focus()},50);
 }
 function confirmSheet(msg,ok,label='Excluir'){sheet(`<h2>${esc(msg)}</h2><div class="row"><button id="cn" class="sec">Cancelar</button><button id="cy" class="pri">${esc(label)}</button></div>`);$('cy').onclick=()=>{closeSheet();ok()}}
-function textSheet(title,val,ok){sheet(`<h2>${esc(title)}</h2><form id="tf"><input name="t" value="${esc(val)}"><div class="row" style="margin-top:12px"><button type="button" id="cn">Cancelar</button><button class="pri" type="submit">Salvar</button></div></form>`);$('tf').onsubmit=e=>{e.preventDefault();ok(e.target.elements.t.value.trim());closeSheet()};setTimeout(()=>$('tf').elements.t.select(),50)}
+function textSheet(title,val,ok){sheet(`<h2>${esc(title)}</h2><form id="tf"><input name="t" value="${esc(val)}"><div class="row" style="margin-top:12px"><button type="button" id="cn">Cancelar</button><button class="pri" type="submit">Salvar</button></div></form>`);$('tf').onsubmit=e=>{e.preventDefault();ok(e.target.elements.t.value.trim());closeSheet()};setTimeout(()=>{const _e=$('tf');if(_e)_e.elements.t.select()},50)}
 function daySheet(title,skip,ok){
   sheet(`<h2>${esc(title)}</h2><div class="grid">${[1,2,3,4,5,6,0].filter(d=>d!==skip).map(d=>`<button class="sec" data-m="${d}">${DN[d]} · ${esc(S.days[d].name)}</button>`).join('')}</div><div class="row" style="margin-top:12px"><button id="cn">Cancelar</button></div>`);
   $('sheet').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{closeSheet();ok(+b.dataset.m)});
@@ -2129,11 +2132,13 @@ function applyTheme(t){try{localStorage.setItem('mt-theme',t)}catch(e){}if(t==='
   const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);if(dark)document.documentElement.dataset.dk='1';else delete document.documentElement.dataset.dk;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0c1a33':'#f1f0ec'}
 applyTheme(themeNow());
 function modeSheet(){
+  sheetParent=settingsSheet;
   const M=[['std','Padrão','Você marca as séries no seu ritmo, com timer de descanso.'],['opt','Otimizar tempo','O app guia o treino e ajusta o descanso pra caber no tempo que você escolher.']];
   sheet(`<h2>Modo de treino</h2>${M.map(m=>`<button class="setl" data-md="${m[0]}" style="align-items:flex-start"><span><b>${m[1]}</b>${S.cfg.mode===m[0]?' ✓':''}<br><small style="color:var(--mut);font-size:13px">${m[2]}</small></span></button>`).join('')}<div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
   $('sheet').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{S.cfg.mode=b.dataset.md;change();settingsSheet()});
 }
 function settingsSheet(){
+  sheetParent=null;
   const t=themeNow();
   const H=t=>`<div class="sub" style="margin:18px 0 2px;font-weight:700;letter-spacing:.06em;font-size:12px">${t}</div>`,L=(k,a,b,c='')=>`<button class="setl ${c}" data-s="${k}"><span>${a}</span><small>${b} ›</small></button>`;
   sheet(`<h2>Configurações</h2>
@@ -2144,12 +2149,30 @@ function settingsSheet(){
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
   $('sheet').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);settingsSheet()});
   $('sheet').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;
+    if(!['ai','aiundo','out','reset','wu','mode'].includes(k))sheetParent=settingsSheet;
     if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
     else if(k==='me')friendSheet(me);else if(k==='mode')modeSheet();else if(k==='wu'){S.cfg.wu=S.cfg.wu===false?true:false;save();settingsSheet();toast(S.cfg.wu?'Aquecimento ligado':'Aquecimento desligado')}else if(k==='bk')backupsSheet();else if(k==='season')seasonSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
     else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();else if(k==='aiundo')aiUndo();
     else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
 }
 $('cfgBtn').onclick=settingsSheet;
+/* botão voltar do celular: fecha o que estiver aberto / volta de aba, em vez de sair do app */
+(function(){
+  if(!document.documentElement.classList.contains('mt-app'))return;
+  let armed=false,lastBack=0;
+  const arm=()=>{if(armed)return;try{history.pushState({mt:1},'');armed=true}catch(e){}};
+  ['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,arm,{passive:true,capture:true}));
+  addEventListener('popstate',()=>{armed=false;
+    const done=()=>arm();
+    if($('tut').classList.contains('on')){endTut();return done()}
+    if($('ov').classList.contains('on')){closeSheet();return done()}
+    if(X&&$('pv').classList.contains('on')){$('pvstop').click();return done()}
+    if((tab==='hoje'||tab==='treino')&&open!=null){open=null;render();return done()}
+    if(tab!=='hoje'){let t=tabStack.pop();while(t&&t===tab)t=tabStack.pop();goingBack=true;tab=t||'hoje';open=null;render();window.scrollTo(0,0);return done()}
+    const n=Date.now();if(n-lastBack<2000){history.back();return}
+    lastBack=n;toast('Toque em voltar de novo pra sair');done();
+  });
+})();
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(themeNow()))}catch(e){}
 
 render();
