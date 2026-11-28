@@ -4,7 +4,7 @@
   "short_name": "Meu Treino",
   "description": "Seu treino da semana, evolução, desafios e guilda com os amigos.",
   "start_url": "./?app=1",
-  "scope": "./",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0c1a33",
