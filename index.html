@@ -953,10 +953,22 @@ function renderMus(seg){
 /* ===== Nutri: dieta + bioimpedância ===== */
 const BIOF=[['peso','Peso','kg',0],['gord','Gordura','%',-1],['gordKg','Massa de gordura','kg',-1],['musc','Massa muscular','kg',1],['magra','Massa magra','kg',1],['agua','Água','%',1],['visc','Gordura visceral','',-1],['tmb','Taxa metabólica','kcal',0],['idade','Idade metabólica','anos',-1],['imc','IMC','',0]];
 const nfmt=v=>v==null||v===''||isNaN(v)?'—':(+v).toLocaleString('pt-BR',{maximumFractionDigits:1});
-function fileToPart(f){return new Promise((res,rej)=>{
-  if(f.type==='application/pdf'){if(f.size>15e6)return rej('O PDF é grande demais (máx. 15 MB).');const r=new FileReader();r.onload=()=>res({data:String(r.result).split(',')[1],mimeType:'application/pdf'});r.onerror=()=>rej('Não deu pra abrir o arquivo.');r.readAsDataURL(f);return}
-  if(!/^image\//.test(f.type))return rej('Escolha um PDF ou uma foto.');
-  const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res({data:c.toDataURL('image/jpeg',.85).split(',')[1],mimeType:'image/jpeg'})};im.onerror=()=>rej('Não deu pra abrir a foto.');im.src=u})}
+async function fileToPart(f){
+  const buf=await f.arrayBuffer().catch(()=>null);
+  if(!buf||!buf.byteLength)throw 'Não deu pra abrir o arquivo. Se ele estiver só na nuvem, baixe pro celular e tente de novo.';
+  const h=new Uint8Array(buf.slice(0,12)),nm=(f.name||'').toLowerCase();
+  const isPdf=f.type==='application/pdf'||/\.pdf$/.test(nm)||(h[0]===0x25&&h[1]===0x50&&h[2]===0x44&&h[3]===0x46);
+  if(isPdf){if(buf.byteLength>15e6)throw 'O PDF é grande demais (máx. 15 MB).';let bin='';const u8=new Uint8Array(buf);for(let i=0;i<u8.length;i+=32768)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return {data:btoa(bin),mimeType:'application/pdf'}}
+  const heic=/heic|heif/.test(f.type)||/\.(heic|heif)$/.test(nm)||(h[4]===0x66&&h[5]===0x74&&h[6]===0x79&&h[7]===0x70&&/^(heic|heix|mif1|msf1|hevc)/.test(String.fromCharCode(...h.slice(8,12))));
+  const blob=new Blob([buf],{type:f.type||'image/jpeg'});let src=null;
+  try{src=await createImageBitmap(blob,{imageOrientation:'from-image'})}catch(e){}
+  if(!src)src=await new Promise(res=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u});
+  if(!src||!src.width){if(heic&&buf.byteLength<15e6){let bin='';const u8=new Uint8Array(buf);for(let i=0;i<u8.length;i+=32768)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return {data:btoa(bin),mimeType:'image/heic'}}
+    throw 'Não consegui abrir essa imagem. Tente um print da tela do exame ou uma foto em JPG.'}
+  const k=Math.min(1,1800/Math.max(src.width,src.height)),c=document.createElement('canvas');c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0,c.width,c.height);if(src.close)src.close();
+  return {data:c.toDataURL('image/jpeg',.85).split(',')[1],mimeType:'image/jpeg'};
+}
 const AIP={
  diet:`Você recebe o plano alimentar passado por um(a) nutricionista (PDF ou foto). Extraia em JSON exatamente neste formato:
 {"kcal":número ou null,"prot":gramas ou null,"carb":gramas ou null,"fat":gramas ou null,"meals":[{"name":"Café da manhã","time":"07:00" ou null,"items":[{"f":"Ovo mexido","q":"2 unidades"}]}],"notes":"orientações gerais curtas" ou null}
@@ -966,15 +978,20 @@ Regras: copie nomes de alimentos e quantidades como estão no documento, em port
 Use null para o que não aparecer. Não invente valores. Se não for um exame de bioimpedância, responda {"error":"não parece um exame de bioimpedância"}.`};
 function nutriSrc(kind){
   sheet(`<h2>${kind==='diet'?'Colocar a dieta':'Novo exame de bioimpedância'}</h2><div class="sub">${kind==='diet'?'Use o arquivo que a nutri te passou.':'Use o resultado que a balança ou a nutri te entregou.'}</div>
-  <button class="setl" data-src="pdf"><span>📄 Importar PDF ou imagem<br><small style="color:var(--mut)">A IA lê e preenche pra você conferir</small></span><small>›</small></button>
+  <button class="setl" data-src="pdf"><span>📄 Importar PDF<br><small style="color:var(--mut)">A IA lê e preenche pra você conferir</small></span><small>›</small></button>
+  <button class="setl" data-src="gal"><span>🖼️ Escolher da galeria<br><small style="color:var(--mut)">Foto ou print do resultado</small></span><small>›</small></button>
   <button class="setl" data-src="foto"><span>📷 Tirar foto do papel<br><small style="color:var(--mut)">A IA lê a foto e preenche</small></span><small>›</small></button>
   <button class="setl" data-src="man"><span>✍️ Preencher na mão</span><small>›</small></button>
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Cancelar</button></div>`);
   $('sheet').querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{const m=b.dataset.src;closeSheet();if(m==='man')return kind==='diet'?dietEdit(S.diet?JSON.parse(JSON.stringify(S.diet)):null):bioEdit(null);pickFile(kind,m)});
 }
 function pickFile(kind,mode){
-  const inp=document.createElement('input');inp.type='file';inp.accept=mode==='foto'?'image/*':'application/pdf,image/*';if(mode==='foto')inp.setAttribute('capture','environment');
-  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)readWithAI(kind,f)};inp.click();
+  document.querySelectorAll('input.mtpick').forEach(e=>e.remove());
+  const inp=document.createElement('input');inp.type='file';inp.className='mtpick';inp.style.cssText='position:fixed;left:-9999px;width:1px;height:1px;opacity:0';
+  inp.accept=mode==='pdf'?'application/pdf,image/*':'image/*';if(mode==='foto')inp.setAttribute('capture','environment');
+  document.body.appendChild(inp);let done=false;
+  const go=()=>{if(done)return;const f=inp.files&&inp.files[0];if(!f)return;done=true;readWithAI(kind,f);setTimeout(()=>inp.remove(),60000)};
+  inp.addEventListener('change',go);inp.addEventListener('input',go);inp.click();
 }
 async function readWithAI(kind,f){
   if(!SMP||!SMP.file){toast('A leitura automática não está disponível agora. Preencha na mão.',3500);return kind==='diet'?dietEdit(null):bioEdit(null)}
