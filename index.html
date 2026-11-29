@@ -218,6 +218,7 @@ html[data-dk] .dmv{background:linear-gradient(180deg,#0c1a33 0%,#132650 60%,#1f3
 .dmpv{position:relative;display:inline-block;margin:0 0 8px}.dmpv img{max-height:110px;border-radius:12px}.dmpv button{position:absolute;top:4px;right:4px;width:auto;padding:2px 8px}
 .chatb{flex:0 0 auto!important;width:auto;position:relative;padding:0 12px;font-size:18px}.udot{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#e5535f}
 .live{color:var(--ok);font-weight:700;font-style:normal}
+.tap{cursor:pointer}
 .wuse{display:block;width:100%;margin-top:8px;padding:8px 10px;font-size:14px}.tmpb{display:flex;align-items:center;gap:10px}.tmpb span{flex:1;font-size:14px}.tmpb button{flex:none;width:auto;padding:8px 12px}
 .dml .cday{width:fit-content;margin:10px auto;padding:3px 12px}
 body.dmopen{overflow:hidden}
@@ -1629,15 +1630,15 @@ function renderAmigos(){
     const F=S.soc.friends.filter(u=>fr[u]);
     if(!F.length)h+=codeCard+'<div class="hist" style="margin:-4px 4px 14px">Mande seu código pra galera ou coloque o código de um amigo.</div>';
     h+=todayHTML()+challengesHTML()+rankHTML();
-    if(F.length)h+=`<div class="card"><h3>Amigos</h3>${F.length?F.map(u=>{const d=fr[u],s=parse(d.share),n=nickOf(d),wk=s.wk||{};return `<div class="fr"><div class="av">${esc(n[0].toUpperCase())}</div><div class="nm"><b>${esc(n)}</b><span>${isLive(d)?'<em class="live">● treinando agora</em>':`${+wk.n||0} treinos na semana`}${+s.streak?' · 🔥 '+(+s.streak)+' sem.':''}</span></div><button class="sec chatb" data-a="dm" data-u="${esc(u)}" aria-label="Conversar com ${esc(n)}">💬${dmUnreadOf(u)?'<i class="udot"></i>':''}</button><button class="sec" data-a="open" data-u="${esc(u)}">Ver treino</button></div>`}).join(''):''}</div>`;
+    if(F.length)h+=`<div class="card"><h3>Amigos</h3>${F.length?F.map(u=>{const d=fr[u],s=parse(d.share),n=nickOf(d),wk=s.wk||{};return `<div class="fr"><div class="av tap" data-a="open" data-u="${esc(u)}">${esc(n[0].toUpperCase())}</div><div class="nm tap" data-a="open" data-u="${esc(u)}"><b>${esc(n)}</b><span>${isLive(d)?'<em class="live">● treinando agora</em>':`${+wk.n||0} treinos na semana`}${+s.streak?' · 🔥 '+(+s.streak)+' sem.':''}</span></div><button class="sec chatb" data-a="dm" data-u="${esc(u)}" aria-label="Conversar com ${esc(n)}">💬${dmUnreadOf(u)?'<i class="udot"></i>':''}</button><button class="sec" data-a="open" data-u="${esc(u)}">Ver perfil</button></div>`}).join(''):''}</div>`;
     if(F.length)h+=codeCard;
   }
   $('main').innerHTML=h;
 }
 function friendSheet(u){
-  const self=u===me,d=self?{nick:S.cfg.nick,share:shareJSON()}:fr[u];if(!d)return;const s=parse(d.share),n=nickOf(d),days=Array.isArray(s.days)?s.days.slice(0,7):[],wk=s.wk||{};
+  const self=u===me,d=self?{nick:S.cfg.nick,share:shareJSON()}:(fr[u]||ext[u]);if(!d)return toast('Carregando o perfil…');const s=parse(d.share),n=nickOf(d),days=Array.isArray(s.days)?s.days.slice(0,7):[],wk=s.wk||{};
   const order=[1,2,3,4,5,6,0];
-  sheet(`<h2>${self?'Meu perfil':'Treino de '+esc(n)}</h2>${self?`<div class="sub" style="margin:-4px 0 8px">É assim que seus amigos veem você · <b>${esc(n)}</b></div>`:''}${s.foco?`<div class="sub" style="margin:-4px 0 8px">Foco: <b style="color:var(--acc)">${esc(String(s.foco).slice(0,30))}</b>${s.nutri||s.personal?' · com '+[s.nutri?'nutri':'',s.personal?'personal':''].filter(Boolean).join(' e '):''}${s.meta?' · '+esc(String(s.meta).slice(0,60)):''}${Array.isArray(s.ach)?' · '+s.ach.length+' conquistas':''}</div>`:''}
+  sheet(`<h2>${self?'Meu perfil':'Perfil de '+esc(n)}</h2>${self?`<div class="sub" style="margin:-4px 0 8px">É assim que seus amigos veem você · <b>${esc(n)}</b></div>`:''}${s.foco?`<div class="sub" style="margin:-4px 0 8px">Foco: <b style="color:var(--acc)">${esc(String(s.foco).slice(0,30))}</b>${s.nutri||s.personal?' · com '+[s.nutri?'nutri':'',s.personal?'personal':''].filter(Boolean).join(' e '):''}${s.meta?' · '+esc(String(s.meta).slice(0,60)):''}${Array.isArray(s.ach)?' · '+s.ach.length+' conquistas':''}</div>`:''}
   <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:6px"><div><b>${+wk.n||0}</b>treinos na semana</div><div><b>${((+wk.vol||0)/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} t</b>volume</div><div><b>${+s.streak||0}</b>semanas seguidas</div></div>
   ${spOk(s.song)?`<div class="sub" style="margin-top:8px">🎵 Música do treino</div>${spEmbed(s.song,152)}${spLink(s.song)}`:''}
   ${Array.isArray(s.prs)&&s.prs.length?`<div class="sub" style="margin:8px 0 4px">Recordes: ${s.prs.map(p=>esc(p.name)+' '+fmtKg(+p.kg||0)+' kg').join(' · ')}</div>`:''}
@@ -2078,7 +2079,7 @@ function renderGuild(){
       <div class="card"><h3>Campeões</h3>${L.hist.length?L.hist.slice(0,12).map(hh=>`<div class="pr"><div><b>${esc(new Date(kts(hh.m+'-01')).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}</b></div><div class="r">🥇 ${esc(hh.win.map(u=>u===me?'Você':(memberData(u)||{}).nick||'…').join(' e '))} · ${hh.n} dias</div></div>`).join(''):'<div class="hist">O primeiro campeão sai no fim deste mês.</div>'}</div>`;
     }else{
       h+=`<div class="card"><h3>Membros</h3>${[me,...g.members.filter(u=>u!==me)].map(u=>{const d=u===me?null:(fr[u]||ext[u]),sh=u===me?JSON.parse(shareJSON()):parse(d&&d.share),nk=u===me?'Você':d?nickOf(d):'…',pt=patOf(u===me?myScore().pts:Math.max(0,+sh.pts||0)),isF=u===me||S.soc.friends.includes(u)&&fr[u],sent=S.soc.out.includes(u);
-        return `<div class="rk ${u===me?'me':''}"><div class="mini">${insignia(pt.i)}</div><div class="nm"><b>${esc(nk)}${u===g.by?' <span class="tag">fundador</span>':''}</b><span>${pt.n}${spOk(sh.song)?' · 🎵':''}${sh.foco?' · '+esc(String(sh.foco).slice(0,20)):''}${Array.isArray(sh.ach)?' · '+sh.ach.length+' conquistas':''}</span></div>${isF?'':`<button class="sec" style="flex:none;padding:0 10px;font-size:14px" data-a="gadd" data-u="${esc(u)}" ${sent?'disabled':''}>${sent?'Enviado':'Adicionar'}</button>`}</div>`}).join('')}</div>`;
+        return `<div class="rk ${u===me?'me':''}"><div class="mini tap" data-a="gprof" data-u="${esc(u)}">${insignia(pt.i)}</div><div class="nm tap" data-a="gprof" data-u="${esc(u)}"><b>${esc(nk)}${u===g.by?' <span class="tag">fundador</span>':''}</b><span>${pt.n}${spOk(sh.song)?' · 🎵':''}${sh.foco?' · '+esc(String(sh.foco).slice(0,20)):''}${Array.isArray(sh.ach)?' · '+sh.ach.length+' conquistas':''}</span></div>${isF?'':`<button class="sec" style="flex:none;padding:0 10px;font-size:14px" data-a="gadd" data-u="${esc(u)}" ${sent?'disabled':''}>${sent?'Enviado':'Adicionar'}</button>`}</div>`}).join('')}</div>`;
     }
   }
   $('main').innerHTML=h;
@@ -2109,6 +2110,7 @@ async function gAction(a,b){
   if(a==='aiundo')return aiUndo();
   if(!db||!me)return;
   if(a==='gsub'){G.sub=b.dataset.v;render()}
+  if(a==='gprof'){friendSheet(b.dataset.u);return}
   if(a==='gwset'){gwSheet();return}
   if(a==='gwgo'){const g=gCur();if(!g||!g.wk)return;useFriendWorkout(g.wk,'Guilda',{lbl:'da guilda '+g.name,g:g.id,name:'🛡️ '+g.wk.n,done:async()=>{try{await db.doc('guilds/'+g.id).update({['wkj.'+me]:dkey(Date.now())});await db.collection('guilds/'+g.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'💪 Vou fazer o Treino da Guilda hoje!',img:'',at:Date.now(),k:'msg',r:{}})}catch(e){}}})}
   else if(a==='gpick'){S.cfg.g=b.dataset.g;G.sub='mural';gSubMsgs();save();render()}
