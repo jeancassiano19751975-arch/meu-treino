@@ -539,7 +539,8 @@ html[data-dk] .seg button.on{background:#fff;color:#12264d}
   <button class="emlink" id="emT" type="button">Problema com o Google? Entrar com e-mail</button>
   <form id="emF" class="emf" hidden autocomplete="on"><input id="emE" type="email" placeholder="Seu e-mail" autocomplete="email" required><input id="emP" type="password" placeholder="Senha (mínimo 6)" autocomplete="current-password" minlength="6">
   <div class="emr"><button class="pri" type="submit" data-m="in">Entrar</button><button class="sec" type="button" data-m="new">Criar conta</button></div><button class="emlink" type="button" data-m="reset">Esqueci a senha</button></form>
-  <div id="gMsg" role="alert"></div></div>
+  <div id="gMsg" role="alert"></div>
+  <p class="tag2" style="font-size:13px;opacity:.8;margin-top:14px">Ao entrar você concorda com a <a href="./privacidade.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Política de Privacidade e os Termos de Uso</a>.</p></div>
 </section>
 <header>
   <div id="deco" aria-hidden="true"></div>
@@ -675,6 +676,7 @@ function syncSt(st){const b=$('sync');if(!b||!ref)return;if(!navigator.onLine)st
 addEventListener('online',()=>{if(ref){syncSt('pend');save()}});addEventListener('offline',()=>syncSt('off'));
 document.addEventListener('click',e=>{if(!e.target.closest('#sync'))return;const st=$('sync').dataset.s;toast(st==='ok'?'Tudo salvo na nuvem':st==='pend'?'Salvando na nuvem…':st==='off'?'Sem internet. Está salvo no celular e sobe sozinho quando a internet voltar.':'Não deu pra salvar na nuvem agora. Está salvo no celular, vou tentar de novo.',3500);if(st==='err')save()});
 function save(){
+  if(DELETING)return;
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
   if(!synced)return; /* nunca escreve no servidor antes de ler o que já existe lá */
   if(ref){clearTimeout(saveT);syncSt('pend');saveT=setTimeout(()=>{const my=++syncN;ref.set({state:JSON.stringify(S),at:Date.now()}).then(()=>{if(my===syncN)syncSt('ok')}).catch(()=>syncSt('err'));backupDaily()},800)}
@@ -940,7 +942,11 @@ const NEWS7=[
 const NEWS8=[
   [null,'Perfil mais protegido','Agora só seus amigos, quem está na sua guilda e quem participa dos seus desafios conseguem ver seu perfil. Pra adicionar alguém, continua sendo pelo código.']
 ];
-const TUT_V=8;
+const NEWS9=[
+  [null,'Privacidade','O app ganhou uma Política de Privacidade e você escolhe o que seus amigos veem.'],
+  ['#cfgBtn','Configurações','Em Configurações › Privacidade: o que os amigos veem, dados de saúde, idade e boneco. Em Dados e conta: baixar seus dados ou excluir a conta.']
+];
+const TUT_V=9;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -966,7 +972,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N8=NEWS8,N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=7?NEWS8:lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N9=NEWS9.slice(1),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=8?NEWS9:lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos ===== */
 const MUS=[['peito','Peito'],['costas','Costas'],['ombros','Ombros'],['trapezio','Trapézio'],['biceps','Bíceps'],['triceps','Tríceps'],['abdomen','Abdômen'],['lombar','Lombar'],['gluteos','Glúteos'],['quadriceps','Quadríceps'],['posterior','Posterior'],['panturrilha','Panturrilha']];
@@ -1025,7 +1031,9 @@ function medidasBind(){
 let corpoSub='evo';
 function renderCorpo(){
   const seg=`<div class="seg cseg" style="margin:4px 0 14px">${[['evo','Evolução'],['mus','Músculos'],['diet','Dieta'],['bio','Exames']].map(o=>`<button data-cs="${o[0]}" class="${corpoSub===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
-  if(corpoSub==='evo')renderEvo(seg);else if(corpoSub==='diet')renderDiet(seg);else if(corpoSub==='bio')renderBio(seg);else renderMus(seg);
+  if((corpoSub==='diet'||corpoSub==='bio')&&!saudeOk())lockedHealth(seg);
+  else if(corpoSub==='evo')renderEvo(seg);else if(corpoSub==='diet')renderDiet(seg);else if(corpoSub==='bio')renderBio(seg);else renderMus(seg);
+  if((corpoSub==='diet'||corpoSub==='bio')&&saudeOk())$('main').insertAdjacentHTML('beforeend','<div class="hist" style="margin:14px 2px 0;text-align:center">O app não substitui médico ou nutricionista.</div>');
   $('main').querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{corpoSub=b.dataset.cs;renderCorpo();window.scrollTo(0,0)});
 }
 function renderMus(seg){
@@ -1069,6 +1077,7 @@ Regras: copie nomes de alimentos e quantidades como estão no documento, em port
 {"date":"AAAA-MM-DD" ou null,"peso":kg,"gord":percentual de gordura corporal,"gordKg":kg de gordura,"musc":kg de massa muscular (esquelética, se houver),"magra":kg de massa magra ou livre de gordura,"agua":percentual de água corporal,"visc":nível de gordura visceral,"tmb":taxa metabólica basal em kcal,"idade":idade metabólica em anos,"imc":IMC}
 Use null para o que não aparecer. Não invente valores. Se não for um exame de bioimpedância, responda {"error":"não parece um exame de bioimpedância"}.`};
 function nutriSrc(kind){
+  if(!saudeOk())return saudeSheet();
   sheet(`<h2>${kind==='diet'?'Colocar a dieta':'Novo exame de bioimpedância'}</h2><div class="sub">${kind==='diet'?'Use o arquivo que a nutri te passou.':'Use o resultado que a balança ou a nutri te entregou.'}</div>
   <button class="setl" data-src="pdf"><span class="sic">${ic('file',20)}</span><span>Importar PDF<br><small style="color:var(--mut)">A IA lê e preenche pra você conferir</small></span><small>›</small></button>
   <button class="setl" data-src="gal"><span class="sic">${ic('image',20)}</span><span>Escolher da galeria<br><small style="color:var(--mut)">Foto ou print do resultado</small></span><small>›</small></button>
@@ -1087,6 +1096,8 @@ function pickFile(kind,mode){
   const onF=()=>{setTimeout(go,800);setTimeout(go,2500)};window.addEventListener('focus',onF,{once:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)onF()},{once:true});inp.click();
 }
 async function readWithAI(kind,f){
+  if(!saudeOk())return saudeSheet();
+  if(!adulto()){toast('A IA do app é só pra maiores de 18 anos. Preencha na mão.',3500);return kind==='diet'?dietEdit(null):bioEdit(null)}
   if(!SMP||!SMP.file){toast('A leitura automática não está disponível agora. Preencha na mão.',3500);return kind==='diet'?dietEdit(null):bioEdit(null)}
   const ac=new AbortController();
   sheet(`<h2>Lendo o arquivo…</h2><div class="sub">A IA está lendo ${esc(f.name||'a imagem')}. Leva uns 10 a 30 segundos.</div><div class="row" style="margin-top:16px"><button id="aiX" class="sec">Cancelar</button></div>`);
@@ -1358,7 +1369,7 @@ function tmpRestore(force){
 const PUSH_URL='https://meu-treino-push.jeancassiano19751975.workers.dev';
 const pushOK=()=>!!(PUSH_URL&&'serviceWorker' in navigator&&'PushManager' in window&&window.Notification);
 async function pushPost(path,b){const tk=window.mtIdToken?await window.mtIdToken():'';if(!tk)throw 0;const r=await fetch(PUSH_URL+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tk,...b})});if(!r.ok)throw r.status;return r.json()}
-async function mtNotify(type,to,data){if(!PUSH_URL||!me||soc!=='on')return;try{await pushPost('/send',{type,to,data})}catch(e){}}
+async function mtNotify(type,to,data){if((type==='checkin'||type==='live')&&!privOn('agora'))return;if(!PUSH_URL||!me||soc!=='on')return;try{await pushPost('/send',{type,to,data})}catch(e){}}
 async function pushSub(ask){
   if(!pushOK()||!me)return false;
   try{if(Notification.permission==='default'){if(!ask)return false;if(await Notification.requestPermission()!=='granted')return false}
@@ -1654,7 +1665,8 @@ let db=null,me=null,soc='loading',inc=[],fr={},pubT=null,pubLast='',pubBusy=fals
 const SAFE='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function shareJSON(){
   const w=weekStats();
-  return JSON.stringify({days:S.days.map(d=>({name:d.name,ex:d.ex.map(e=>({name:e.name,sets:e.sets,reps:e.reps,kg:e.kg,link:e.link,drop:e.drop,dropPct:e.dropPct,rest:e.rest}))})),wk:{n:w.n,vol:w.vol},streak:streak(),dates:myDatesArr().slice(-500),pdates:[...punctualSet(myLogs())].slice(-500),foco:S.cfg.foco||'',song:spOk(S.cfg.song)?S.cfg.song:null,nutri:!!S.cfg.nutri,personal:!!S.cfg.personal,meta:S.cfg.meta||'',ach:Object.keys(S.ach),pts:myScore().pts,plan:todayPlan()||null,prs:records().sort((a,b)=>b.kg-a.kg).slice(0,8).map(r=>({name:r.name,kg:r.kg}))});
+  const T=privOn('treino'),P=privOn('pts');
+  return JSON.stringify({days:T?S.days.map(d=>({name:d.name,ex:d.ex.map(e=>({name:e.name,sets:e.sets,reps:e.reps,kg:e.kg,link:e.link,drop:e.drop,dropPct:e.dropPct,rest:e.rest}))})):[],wk:T?{n:w.n,vol:w.vol}:{n:0,vol:0},streak:P?streak():0,dates:P?myDatesArr().slice(-500):[],pdates:P?[...punctualSet(myLogs())].slice(-500):[],foco:T?S.cfg.foco||'':'',song:privOn('musica')&&spOk(S.cfg.song)?S.cfg.song:null,nutri:T&&!!S.cfg.nutri,personal:T&&!!S.cfg.personal,meta:T?S.cfg.meta||'':'',ach:privOn('ach')?Object.keys(S.ach):[],pts:P?myScore().pts:0,plan:privOn('agora')?todayPlan()||null:null,prs:T?records().sort((a,b)=>b.kg-a.kg).slice(0,8).map(r=>({name:r.name,kg:r.kg})):[]});
 }
 /* quem pode ler meu perfil: amigos, pedidos, guilda e desafios (a regra do Firestore usa esse campo) */
 function seeList(){
@@ -1674,9 +1686,10 @@ async function codeLookup(code){
   return null;
 }
 function pushProfile(){
+  if(DELETING)return;
   if(!db||!me||!S.cfg.code||soc==='ro'||!synced)return;
   clearTimeout(pubT);pubT=setTimeout(async()=>{
-    const body={code:S.cfg.code,nick:S.cfg.nick||'Atleta',friends:S.soc.friends,out:S.soc.out,declined:S.soc.declined,chs:S.soc.chs,acc:S.soc.acc,declCh:S.soc.declCh,paid:S.soc.paid,share:shareJSON(),live:liveAt(),see:seeList()};
+    const body={code:S.cfg.code,nick:S.cfg.nick||'Atleta',friends:S.soc.friends,out:S.soc.out,declined:S.soc.declined,chs:S.soc.chs,acc:S.soc.acc,declCh:S.soc.declCh,paid:S.soc.paid,share:shareJSON(),live:privOn('agora')?liveAt():0,see:seeList()};
     pushCode(body.nick);
     const str=JSON.stringify(body);if(str===pubLast)return;
     if(pubBusy){pubAgain=true;return}pubBusy=true;
@@ -2291,6 +2304,7 @@ const AIQ=[
 const DAYIDX={Seg:1,Ter:2,Qua:3,Qui:4,Sex:5,'Sáb':6,Dom:0};
 let AI={step:0,ans:{},txt:{},plan:null,ctl:null};
 function aiWizard(){
+  if(SMP&&!aiAllowed())return;
   if(!SMP){sheet(`<h2>Entre pra usar a IA</h2><div class="sub" style="margin-bottom:14px">Entre com sua conta Google pra usar a IA. Leva uns segundos.</div>${GBTN}<div class="row" style="margin-top:14px"><button id="cn">Agora não</button></div>`);return}
   AI={step:0,ans:{obj:[],nivel:[],dias:[],tempo:[],local:[],foco:[],lesao:[],saude:[],cardio:[],tec:[],extra:[]},txt:{},plan:null,ctl:null};
   const fm={'Hipertrofia':'Hipertrofia (ganhar músculo)','Cutting':'Cutting (secar/definir)','Bulking':'Bulking (ganhar massa)','Força':'Força','Recomposição':'Recomposição corporal','Resistência':'Resistência','Saúde':'Saúde e condicionamento'};
@@ -2298,8 +2312,9 @@ function aiWizard(){
   const T={60:'1h',75:'1h15',90:'1h30'};if(T[S.cfg.target])AI.ans.tempo=[T[S.cfg.target]];
   aiStep();
 }
+const aiQs=()=>saudeOk()?AIQ:AIQ.filter(q=>q.k!=='lesao'&&q.k!=='saude');
 function aiStep(){
-  const q=AIQ[AI.step],sel=AI.ans[q.k],n=AIQ.length;
+  const QS=aiQs(),q=QS[AI.step],sel=AI.ans[q.k],n=QS.length;
   sheet(`<div class="sub">Pergunta ${AI.step+1} de ${n}</div><div class="mbar" style="margin:6px 0 12px"><i style="width:${(AI.step+1)/n*100}%"></i></div>
   <h2>${q.t}</h2>${q.multi?'<div class="sub" style="margin:-6px 0 8px">Pode marcar mais de um</div>':''}
   <div class="opts">${q.o.map(o=>`<button type="button" data-o="${esc(o)}" class="${sel.includes(o)?'on':''}">${o}</button>`).join('')}</div>
@@ -2573,17 +2588,193 @@ function settingsSheet(){
   ${H('PERFIL')}${L('me','Meu perfil','como os amigos me veem')}${L('nick','Meu nome',esc(S.cfg.nick||'Atleta'))}${L('song','Música do treino',spOk(S.cfg.song)?'definida':'escolher')}${pushOK()?L('push','Notificações',localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'?'ligadas':'desligadas'):''}
   ${H('TREINO')}${L('mode','Modo de treino',S.cfg.mode==='opt'?'Otimizar tempo':'Padrão')}${S.cfg.mode==='opt'?L('tempo','Tempo do treino',S.cfg.target+' min'):''}${L('foco','Meu foco',esc(S.cfg.foco||'definir'))}${L('up','Subir carga automático',S.cfg.autoUp?'+'+fmtKg(S.cfg.upKg)+' kg':'desligado')}${L('wu','Aquecimento sugerido',S.cfg.wu===false?'desligado':'ligado')}${SMP?L('ai','Montar treino com IA',''):''}${S.prevDays&&S.cfg.aiAt&&Date.now()-S.cfg.aiAt<3*DAY?L('aiundo','Voltar pro treino anterior',''):''}
   ${H('APARÊNCIA')}<div class="seg" style="margin:8px 0 4px">${[['dark','Azul-marinho'],['light','Claro'],['auto','Automático']].map(o=>`<button data-th="${o[0]}" class="${t===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>${L('season','Tema de época',(SEASONS[seasonNow()]||['Sem tema'])[0])}
-  ${H('DADOS E CONTA')}${L('bk','Backups do treino','')}${L('reset','Desmarcar séries da semana','')}${L('out','Sair da conta','','del')}
+  ${H('PRIVACIDADE')}${L('priv','O que meus amigos veem','')}${L('saude','Dados de saúde',saudeOk()?'autorizado':'não autorizado')}${L('idade','Idade e boneco',(SEXOS.find(o=>o[0]===((confMine()||{}).sexo))||['',''])[1])}${L('pol','Política de Privacidade','')}
+  ${H('DADOS E CONTA')}${L('bk','Backups do treino','')}${L('exp','Baixar meus dados','arquivo JSON')}${L('reset','Desmarcar séries da semana','')}${L('out','Sair da conta','','del')}${L('delacc','Excluir conta e dados','','del')}
+  <div class="hist" style="margin-top:12px;text-align:center">Dúvidas ou pedidos sobre seus dados: <a href="mailto:${CONTATO}" style="color:inherit">${CONTATO}</a></div>
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
   $('sheet').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);settingsSheet()});
   $('sheet').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;
-    if(!['ai','aiundo','out','reset','wu','mode','push'].includes(k))sheetParent=settingsSheet;
+    if(!['ai','aiundo','out','reset','wu','mode','push','pol','exp','delacc'].includes(k))sheetParent=settingsSheet;
+    if(k==='priv')return privSheet();if(k==='saude')return saudeSheet();if(k==='idade')return perfilConfSheet();
+    if(k==='pol'){window.open(POL_URL,'_blank','noopener');return}if(k==='exp'){closeSheet();return exportData()}if(k==='delacc')return deleteSheet();
     if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
     else if(k==='me')friendSheet(me);else if(k==='push'){if(localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'){pushOff().then(()=>{settingsSheet();toast('Notificações desligadas')})}else{pushSub(true).then(ok=>{localStorage.setItem('mt-push',(ok)?'1':'0');settingsSheet();toast(ok?'Notificações ativadas 🔔':(Notification.permission==='denied'?'Bloqueadas no celular. Libere em Configurações > Apps > Meu Treino > Notificações.':'Não deu pra ativar agora'))})}}else if(k==='mode')modeSheet();else if(k==='wu'){S.cfg.wu=S.cfg.wu===false?true:false;save();settingsSheet();toast(S.cfg.wu?'Aquecimento ligado':'Aquecimento desligado')}else if(k==='bk')backupsSheet();else if(k==='season')seasonSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
     else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();else if(k==='aiundo')aiUndo();
     else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
 }
 $('cfgBtn').onclick=settingsSheet;
+/* ===== privacidade, consentimentos e conta (LGPD) ===== */
+const POL_V=1,CONTATO='meutreino.app@gmail.com',POL_URL='./privacidade.html';
+let CONF=null,DELETING=false;
+try{CONF=JSON.parse(localStorage.getItem('mt-conf')||'null')}catch(e){CONF=null}
+const confMine=()=>CONF&&(!me||CONF.uid===me)?CONF:null;
+const confOk=()=>{const c=confMine();return !!(c&&c.pol>=POL_V&&c.idade&&c.sexo&&typeof c.saude==='boolean')};
+const saudeOk=()=>{const c=confMine();return !!(c&&c.saude===true)};
+const adulto=()=>{const c=confMine();return !!(c&&c.idade==='18+')};
+const sexoBoneco=()=>{const c=confMine();return c&&c.sexo==='f'?'f':'m'};
+function aiAllowed(){if(adulto())return true;toast('A IA do app é só pra maiores de 18 anos.',3200);return false}
+function confLocal(){try{localStorage.setItem('mt-conf',JSON.stringify(CONF))}catch(e){}}
+async function confLoad(){
+  if(!db||!me)return;
+  try{const d=await db.doc('data/users/'+me+'/conf').get();
+    if(d.exists){CONF=Object.assign({},d.data(),{uid:me});confLocal()}
+    else if(CONF&&CONF.uid===me&&CONF.pend){await db.doc('data/users/'+me+'/conf').set(confPublic());CONF.pend=false;confLocal()}
+  }catch(e){}
+}
+function confPublic(){const c=Object.assign({},CONF);delete c.pend;delete c.uid;return c}
+async function confSave(p){
+  CONF=Object.assign({},confMine()||{},p,{uid:me,at:Date.now(),pend:true});confLocal();
+  try{await db.doc('data/users/'+me+'/conf').set(confPublic());CONF.pend=false;confLocal();return true}
+  catch(e){toast('Salvo neste aparelho. Vou mandar pra nuvem quando der.',3200);return false}
+}
+const IDADES=[['18+','18 anos ou mais'],['12-17','Entre 12 e 17 anos'],['-12','Menos de 12 anos']];
+const SEXOS=[['m','Masculino'],['f','Feminino'],['n','Prefiro não informar']];
+const lockSheet=on=>{$('ov').onclick=on?null:(e=>{if(e.target.id==='ov')closeSheet()})};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cfq')&&$('ov').classList.contains('on'))e.stopImmediatePropagation()},true);
+/* perguntas de uma vez só: política, idade, saúde e boneco. Fica salvo na conta (data/users/uid/conf) */
+function confFlow(){
+  return new Promise(done=>{
+    const c=confMine()||{};
+    const st={pol:c.pol>=POL_V,idade:c.idade||'',resp:!!c.resp,saude:typeof c.saude==='boolean'?c.saude:null,sexo:c.sexo||''};
+    const steps=[];if(!st.pol)steps.push('pol');if(!st.idade)steps.push('idade');if(st.saude===null)steps.push('saude');if(!st.sexo)steps.push('sexo');
+    if(!steps.length){done();return}
+    let k=0;
+    const fin=async()=>{await confSave({pol:POL_V,idade:st.idade,resp:st.idade==='-12'?true:false,saude:!!st.saude,sexo:st.sexo});lockSheet(false);closeSheet();render();done()};
+    const next=()=>{k++;if(k>=steps.length)fin();else draw()};
+    const head=t=>`<div id="cfq"></div><div class="sub">Passo ${k+1} de ${steps.length}</div><div class="mbar" style="margin:6px 0 12px"><i style="width:${(k+1)/steps.length*100}%"></i></div><h2>${t}</h2>`;
+    const draw=()=>{const s=steps[k];lockSheet(true);
+      if(s==='pol'){
+        sheet(head('Antes de continuar')+`<div class="sub" style="margin-bottom:10px">${c.pol?'A nossa Política de Privacidade mudou. ':''}Resumo do que o app faz com seus dados:</div>
+        <ul class="hist" style="margin:0 0 10px 18px;line-height:1.5"><li>Seu treino fica salvo na sua conta (Google Firebase, servidores em São Paulo).</li><li>Amigos e guilda veem só o que você liberar. Dados de saúde nunca aparecem pra eles.</li><li>Quando você usa a IA, o que você manda vai pro Google (Gemini) processar.</li><li>Você pode baixar ou apagar tudo quando quiser, em Configurações.</li><li>O app não substitui médico, nutricionista ou profissional de educação física.</li></ul>
+        <a href="${POL_URL}" target="_blank" rel="noopener" class="ghost" style="display:block;text-align:center;margin-bottom:10px">Ler a Política de Privacidade e os Termos de Uso</a>
+        <label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0 14px"><input type="checkbox" id="cfa" style="width:22px;height:22px;flex:none"><span>Li e aceito a Política de Privacidade e os Termos de Uso</span></label>
+        <button class="pri" id="cfn" style="width:100%" disabled>Continuar</button>`);
+        const a=$('cfa'),b=$('cfn');a.onchange=()=>{b.disabled=!a.checked};b.onclick=()=>{if(!a.checked)return;st.pol=true;next()};
+      }else if(s==='idade'){
+        sheet(head('Qual a sua idade?')+`<div class="sub" style="margin-bottom:10px">A gente só guarda a faixa, não a data de nascimento.</div>
+        <div class="opts">${IDADES.map(o=>`<button type="button" data-i="${o[0]}" class="${st.idade===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>
+        <div id="cfx"></div><button class="pri" id="cfn" style="width:100%;margin-top:14px">Continuar</button>`);
+        const ex=()=>{$('cfx').innerHTML=st.idade==='-12'?`<div class="card" style="padding:12px 14px;margin-top:12px"><b>Precisa de um responsável</b><div class="hist" style="margin:4px 0 8px">Peça pro seu pai, mãe ou responsável ler a Política e marcar abaixo.</div><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="cfr" style="width:22px;height:22px;flex:none" ${st.resp?'checked':''}><span>Sou o responsável, li a Política e autorizo o uso do app</span></label></div>`
+          :st.idade==='12-17'?'<div class="hist" style="margin-top:10px">Menores de 18 anos usam o app normalmente, mas a IA fica desligada (regra do Google, que fornece a IA).</div>':''};
+        ex();
+        $('sheet').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{st.idade=b.dataset.i;st.resp=false;$('sheet').querySelectorAll('[data-i]').forEach(x=>x.classList.toggle('on',x===b));ex()});
+        $('cfn').onclick=()=>{if(!st.idade)return toast('Escolha uma opção');if(st.idade==='-12'){const r=$('cfr');if(!r||!r.checked)return toast('Precisa da autorização do responsável');st.resp=true}next()};
+      }else if(s==='saude'){
+        sheet(head('Dados de saúde')+`<div class="sub" style="margin-bottom:8px">Dieta, exames de bioimpedância, medidas do corpo e dores ou doenças que você conta pra IA são <b>dados de saúde</b>. Pra usar essas partes do app a gente precisa da sua autorização.</div>
+        <ul class="hist" style="margin:0 0 10px 18px;line-height:1.5"><li>Ficam só na sua conta. Amigos e guilda nunca veem.</li><li>Quando você importa um PDF ou foto com a IA, o arquivo vai pro Google (Gemini) ler. No iPhone ele passa antes pelo nosso servidor na Cloudflare.</li><li>Na versão gratuita da IA do Google, pessoas da equipe do Google podem revisar o que é enviado pra melhorar o serviço. Se preferir, preencha na mão sem usar a IA.</li><li>Você pode mudar isso quando quiser em Configurações.</li></ul>
+        <div class="hist" style="margin-bottom:12px">Se não autorizar, o app funciona normal pro treino. Dieta e exames ficam bloqueados.</div>
+        <div class="row"><button id="cfno" class="sec">Não autorizo</button><button id="cfok" class="pri">Autorizo</button></div>`);
+        $('cfno').onclick=()=>{st.saude=false;next()};$('cfok').onclick=()=>{st.saude=true;next()};
+      }else{
+        sheet(head('Seu boneco de músculos')+`<div class="sub" style="margin-bottom:10px">Escolhe qual boneco aparece na aba Corpo. Também ajuda a IA a entender exames de bioimpedância.</div>
+        <div class="opts">${SEXOS.map(o=>`<button type="button" data-x="${o[0]}" class="${st.sexo===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>
+        <button class="pri" id="cfn" style="width:100%;margin-top:14px">Concluir</button>`);
+        $('sheet').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{st.sexo=b.dataset.x;$('sheet').querySelectorAll('[data-x]').forEach(x=>x.classList.toggle('on',x===b))});
+        $('cfn').onclick=()=>{if(!st.sexo)return toast('Escolha uma opção');next()};
+      }};
+    draw();
+  });
+}
+function lockedHealth(seg){
+  $('main').innerHTML=seg+`<div class="card" style="text-align:center;padding:26px 18px">${bigIc('leaf')}<h3 style="margin:6px 0">Precisa da sua autorização</h3><div class="sub">Dieta, exames e medidas são dados de saúde. Pra usar essa parte, autorize em Configurações › Dados de saúde.${(S.diet||(S.bio||[]).length||(S.body||[]).length)?' Seus dados antigos continuam guardados, só ficam escondidos.':''}</div>
+  <button class="pri" id="hlk" style="width:100%;margin-top:14px">Ver e autorizar</button></div>`;
+  $('hlk').onclick=saudeSheet;
+}
+function saudeSheet(){
+  const on=saudeOk();
+  sheet(`<h2>Dados de saúde</h2><div class="sub" style="margin-bottom:8px">Status: <b>${on?'autorizado':'não autorizado'}</b></div>
+  <ul class="hist" style="margin:0 0 10px 18px;line-height:1.5"><li>Inclui dieta, exames de bioimpedância, medidas do corpo e dores ou doenças que você conta pra IA de treino.</li><li>Ficam só na sua conta. Amigos e guilda nunca veem.</li><li>Ao usar a IA, o arquivo ou foto vai pro Google (Gemini). Na versão gratuita, a equipe do Google pode revisar o conteúdo.</li><li>${on?'Se tirar a autorização, dieta e exames ficam escondidos (não são apagados). Pra apagar de vez, use Excluir conta e dados.':'O app não substitui médico ou nutricionista.'}</li></ul>
+  <div class="row"><button id="cn" class="sec">Fechar</button><button id="hs" class="${on?'sec del':'pri'}">${on?'Tirar autorização':'Autorizar'}</button></div>`);
+  $('hs').onclick=async()=>{await confSave({saude:!on});closeSheet();render();toast(on?'Autorização retirada':'Autorizado ✅')};
+}
+function perfilConfSheet(){
+  const c=confMine()||{};
+  sheet(`<h2>Idade e boneco</h2><div class="sub">Idade</div><div class="opts">${IDADES.filter(o=>o[0]!=='-12'||c.idade==='-12').map(o=>`<button type="button" data-i="${o[0]}" class="${c.idade===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>
+  <div class="sub" style="margin-top:12px">Boneco</div><div class="opts">${SEXOS.map(o=>`<button type="button" data-x="${o[0]}" class="${c.sexo===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
+  $('sheet').querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{await confSave({idade:b.dataset.i});perfilConfSheet()});
+  $('sheet').querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{await confSave({sexo:b.dataset.x});perfilConfSheet();render()});
+}
+/* o que os amigos veem */
+const PRIV=[['treino','Meu treino','dias, exercícios, recordes, foco e meta'],['pts','Pontuação e ranking','sem isso você sai do ranking e dos desafios'],['ach','Conquistas',''],['musica','Música do treino',''],['agora','Treinando agora e horário','avisos de "vou às 18h" e "começou a treinar"']];
+const privOn=k=>!(S.cfg.priv&&S.cfg.priv[k]===false);
+function privSheet(){
+  sheet(`<h2>O que meus amigos veem</h2><div class="sub" style="margin-bottom:8px">Vale pros amigos, guilda e desafios. Dieta, exames e medidas nunca aparecem.</div>
+  ${PRIV.map(([k,t,d])=>`<button class="setl" data-p="${k}"><span>${t}${d?`<br><small style="color:var(--mut)">${d}</small>`:''}</span><small>${privOn(k)?'mostrando':'escondido'} ›</small></button>`).join('')}
+  <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
+  $('sheet').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.cfg.priv=Object.assign({},S.cfg.priv||{});S.cfg.priv[b.dataset.p]=!privOn(b.dataset.p);change();privSheet()});
+}
+/* baixar meus dados */
+async function exportData(){
+  if(!db||!me)return toast('Entre na sua conta primeiro');
+  toast('Juntando seus dados…',2500);
+  const out={app:'Meu Treino',geradoEm:new Date().toISOString(),uid:me,consentimentos:confPublic(),treino:JSON.parse(JSON.stringify(S)),nuvem:{},perfil:null,codigo:null,conversas:{},mensagensNaGuilda:[]};
+  try{const q=await db.collection('data/users/'+me).get();q.docs.forEach(d=>{const v=d.data()||{};if(typeof v.state==='string'){try{v.state=JSON.parse(v.state)}catch(e){}}out.nuvem[d.id]=v})}catch(e){}
+  try{const p=await db.doc('profiles/'+me).get();if(p.exists){const v=p.data();try{v.share=JSON.parse(v.share)}catch(e){}out.perfil=v}}catch(e){}
+  try{if(S.cfg.code){const c=await db.doc('codes/'+S.cfg.code).get();if(c.exists)out.codigo=c.data()}}catch(e){}
+  for(const p of Object.keys(DM.list||{})){try{const q=await db.collection('dms/'+p+'/msgs').get();out.conversas[p]=q.docs.map(d=>d.data())}catch(e){}}
+  for(const g of G.list||[]){try{const q=await db.collection('guilds/'+g.id+'/msgs').where('by','==',me).get();q.docs.forEach(d=>out.mensagensNaGuilda.push(Object.assign({guilda:g.name},d.data())))}catch(e){}}
+  const name='meu-treino-dados-'+dkey(Date.now())+'.json',blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});
+  try{const f=new File([blob],name,{type:'application/json'});if(IOS_APP&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Meus dados do Meu Treino'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000);toast('Arquivo baixado: '+name,3500);
+}
+const IOS_APP=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* excluir conta e todos os dados */
+function deleteSheet(){
+  sheet(`<h2>Excluir conta e dados</h2><div class="sub" style="margin-bottom:8px">Isso apaga <b>de vez</b>, sem como voltar:</div>
+  <ul class="hist" style="margin:0 0 10px 18px;line-height:1.5"><li>Seu treino, histórico, dieta, exames, medidas e os backups.</li><li>Seu perfil, seu código de amizade e as mensagens que <b>você</b> mandou no chat e na guilda.</li><li>Sua inscrição de notificações e sua conta de login.</li></ul>
+  <div class="hist" style="margin-bottom:12px">Ficam com os outros: as mensagens que eles te mandaram e o seu nome nas listas de amigos deles até eles atualizarem. Se você criou uma guilda, ela continua pros outros membros.</div>
+  <button class="sec" id="dlx" style="width:100%;margin-bottom:8px">Baixar meus dados antes</button>
+  <div class="row"><button id="cn" class="sec">Cancelar</button><button id="dlg" class="pri del">Continuar</button></div>`);
+  $('dlx').onclick=()=>exportData();
+  $('dlg').onclick=deleteConfirm;
+}
+function deleteConfirm(){
+  const info=window.mtAuthInfo?window.mtAuthInfo():null,pw=info&&info.providers.includes('password')&&!info.providers.includes('google.com');
+  sheet(`<h2>Tem certeza?</h2><div class="sub" style="margin-bottom:10px">Digite <b>EXCLUIR</b> pra confirmar.${pw?' Depois coloque sua senha.':' Depois o Google pede pra você confirmar a conta.'}</div>
+  <input id="dlt" autocomplete="off" autocapitalize="characters" placeholder="EXCLUIR" style="text-align:center;font-size:20px">
+  ${pw?'<input id="dlp" type="password" autocomplete="current-password" placeholder="Sua senha" style="margin-top:8px">':''}
+  <div id="dle" class="warn" style="min-height:20px;margin-top:6px"></div>
+  <div class="row"><button id="cn" class="sec">Cancelar</button><button id="dly" class="pri del">Excluir tudo</button></div>`);
+  $('dly').onclick=async()=>{
+    if(String($('dlt').value||'').trim().toUpperCase()!=='EXCLUIR'){$('dle').textContent='Digite EXCLUIR';return}
+    const b=$('dly');b.disabled=true;$('dle').textContent='Confirmando sua conta…';
+    const r=window.mtReauth?await window.mtReauth(pw?$('dlp').value:null):{ok:false,msg:'Atualize o app e tente de novo.'};
+    if(!r.ok){$('dle').textContent=r.msg||'Não deu pra confirmar.';b.disabled=false;return}
+    lockSheet(true);await deleteAll();
+  };
+}
+async function deleteAll(){
+  DELETING=true;clearTimeout(saveT);clearTimeout(pubT);
+  const step=t=>{sheet(`<h2>Excluindo…</h2><div class="sub">${esc(t)}</div><div class="hist" style="margin-top:8px">Não feche o app.</div>`)};
+  const del=async p=>{try{await db.doc(p).delete()}catch(e){}};
+  try{
+    step('Notificações');
+    try{await pushPost('/plan',{at:0})}catch(e){}
+    try{await pushPost('/forget',{})}catch(e){}
+    try{await pushOff()}catch(e){}
+    step('Mensagens na guilda');
+    for(const g of G.list||[]){
+      try{const q=await db.collection('guilds/'+g.id+'/msgs').where('by','==',me).get();for(const d of q.docs)await del('guilds/'+g.id+'/msgs/'+d.id)}catch(e){}
+      try{const d=await db.doc('guilds/'+g.id).get();if(d.exists){const mem=(Array.isArray(d.data().members)?d.data().members:[]).filter(x=>x!==me);await db.doc('guilds/'+g.id).update({members:mem})}}catch(e){}
+    }
+    step('Conversas');
+    for(const p of Object.keys(DM.list||{})){try{const q=await db.collection('dms/'+p+'/msgs').where('by','==',me).get();for(const d of q.docs)await del('dms/'+p+'/msgs/'+d.id)}catch(e){}}
+    step('Perfil e código');
+    if(S.cfg.code)await del('codes/'+S.cfg.code);
+    await del('profiles/'+me);
+    step('Treino, dieta, exames e backups');
+    try{const q=await db.collection('data/users/'+me).get();for(const d of q.docs)await del('data/users/'+me+'/'+d.id)}catch(e){}
+    await del('data/users/'+me+'/treino');await del('data/users/'+me+'/conf');
+    step('Conta de login');
+    try{Object.keys(localStorage).filter(k=>/^(mt-|treino)/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+    const r=window.mtDeleteUser?await window.mtDeleteUser():{ok:false};
+    sheet(r.ok?`<h2>Conta excluída</h2><div class="sub">Seus dados foram apagados. Obrigado por ter usado o Meu Treino.</div><button class="pri" id="dlf" style="width:100%;margin-top:14px">Fechar</button>`
+      :`<h2>Dados apagados</h2><div class="sub">Seus dados foram apagados, mas a conta de login não. Entre de novo e repita "Excluir conta" pra terminar, ou peça pelo e-mail ${CONTATO}.</div><button class="pri" id="dlf" style="width:100%;margin-top:14px">Fechar</button>`);
+    $('dlf').onclick=()=>{if(window.mtSignOut)window.mtSignOut();else location.reload()};
+  }catch(e){sheet(`<h2>Algo deu errado</h2><div class="sub">Parte dos dados pode não ter sido apagada. Tente de novo ou peça pelo e-mail ${CONTATO}.</div><button class="pri" id="dlf" style="width:100%;margin-top:14px">Fechar</button>`);$('dlf').onclick=()=>location.reload()}
+}
+
 /* botão voltar do celular: fecha o que estiver aberto / volta de aba, em vez de sair do app */
 (function(){
   if(!document.documentElement.classList.contains('mt-app'))return;
@@ -2648,6 +2839,7 @@ function mergeState(L,Rm){
 }
 function keepLocalBackup(st,why){try{const L=JSON.parse(localStorage.getItem('treino-bk')||'[]');L.unshift({at:Date.now(),why,state:st});localStorage.setItem('treino-bk',JSON.stringify(L.slice(0,4)))}catch(e){}}
 async function backupDaily(){
+  if(DELETING)return;
   if(!ref||!me||!synced)return;const k=dkey(Date.now()).replace(/-/g,'');if(S._bk===k)return;
   if(!(S.log||[]).length&&isSample(S.days))return;
   S._bk=k;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
@@ -2690,6 +2882,8 @@ async function backupsSheet(){
   if(!synced)return;
   if(!S.cfg.nick&&window.__mtName){S.cfg.nick=String(window.__mtName).slice(0,30);save()}
   initSocial();
+  await confLoad();
+  if(!confOk())await confFlow();
   if(!S.cfg.nickOk)nameSheet();
   setTimeout(maybeTut,1500);
 })();
