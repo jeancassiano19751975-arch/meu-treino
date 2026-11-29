@@ -937,7 +937,10 @@ const NEWS7=[
   [null,'Séries mais rápidas','Ao marcar uma série, as repetições já vêm da última vez. Ajuste com − e + e toque em OK.'],
   [null,'Pontualidade','Avise o horário com 2h de antecedência e comece até 20 min antes ou depois pra ganhar +5 pts. O app te lembra 30 min antes.']
 ];
-const TUT_V=7;
+const NEWS8=[
+  [null,'Perfil mais protegido','Agora só seus amigos, quem está na sua guilda e quem participa dos seus desafios conseguem ver seu perfil. Pra adicionar alguém, continua sendo pelo código.']
+];
+const TUT_V=8;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -963,7 +966,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N7=NEWS7.slice(1),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=6?NEWS7:lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N8=NEWS8,N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=7?NEWS8:lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos ===== */
 const MUS=[['peito','Peito'],['costas','Costas'],['ombros','Ombros'],['trapezio','Trapézio'],['biceps','Bíceps'],['triceps','Tríceps'],['abdomen','Abdômen'],['lombar','Lombar'],['gluteos','Glúteos'],['quadriceps','Quadríceps'],['posterior','Posterior'],['panturrilha','Panturrilha']];
@@ -1653,10 +1656,28 @@ function shareJSON(){
   const w=weekStats();
   return JSON.stringify({days:S.days.map(d=>({name:d.name,ex:d.ex.map(e=>({name:e.name,sets:e.sets,reps:e.reps,kg:e.kg,link:e.link,drop:e.drop,dropPct:e.dropPct,rest:e.rest}))})),wk:{n:w.n,vol:w.vol},streak:streak(),dates:myDatesArr().slice(-500),pdates:[...punctualSet(myLogs())].slice(-500),foco:S.cfg.foco||'',song:spOk(S.cfg.song)?S.cfg.song:null,nutri:!!S.cfg.nutri,personal:!!S.cfg.personal,meta:S.cfg.meta||'',ach:Object.keys(S.ach),pts:myScore().pts,plan:todayPlan()||null,prs:records().sort((a,b)=>b.kg-a.kg).slice(0,8).map(r=>({name:r.name,kg:r.kg}))});
 }
+/* quem pode ler meu perfil: amigos, pedidos, guilda e desafios (a regra do Firestore usa esse campo) */
+function seeList(){
+  const o=new Set([...S.soc.friends,...S.soc.out,...(S.soc.declined||[]),...gMembers()]);
+  try{allCh().forEach(c=>(c.members||[]).forEach(m=>o.add(m)))}catch(e){}
+  o.delete(me);return [...o].filter(u=>typeof u==='string'&&u.length>0&&u.length<200).slice(0,500);
+}
+/* código de amizade fica num doc separado (codes/CÓDIGO), assim ninguém precisa listar os perfis pra achar alguém */
+let codeLast='';
+function pushCode(nick){
+  const k=S.cfg.code+'|'+nick;if(!db||!me||!S.cfg.code||codeLast===k)return;codeLast=k;
+  db.doc('codes/'+S.cfg.code).set({uid:me,nick:String(nick).slice(0,30),at:Date.now()}).catch(()=>{codeLast=''});
+}
+async function codeLookup(code){
+  try{const g=await db.doc('codes/'+code).get();if(g.exists){const v=g.data()||{};if(typeof v.uid==='string'&&v.uid)return {u:v.uid,nick:nickOf(v)}}}catch(e){}
+  try{const q=await db.collection('profiles').where('code','==',code).limit(1).get();if(!q.empty)return {u:q.docs[0].id,nick:nickOf(q.docs[0].data())}}catch(e){}
+  return null;
+}
 function pushProfile(){
   if(!db||!me||!S.cfg.code||soc==='ro'||!synced)return;
   clearTimeout(pubT);pubT=setTimeout(async()=>{
-    const body={code:S.cfg.code,nick:S.cfg.nick||'Atleta',friends:S.soc.friends,out:S.soc.out,declined:S.soc.declined,chs:S.soc.chs,acc:S.soc.acc,declCh:S.soc.declCh,paid:S.soc.paid,share:shareJSON(),live:liveAt()};
+    const body={code:S.cfg.code,nick:S.cfg.nick||'Atleta',friends:S.soc.friends,out:S.soc.out,declined:S.soc.declined,chs:S.soc.chs,acc:S.soc.acc,declCh:S.soc.declCh,paid:S.soc.paid,share:shareJSON(),live:liveAt(),see:seeList()};
+    pushCode(body.nick);
     const str=JSON.stringify(body);if(str===pubLast)return;
     if(pubBusy){pubAgain=true;return}pubBusy=true;
     try{await db.doc('profiles/'+me).set({...body,at:Date.now()});pubLast=str}
@@ -1693,13 +1714,13 @@ async function sendReq(){
   const inp=$('fcode'),code=(inp&&inp.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length!==6){toast('O código tem 6 letras/números');return}
   if(code===S.cfg.code){toast('Esse é o seu código 😅');return}
-  try{const q=await db.collection('profiles').where('code','==',code).limit(1).get();
-    if(q.empty){toast('Nenhum perfil com esse código');return}
-    const d=q.docs[0],u=d.id;
+  try{const r=await codeLookup(code);
+    if(!r){toast('Nenhum perfil com esse código');return}
+    const u=r.u;if(u===me){toast('Esse é o seu código 😅');return}
     if(S.soc.friends.includes(u)&&fr[u]){toast('Vocês já são amigos');return}
-    S.soc.out=[...new Set([...S.soc.out,u])];S.soc.outN[u]=nickOf(d.data());
+    S.soc.out=[...new Set([...S.soc.out,u])];S.soc.outN[u]=r.nick;
     const theyAsked=inc.some(x=>x.id===u);if(theyAsked)S.soc.friends=[...new Set([...S.soc.friends,u])];
-    change();toast(theyAsked?'Vocês agora são amigos':'Solicitação enviada para '+nickOf(d.data()))}
+    change();toast(theyAsked?'Vocês agora são amigos':'Solicitação enviada para '+r.nick)}
   catch(e){toast('Não deu pra enviar agora. Tenta de novo.')}
 }
 const fmtHM=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -1742,21 +1763,39 @@ function friendSheet(u){
       cur=dd;tab='treino';change();toast('Treino copiado para '+DN[dd])},'Substituir'))});
   $('unf').onclick=()=>confirmSheet('Desfazer amizade com '+n+'?',()=>{S.soc.friends=S.soc.friends.filter(x=>x!==u);S.soc.out=S.soc.out.filter(x=>x!==u);change()},'Desfazer');
 }
+const SRC={};let frLast='',incLast='';
+function socRecalc(){
+  const U={},at=d=>+((d.data()||{}).at)||0;
+  Object.values(SRC).forEach(m=>Object.values(m).forEach(d=>{if(!U[d.id]||at(d)>at(U[d.id]))U[d.id]=d}));
+  const L=Object.values(U),has=(d,k)=>{const a=(d.data()||{})[k];return Array.isArray(a)&&a.includes(me)};
+  inc=L.filter(d=>has(d,'out'));
+  const nf={};let ch=false;
+  L.filter(d=>has(d,'friends')).forEach(d=>{nf[d.id]=d.data();
+    if(S.soc.out.includes(d.id)){S.soc.out=S.soc.out.filter(x=>x!==d.id);if(!S.soc.friends.includes(d.id))S.soc.friends.push(d.id);ch=true}});
+  const dec=L.filter(d=>has(d,'declined')).map(d=>d.id),n=S.soc.out.filter(x=>!dec.includes(x));
+  if(n.length!==S.soc.out.length){S.soc.out=n;ch=true}
+  fr=nf;if(ch)save();
+  const fs_=JSON.stringify(nf),is_=inc.map(d=>d.id).join();
+  if(fs_!==frLast){frLast=fs_;incLast=is_;watchMembers();notifyPlans();pushProfile();if(tab==='amigos')render();else renderFeed()}
+  else if(is_!==incLast||ch){incLast=is_;pushProfile();if(tab==='amigos')render();else renderFeed()}
+}
 async function initSocial(){
   if(!db||!me){soc='off';render();return}
   try{
     if(!S.cfg.code){for(let t=0;t<5;t++){let c='';for(let k=0;k<6;k++)c+=SAFE[Math.floor(Math.random()*SAFE.length)];
-      const q=await db.collection('profiles').where('code','==',c).limit(1).get();if(q.empty){S.cfg.code=c;break}}
+      if(await codeLookup(c))continue;
+      try{await db.doc('codes/'+c).set({uid:me,nick:String(S.cfg.nick||'Atleta').slice(0,30),at:Date.now()});S.cfg.code=c;break}catch(e){}
+      try{const q=await db.collection('profiles').where('code','==',c).limit(1).get();if(q.empty){S.cfg.code=c;break}}catch(e){}}
       save()}
     soc='on';pushProfile();dmWatch();pushBoot();openFromUrl();setTimeout(dayFix,5000);
     const col=db.collection('profiles');
-    col.where('out','array-contains',me).onSnapshot(s=>{inc=s.docs.filter(d=>d.exists&&d.id!==me);if(tab==='amigos')render()},()=>{});
-    col.where('friends','array-contains',me).onSnapshot(s=>{fr={};let ch=false;
-      s.docs.forEach(d=>{if(!d.exists||d.id===me)return;fr[d.id]=d.data();
-        if(S.soc.out.includes(d.id)){S.soc.out=S.soc.out.filter(x=>x!==d.id);if(!S.soc.friends.includes(d.id))S.soc.friends.push(d.id);ch=true}});
-      if(ch)save();watchMembers();notifyPlans();if(tab==='amigos')render();else renderFeed()},()=>{});
+    /* busca nova (see) + as antigas enquanto tiver gente sem atualizar; quando a regra fechar, as antigas param sozinhas */
+    const listen=(k,q)=>{try{q.onSnapshot(s=>{const m={};s.docs.forEach(d=>{if(d.exists&&d.id!==me)m[d.id]=d});SRC[k]=m;socRecalc()},()=>{SRC[k]={};socRecalc()})}catch(e){}};
+    listen('see',col.where('see','array-contains',me));
+    listen('out',col.where('out','array-contains',me));
+    listen('fr',col.where('friends','array-contains',me));
     gInit();
-    col.where('declined','array-contains',me).onSnapshot(s=>{const ids=s.docs.map(d=>d.id);const n=S.soc.out.filter(x=>!ids.includes(x));if(n.length!==S.soc.out.length){S.soc.out=n;save();if(tab==='amigos')render()}},()=>{});
+    listen('dec',col.where('declined','array-contains',me));
   }catch(e){soc='off'}
   if(tab==='amigos')render();
 }
@@ -2080,7 +2119,7 @@ function gInit(){
     G.list=s.docs.filter(d=>d.exists).map(d=>{const v=d.data();return {id:d.id,name:String(v.name||'Guilda').slice(0,40),code:String(v.code||''),by:v.by,members:Array.isArray(v.members)?v.members.filter(x=>typeof x==='string').slice(0,40):[],at:v.at,wk:gWk(v.wk),wkj:v.wkj&&typeof v.wkj==='object'?v.wkj:{}}});
     if(G.list.length&&!S.stat.gd){S.stat.gd=1;checkAch();save()}
     if(!gCur())S.cfg.g=G.list[0]?G.list[0].id:null;
-    gSubMsgs();watchMembers();gLeagueStat();checkProofs(true);
+    gSubMsgs();watchMembers();gLeagueStat();checkProofs(true);pushProfile();
     if(tab==='guilda')render();else renderFeed();
   },()=>{});
 }
