@@ -1096,7 +1096,7 @@ async function readWithAI(kind,f){
       dietEdit(d,true)}
     else{const e={id:null,src:'ia'};BIOF.forEach(([k])=>{const v=r[k];e[k]=v==null||v===''||isNaN(+v)?null:+v});let dt=r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:dkey(Date.now());e.d=new Date(dt+'T12:00').getTime();bioEdit(e,true)}
   }catch(err){if(ac.signal.aborted||(err&&err.code==='cancelled'))return;
-    const msg=typeof err==='string'?err:err&&err.code==='rate_limited'?'A IA está ocupada agora, tenta de novo em alguns minutos.':err&&err.code==='timeout'?'A IA demorou demais pra responder.':'Não deu pra ler o arquivo.';
+    const msg=typeof err==='string'?err:err&&err.code==='rate_limited'?'A IA está ocupada agora, tenta de novo em alguns minutos.':err&&err.code==='timeout'?'A IA demorou demais pra responder.':err&&err.code==='network'?'A conexão com a IA caiu. Deixa o app aberto na tela e tenta de novo.':'Não deu pra ler o arquivo.';
     const det=typeof err==='string'?'':String((err&&(err.code||'')+' '+(err.message||''))||err).slice(0,220);
     sheet(`<h2>Não consegui ler</h2><div class="sub">${esc(msg)}</div>${det?`<div class="sub" style="font-size:12px;opacity:.7;margin-top:8px;word-break:break-word">Detalhe: ${esc(det)} · ${esc(f.type||'sem tipo')} · ${Math.round((f.size||0)/1024)} KB</div>`:''}
     <div class="row" style="margin-top:16px"><button id="aiM" class="pri">Preencher na mão</button><button id="aiC" class="sec">Fechar</button></div>`);
@@ -2310,7 +2310,7 @@ async function aiGen(again){
     if(!AI.plan.days.some(d=>d&&d.ex.length))throw {code:'invalid_json'};
     aiPreview();
   }catch(e){clearInterval(iv);
-    const m={cancelled:'Você parou a montagem.',not_granted:'Pra usar a IA, permita o acesso quando o app pedir.',rate_limited:'Muitos pedidos agora. Tenta de novo daqui a pouco.',invalid_json:'A IA respondeu num formato estranho. Tenta de novo.',refused:'A IA não conseguiu montar com essas respostas. Tenta mudar algo.'}[e&&e.code]||'Deu um problema ao montar. Tenta de novo.';
+    const m={cancelled:'Você parou a montagem.',not_granted:'Pra usar a IA, permita o acesso quando o app pedir.',rate_limited:'Muitos pedidos agora. Tenta de novo daqui a pouco.',invalid_json:'A IA respondeu num formato estranho. Tenta de novo.',network:'A conexão com a IA caiu. Deixa o app aberto na tela, sem bloquear o celular, e tenta de novo. Se continuar, troca entre Wi-Fi e 4G/5G.',refused:'A IA não conseguiu montar com essas respostas. Tenta mudar algo.'}[e&&e.code]||'Deu um problema ao montar. Tenta de novo.';
     sheet(`<h2>Não deu certo</h2><div class="sub">${m}</div><div class="hist" style="margin-top:8px;overflow-wrap:anywhere">Detalhe: ${esc(String(e&&(e.message||e.code)||'').slice(0,240))}</div><div class="row" style="margin-top:16px"><button id="cn">Fechar</button><button class="pri" id="air">Tentar de novo</button></div>`);
     $('air').onclick=()=>aiGen(true);
   }
