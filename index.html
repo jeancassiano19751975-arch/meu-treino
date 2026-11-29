@@ -1384,7 +1384,9 @@ function exSheet(i){
     <label class="chk full"><input type="checkbox" name="link" ${e.link?'checked':''}> Bi-set: fazer junto com o próximo exercício, sem descanso entre eles</label>
     <label class="full">Observações<textarea name="note" rows="2" placeholder="Pegada, ajuste do banco, técnica...">${esc(e.note)}</textarea></label>
     <div class="row full"><button type="button" id="cn">Cancelar</button><button class="pri" type="submit">Salvar</button></div>
+    ${i==null?'':'<button type="button" class="ghost del full" id="exDel" style="margin-top:4px">🗑️ Excluir exercício</button>'}
   </form>`);
+  if($('exDel'))$('exDel').onclick=()=>{closeSheet();setTimeout(()=>exAct('del',i),0)};
   $('f').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target);
     const o={name:f.get('name').trim()||'Exercício',kg:parseFloat(String(f.get('kg')).replace(',','.'))||0,sets:Math.min(12,Math.max(1,parseInt(f.get('sets'))||3)),reps:f.get('reps').trim()||'12',rest:Math.max(0,parseInt(f.get('rest'))||0),note:f.get('note').trim(),drop:parseInt(f.get('drop'))||0,dropPct:Math.min(50,Math.max(5,parseInt(f.get('dropPct'))||20)),link:!!f.get('link'),up:Math.max(0,parseFloat(String(f.get('up')||'').replace(',','.'))||0)};
     if(i==null){const n={id:uid(),done:[],...o};S.days[cur].ex.push(n);open=n.id;toast('Exercício incluído')}
