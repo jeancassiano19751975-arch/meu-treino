@@ -21,6 +21,14 @@ service cloud.firestore {
       allow create: if signed() && request.resource.data.by == me()
         && request.resource.data.members == [me()];
       // membro pode mudar a lista; quem não é membro só pode se adicionar
+      // Treino da Guilda: membro troca o treino (wk) e marca que vai fazer hoje (wkj)
+      allow update: if signed() && me() in resource.data.members
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wk', 'wkj'])
+        && request.resource.data.members == resource.data.members
+        && (!('wk' in request.resource.data) || (request.resource.data.wk.ex.size() <= 20 && request.resource.data.wk.by is string))
+        && (!('wkj' in request.resource.data) || request.resource.data.wkj.size() <= 40)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['wkj'])
+            || request.resource.data.wkj.diff(resource.data.get('wkj', {})).affectedKeys().hasOnly([me()]));
       allow update: if signed()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
         && (me() in resource.data.members

@@ -218,6 +218,7 @@ html[data-dk] .dmv{background:linear-gradient(180deg,#0c1a33 0%,#132650 60%,#1f3
 .dmpv{position:relative;display:inline-block;margin:0 0 8px}.dmpv img{max-height:110px;border-radius:12px}.dmpv button{position:absolute;top:4px;right:4px;width:auto;padding:2px 8px}
 .chatb{flex:0 0 auto!important;width:auto;position:relative;padding:0 12px;font-size:18px}.udot{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#e5535f}
 .live{color:var(--ok);font-weight:700;font-style:normal}
+.wuse{display:block;width:100%;margin-top:8px;padding:8px 10px;font-size:14px}.tmpb{display:flex;align-items:center;gap:10px}.tmpb span{flex:1;font-size:14px}.tmpb button{flex:none;width:auto;padding:8px 12px}
 .dml .cday{width:fit-content;margin:10px auto;padding:3px 12px}
 body.dmopen{overflow:hidden}
 .lastv{font-size:13px;color:var(--mut);margin:2px 0 10px}.lastv b{color:var(--ink)}.lastv em{font-style:normal;color:var(--ok);font-weight:600}
@@ -676,6 +677,7 @@ function logWorkout(day,min,xt={}){
   lastUps=ups;
   S.log.push({d,day,name:S.days[day].name,n:list.length,sets,vol:Math.round(vol),min:min&&min<300?min:0,pr:prs.length,g:!!xt.g});
   delete S.days[day].t0;S.touched=true;
+  if(S.tmpDay&&S.tmpDay.day===day)S.tmpDay.fin=Date.now();
   gAuto('treinou '+S.days[day].name+' · '+sets+' séries'+(min&&min<300?' · '+min+' min':'')+(prs.length?' · 🏆 recorde: '+prs.join(', '):''));
   return prs;
 }
@@ -690,6 +692,7 @@ function chart(vals){
 /* ===== render geral ===== */
 let lastTab=null,tabStack=[],goingBack=false;
 function render(){
+  tmpRestore();
   if(lastTab!==null&&tab!==lastTab){if(!goingBack){tabStack.push(lastTab);if(tabStack.length>20)tabStack.shift()}}goingBack=false;lastTab=tab;
   $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   if(tab==='hoje'){const td=new Date().getDay();cur=hojeCur!=null&&hojeDate===dkey(Date.now())?hojeCur:td}
@@ -719,6 +722,7 @@ function renderTreino(){
   P=null;
   if(ex.length&&!opt&&!pre)h+=`<div class="prog"><i style="width:${tot?dn/tot*100:0}%"></i></div><div class="stat"><span>${dn} de ${tot} séries</span><span>Volume ${Math.round(vol).toLocaleString('pt-BR')} kg</span></div>`;
   if(opt&&ex.length)P=restFor(buildSteps(ex),ex,0,S.cfg.target*60);
+  if(tab==='hoje'&&S.tmpDay&&S.tmpDay.date===dkey(Date.now())&&cur===S.tmpDay.day)h=`<div class="card tmpb"><span>${S.tmpDay.g?'🛡️':'🤝'} Hoje é o treino <b>${esc(S.tmpDay.lbl||('do '+S.tmpDay.from))}</b>. Quando finalizar, o seu volta sozinho.</span><button class="sec" data-a="tmpback">Voltar pro meu</button></div>`+h;
   if(tab==='hoje'&&!ex.length){const any=[1,2,3,4,5,6,0].some(i=>S.days[i].ex.length);
     $('main').innerHTML=`<div class="empty" style="padding-top:40px"><div style="font-size:44px">😴</div><b style="font-size:20px;color:var(--ink)">Hoje é dia de descanso</b><br>${any?'Quer treinar mesmo assim? Escolha um treino da semana.':'Monte seu treino na aba Semana.'}</div>
     <div class="row" style="margin-top:8px">${any?'<button class="pri" data-a="troca">Treinar hoje</button>':''}<button class="sec" data-a="semana">Ver a semana</button></div>`;return}
@@ -848,7 +852,13 @@ const NEWS5=[
   ['[data-a="plan"]','Avisar o horário','Marque a hora e toque aqui: seus amigos recebem uma notificação.'],
   [null,'Notificações 🔔','Você recebe aviso quando um amigo te manda mensagem, marca o horário ou começa a treinar. Liga e desliga em Configurações › Notificações.']
 ];
-const TUT_V=5;
+const NEWS6=[
+  [null,'Novidade 🎉','Treinar junto ficou mais fácil.'],
+  ['[data-t="guilda"]','Guilda','Toque em Guilda.',1],
+  ['[data-v="treino"]','Treino da Guilda','Um treino pra galera fazer junto. Quem quiser treina ele no dia, e o seu treino volta sozinho quando você finalizar.'],
+  [null,'Treino do amigo','No chat 💬, quando um amigo te manda o treino dele pelo 🏋️, aparece "Treinar esse só hoje". Quando você finalizar, o seu treino volta sozinho.']
+];
+const TUT_V=6;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -874,7 +884,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N5=NEWS5.slice(1),L=lv>=4?NEWS5:lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N6=NEWS6.slice(1),N5=NEWS5.slice(1).concat(N6),L=lv>=5?NEWS6:lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos ===== */
 const MUS=[['peito','Peito'],['costas','Costas'],['ombros','Ombros'],['trapezio','Trapézio'],['biceps','Bíceps'],['triceps','Tríceps'],['abdomen','Abdômen'],['lombar','Lombar'],['gluteos','Glúteos'],['quadriceps','Quadríceps'],['posterior','Posterior'],['panturrilha','Panturrilha']];
@@ -991,21 +1001,27 @@ function pickFile(kind,mode){
   inp.accept=mode==='pdf'?'application/pdf,image/*':'image/*';if(mode==='foto')inp.setAttribute('capture','environment');
   document.body.appendChild(inp);let done=false;
   const go=()=>{if(done)return;const f=inp.files&&inp.files[0];if(!f)return;done=true;readWithAI(kind,f);setTimeout(()=>inp.remove(),60000)};
-  inp.addEventListener('change',go);inp.addEventListener('input',go);inp.click();
+  inp.addEventListener('change',go);inp.addEventListener('input',go);
+  const onF=()=>{setTimeout(go,800);setTimeout(go,2500)};window.addEventListener('focus',onF,{once:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)onF()},{once:true});inp.click();
 }
 async function readWithAI(kind,f){
   if(!SMP||!SMP.file){toast('A leitura automática não está disponível agora. Preencha na mão.',3500);return kind==='diet'?dietEdit(null):bioEdit(null)}
   const ac=new AbortController();
   sheet(`<h2>Lendo o arquivo…</h2><div class="sub">A IA está lendo ${esc(f.name||'a imagem')}. Leva uns 10 a 30 segundos.</div><div class="row" style="margin-top:16px"><button id="aiX" class="sec">Cancelar</button></div>`);
   $('aiX').onclick=()=>{ac.abort();closeSheet()};
-  try{const part=await fileToPart(f);const r=await SMP.file(AIP[kind],part,{signal:ac.signal});
+  try{const part=await fileToPart(f);const r=await Promise.race([SMP.file(AIP[kind],part,{signal:ac.signal}),new Promise((_,rj)=>setTimeout(()=>rj({code:'timeout'}),120000))]);
     if(ac.signal.aborted)return;closeSheet();
     if(!r||r.error){toast((r&&r.error?'A IA disse: '+r.error+'. ':'')+'Confira o arquivo ou preencha na mão.',4000);return}
     if(kind==='diet'){const d={at:0,by:'ia',kcal:r.kcal??null,prot:r.prot??null,carb:r.carb??null,fat:r.fat??null,notes:r.notes||'',meals:(r.meals||[]).map(m=>({id:uid(),name:String(m.name||'Refeição'),time:m.time||'',items:(m.items||[]).map(i=>({f:String(i.f||''),q:String(i.q||'')})).filter(i=>i.f)}))};
       if(!d.meals.length){toast('Não encontrei refeições no arquivo. Preencha na mão.',3500);return dietEdit(null)}
       dietEdit(d,true)}
     else{const e={id:null,src:'ia'};BIOF.forEach(([k])=>{const v=r[k];e[k]=v==null||v===''||isNaN(+v)?null:+v});let dt=r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:dkey(Date.now());e.d=new Date(dt+'T12:00').getTime();bioEdit(e,true)}
-  }catch(err){if(ac.signal.aborted||(err&&err.code==='cancelled'))return;closeSheet();toast(typeof err==='string'?err:err&&err.code==='rate_limited'?'A IA está ocupada agora, tenta de novo em alguns minutos.':'Não deu pra ler o arquivo. Tenta outra foto ou preencha na mão.',4000)}
+  }catch(err){if(ac.signal.aborted||(err&&err.code==='cancelled'))return;
+    const msg=typeof err==='string'?err:err&&err.code==='rate_limited'?'A IA está ocupada agora, tenta de novo em alguns minutos.':err&&err.code==='timeout'?'A IA demorou demais pra responder.':'Não deu pra ler o arquivo.';
+    const det=typeof err==='string'?'':String((err&&(err.code||'')+' '+(err.message||''))||err).slice(0,220);
+    sheet(`<h2>Não consegui ler</h2><div class="sub">${esc(msg)}</div>${det?`<div class="sub" style="font-size:12px;opacity:.7;margin-top:8px;word-break:break-word">Detalhe: ${esc(det)} · ${esc(f.type||'sem tipo')} · ${Math.round((f.size||0)/1024)} KB</div>`:''}
+    <div class="row" style="margin-top:16px"><button id="aiM" class="pri">Preencher na mão</button><button id="aiC" class="sec">Fechar</button></div>`);
+    $('aiM').onclick=()=>{closeSheet();kind==='diet'?dietEdit(S.diet?JSON.parse(JSON.stringify(S.diet)):null):bioEdit(null)};$('aiC').onclick=closeSheet}
 }
 /* --- dieta --- */
 function dietEdit(d,fromAI){
@@ -1155,7 +1171,7 @@ function dmOpen(u){
   el.classList.add('on');document.body.classList.add('dmopen');
   $('dmX').onclick=dmClose;
   $('dmS').onclick=()=>dmSend();$('dmT').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();dmSend()}};
-  $('dmW').onclick=()=>{const t=new Date().getDay(),dd=S.days[t];if(!dd.ex.length)return toast('Hoje não tem treino montado');dmSend('🏋️ Meu treino de hoje: '+dd.name+'\n'+dd.ex.map(e=>'• '+e.name+' — '+e.sets+'×'+e.reps+(e.kg?' · '+fmtKg(e.kg)+' kg':'')).join('\n'))};
+  $('dmW').onclick=()=>{const t=new Date().getDay(),dd=S.days[t];if(!dd.ex.length)return toast('Hoje não tem treino montado');dmSend('🏋️ Meu treino de hoje: '+dd.name+'\n'+dd.ex.map(e=>'• '+e.name+' — '+e.sets+'×'+e.reps+(e.kg?' · '+fmtKg(e.kg)+' kg':'')).join('\n'),{n:String(dd.name||'Treino').slice(0,40),ex:dd.ex.slice(0,20).map(e=>({name:String(e.name).slice(0,60),sets:+e.sets||3,reps:String(e.reps||'10').slice(0,10),kg:+e.kg||0,rest:+e.rest||90}))})};
   $('dmF').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;try{DM.pend=await compress(f);$('dmPrev').innerHTML=`<div class="dmpv"><img src="${DM.pend}" alt="Foto escolhida"><button class="ghost" id="dmPx" aria-label="Tirar foto">✕</button></div>`;$('dmPx').onclick=()=>{DM.pend=null;$('dmPrev').innerHTML=''}}catch(e){toast('Não deu pra abrir essa foto')}ev.target.value=''};
   if(DM.unsub)DM.unsub();
   DM.unsub=db.collection('dms/'+pairOf(u)+'/msgs').orderBy('at','desc').limit(80).onSnapshot(q=>{DM.msgs=q.docs.filter(x=>x.exists).map(x=>({id:x.id,...x.data()}));dmDraw();dmRead()},()=>{$('dmL').innerHTML='<div class="csys" style="margin-top:30px">Não deu pra carregar a conversa.</div>'});
@@ -1168,15 +1184,15 @@ function dmDraw(){
   L.forEach((m,i)=>{const t=+m.at||0,dk=dkey(t),mine=m.by===me,img=okImg(m.img)?m.img:'',nx=L[i+1];
     if(dk!==pd){h+=`<div class="cday">${dk===dkey(Date.now())?'Hoje':dk===dkey(Date.now()-DAY)?'Ontem':esc(new Date(t).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'}))}</div>`;pd=dk}
     const hm=new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),cont=nx&&nx.by===m.by&&dkey(+nx.at||0)===dk;
-    h+=`<div class="cm ${mine?'me':''} ${cont?'':'gap'}"><div class="bb">${img?`<img src="${img}" alt="Foto" loading="lazy">`:''}${m.text?`<div class="tx" style="white-space:pre-wrap">${esc(String(m.text).slice(0,600))}</div>`:''}${spEmbed(spParse(m.text),80)}<div class="tm">${esc(hm)}</div></div></div>`});
-  const near=box.scrollHeight-box.scrollTop-box.clientHeight<200;box.innerHTML=h;if(near||!box.dataset.s){box.scrollTop=box.scrollHeight;box.dataset.s=1}
+    h+=`<div class="cm ${mine?'me':''} ${cont?'':'gap'}"><div class="bb">${img?`<img src="${img}" alt="Foto" loading="lazy">`:''}${m.text?`<div class="tx" style="white-space:pre-wrap">${esc(String(m.text).slice(0,600))}</div>`:''}${spEmbed(spParse(m.text),80)}${!mine&&m.w&&Array.isArray(m.w.ex)&&m.w.ex.length?`<button class="sec wuse" data-w="${esc(m.id)}">📋 Treinar esse só hoje</button>`:''}<div class="tm">${esc(hm)}</div></div></div>`});
+  const near=box.scrollHeight-box.scrollTop-box.clientHeight<200;box.innerHTML=h;box.querySelectorAll('.wuse').forEach(b=>b.onclick=()=>{const m=DM.msgs.find(x=>x.id===b.dataset.w);if(m)useFriendWorkout(m.w,nickOf(fr[DM.cur]||{})||'seu amigo')});if(near||!box.dataset.s){box.scrollTop=box.scrollHeight;box.dataset.s=1}
 }
 function dmRead(){if(!DM.cur)return;const t=Math.max(0,...DM.msgs.map(m=>+m.at||0));if(!t)return;const p=pairOf(DM.cur),d=DM.list[p];if(d&&(+((d.rd||{})[me])||0)>=t)return;
   db.doc('dms/'+p).set({u:[me,DM.cur].sort(),rd:{[me]:t}},{merge:true}).catch(()=>{})}
-async function dmSend(txt){
+async function dmSend(txt,wk){
   if(!DM.cur||DM.busy)return;const inp=$('dmT'),text=String(txt!=null?txt:(inp&&inp.value||'')).trim().slice(0,600),img=DM.pend||'';if(!text&&!img)return;
   DM.busy=true;const at=Date.now(),p=pairOf(DM.cur);
-  try{await db.collection('dms/'+p+'/msgs').add({by:me,text,img,at});
+  try{await db.collection('dms/'+p+'/msgs').add(wk?{by:me,text,img,at,w:wk}:{by:me,text,img,at});
     await db.doc('dms/'+p).set({u:[me,DM.cur].sort(),last:{by:me,at,t:(img&&!text?'📷 Foto':text).slice(0,80)},rd:{[me]:at}},{merge:true});
     if(txt==null&&inp)inp.value='';DM.pend=null;if($('dmPrev'))$('dmPrev').innerHTML='';
     mtNotify('dm',[DM.cur],{t:text?text.slice(0,80):'📷 Foto'});
@@ -1185,6 +1201,68 @@ async function dmSend(txt){
 }
 function openFromUrl(){try{const q=new URLSearchParams(location.search),d=q.get('dm'),t=q.get('tab');if(!d&&!t)return;history.replaceState(history.state,'',location.pathname+'?app=1');if(t&&TABS.includes(t)){tab=t;render()}if(d&&fr[d])setTimeout(()=>dmOpen(d),300)}catch(e){}}
 navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const u=e.data&&e.data.open;if(!u)return;try{const q=new URL(u).searchParams,d=q.get('dm'),t=q.get('tab');if(d&&fr[d]){closeSheet();dmOpen(d)}else if(t&&TABS.includes(t)){if(DM.cur)dmClose();tab=t;render()}}catch(x){}});
+function gWk(v){if(!v||typeof v!=='object'||!Array.isArray(v.ex)||!v.ex.length)return null;return {n:String(v.n||'Treino').slice(0,40),by:String(v.by||''),nick:String(v.nick||'Alguém').slice(0,30),at:+v.at||0,ex:v.ex.slice(0,20).map(e=>({name:String(e&&e.name||'Exercício').slice(0,60),sets:Math.max(1,Math.min(10,+(e&&e.sets)||3)),reps:String(e&&e.reps||'10').slice(0,10),kg:Math.max(0,+(e&&e.kg)||0),rest:+(e&&e.rest)||90}))}}
+/* montar o Treino da Guilda (não mexe no treino pessoal) */
+function gwSave(n,ex){const g=gCur();if(!g)return;const wk={n:String(n||'Treino da Guilda').slice(0,40),ex:ex.slice(0,20).map(e=>({name:String(e.name).slice(0,60),sets:Math.max(1,Math.min(10,+e.sets||3)),reps:String(e.reps||'10').slice(0,10),kg:Math.max(0,+e.kg||0),rest:+e.rest||90})),by:me,nick:String(S.cfg.nick||'Atleta').slice(0,30),at:Date.now()};
+  closeSheet();db.doc('guilds/'+g.id).update({wk}).then(()=>{db.collection('guilds/'+g.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'🏋️ Novo Treino da Guilda: '+wk.n+'. Quem vai?',img:'',at:Date.now(),k:'msg',r:{}}).catch(()=>{});toast('Treino da Guilda salvo 💪')}).catch(()=>toast('Não deu pra salvar. Tenta de novo.'))}
+function gwParse(txt){return String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,20).map(l=>{
+  const m=l.match(/^(.*?)[\s—–-]*(\d{1,2})\s*[x×]\s*(\d{1,3}(?:\s*[-–a]\s*\d{1,3})?)(?:\s*[·,-]?\s*(\d+(?:[.,]\d+)?)\s*(kg|lb)?)?\s*$/i);
+  if(!m)return {name:l.replace(/[—–-]+$/,'').trim(),sets:3,reps:'10',kg:0};
+  let kg=m[4]?parseFloat(m[4].replace(',','.')):0;if(m[5]&&/lb/i.test(m[5]))kg=Math.round(kg*0.4536*2)/2;
+  return {name:m[1].replace(/[—–-]+$/,'').trim()||'Exercício',sets:+m[2],reps:m[3].replace(/\s/g,'').replace('a','-'),kg}})}
+function gwSheet(){
+  const g=gCur();if(!g)return;const t=new Date().getDay(),days=[1,2,3,4,5,6,0].map(i=>{const d=S.tmpDay&&S.tmpDay.day===i&&S.tmpDay.date===dkey(Date.now())?S.tmpDay.orig:S.days[i];return {i,d}}).filter(x=>x.d.ex.length);
+  const cur=g.wk?g.wk.ex.map(e=>e.name+' '+e.sets+'x'+e.reps+(e.kg?' '+fmtKg(e.kg)+'kg':'')).join('\n'):'';
+  sheet(`<h2>${g.wk?'Trocar':'Montar'} o Treino da Guilda</h2><div class="sub">Isso não mexe no seu treino pessoal.</div>
+  <h3 style="margin-top:14px">Montar do zero</h3>
+  <input id="gwN" maxlength="40" placeholder="Nome (ex: Peito da galera)" value="${esc(g.wk?g.wk.n:'')}">
+  <textarea id="gwT" rows="6" style="width:100%;margin-top:8px" placeholder="Um exercício por linha:\nSupino reto 4x10 60kg\nCrucifixo 3x12 14kg\nParalelas 3x10">${esc(cur)}</textarea>
+  <button class="pri" id="gwOk" style="width:100%;margin-top:8px">Salvar treino da guilda</button>
+  ${days.length?`<h3 style="margin-top:16px">Ou copiar um dia da sua semana</h3>${days.map(x=>`<button class="setl" data-gd="${x.i}"><span>${esc(DNF[x.i])}${x.i===t?' (hoje)':''} · ${esc(x.d.name)}<br><small style="color:var(--mut)">${x.d.ex.length} exercícios</small></span><small>›</small></button>`).join('')}`:''}`);
+  $('gwOk').onclick=()=>{const ex=gwParse($('gwT').value);if(!ex.length)return toast('Coloque pelo menos um exercício');gwSave($('gwN').value.trim()||'Treino da Guilda',ex)};
+  $('sheet').querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{const x=days.find(y=>y.i===+b.dataset.gd);gwSave(x.d.name,x.d.ex)});
+}
+/* reparo pedido pelo suporte: volta um dia da semana a partir dos backups da nuvem */
+async function dayFix(){
+  if(!db||!me)return;let f;try{f=await db.doc('data/users/'+me+'/fix').get()}catch(e){return}
+  if(!f||!f.exists)return;const o=f.data()||{},day=+o.day;if(!(day>=0&&day<=6))return;
+  if(S.days[day].t0||X)return setTimeout(dayFix,60000);
+  try{const q=await db.collection('data/users/'+me).get();
+    const cur=S.days[day],list=q.docs.filter(d=>/^bk-\d{8}$/.test(d.id)&&(!o.before||d.id<'bk-'+o.before)).sort((a,b)=>b.id.localeCompare(a.id));
+    let got=null,from='';
+    for(const d of list){try{const st=JSON.parse((d.data()||{}).state||'{}'),dd=st.days&&st.days[day];if(dd&&Array.isArray(dd.ex)&&dd.ex.length&&dd.name!==cur.name){got=dd;from=d.id;break}}catch(e){}}
+    if(!got){await db.doc('data/users/'+me+'/fixlog').set({at:Date.now(),ok:false,why:'nenhum backup diferente',cur:cur.name});await db.doc('data/users/'+me+'/fix').delete();return}
+    keepLocalBackup(JSON.parse(JSON.stringify(S)),'antes do reparo do dia');
+    const old=cur.name;S.days[day]=JSON.parse(JSON.stringify(got));(S.days[day].ex||[]).forEach(e=>{e.done=[]});delete S.days[day].t0;
+    if(S.tmpDay&&S.tmpDay.day===day)delete S.tmpDay;
+    change();
+    await db.doc('data/users/'+me+'/fixlog').set({at:Date.now(),ok:true,from,old,now:got.name});
+    await db.doc('data/users/'+me+'/fix').delete();
+    toast('Seu treino de '+DNF[day]+' voltou ao normal ✅',4000);
+  }catch(e){}
+}
+/* treino do amigo só por hoje */
+function useFriendWorkout(w,from,o){
+  o=o||{};const lbl=o.lbl||('do '+from);
+  const t=new Date().getDay(),today=dkey(Date.now()),had=S.tmpDay&&S.tmpDay.date===today;
+  const own={};S.days.concat(S.tmpDay&&S.tmpDay.orig?[S.tmpDay.orig]:[]).forEach(d=>(d.ex||[]).forEach(e=>{const k=String(e.name).trim().toLowerCase();if(!own[k])own[k]=e.id}));
+  const used=new Set(),ex=(w.ex||[]).slice(0,20).map(e=>({id:(k=>own[k]&&!used.has(own[k])?(used.add(own[k]),own[k]):uid())(String(e.name||'').trim().toLowerCase()),name:String(e.name||'Exercício').slice(0,60),sets:Math.max(1,Math.min(10,+e.sets||3)),reps:String(e.reps||'10').slice(0,10),kg:Math.max(0,+e.kg||0),rest:Math.max(15,Math.min(600,+e.rest||90)),note:'',done:[],link:false,drop:0,dropPct:20}));
+  if(!ex.length)return toast('Esse treino está vazio');
+  const cd=S.days[t];
+  if(!had&&(cd.t0||cd.ex.some(doneN)))return toast('Você já começou seu treino hoje. Termine ou cancele antes.',3500);
+  confirmSheet(`Treinar o treino ${lbl} hoje? Seu treino de ${DNF[t]} fica guardado e volta sozinho assim que você finalizar.`,()=>{
+    const orig=had?S.tmpDay.orig:JSON.parse(JSON.stringify(cd));
+    keepLocalBackup(S,'antes do treino do amigo');
+    S.days[t]=Object.assign({},orig,{name:(o.name||('🤝 '+(w.n||'Treino')+' · '+from)).slice(0,50),ex,t0:0});delete S.days[t].t0;
+    S.tmpDay={date:today,day:t,orig,from:String(from).slice(0,30),lbl:String(lbl).slice(0,60),g:o.g||''};if(o.done)o.done();
+    if(DM.cur)dmClose();hojeCur=null;tab='hoje';change();window.scrollTo(0,0);toast('Hoje é o treino '+lbl+' 💪 Quando finalizar, o seu volta.',3500)
+  },'Usar só hoje');
+}
+function tmpRestore(force){
+  const T=S.tmpDay;if(!T)return;if(!force&&!T.fin&&T.date===dkey(Date.now()))return;
+  const d=S.days[T.day];if(!force&&d&&(d.t0&&Date.now()-d.t0<4*3600e3))return;
+  if(T.orig&&Array.isArray(T.orig.ex))S.days[T.day]=T.orig;delete S.tmpDay;S.mod=Date.now();daySig=sigDays(S.days);S.dmod=Date.now();save();
+}
 /* notificações: só disparam quando o servidor de push estiver configurado */
 const PUSH_URL='https://meu-treino-push.jeancassiano19751975.workers.dev';
 const pushOK=()=>!!(PUSH_URL&&'serviceWorker' in navigator&&'PushManager' in window&&window.Notification);
@@ -1359,6 +1437,7 @@ $('main').onclick=e=>{
   if(a==='add'){exSheet(null);return}
   if(a==='month'){monthSheet();return}
   if(a==='troca'){trocaHoje();return}
+  if(a==='tmpback'){const d=S.days[cur];if(d.t0||d.ex.some(doneN))return toast('Termine ou cancele o treino antes.');tmpRestore(true);change();toast('Seu treino de hoje voltou');return}
   if(a==='semana'){tab='treino';render();window.scrollTo(0,0);return}
   if(a==='cancelT'){confirmSheet('Cancelar o treino de agora? As séries marcadas serão desmarcadas e nada vai pro histórico.',()=>{const dd=S.days[cur];delete dd.t0;dd.ex.forEach(e=>e.done=[]);sel=null;open=null;$('timer').classList.remove('on');change();toast('Treino cancelado')},'Cancelar treino');return}
   if(a==='more'){moreSheet(i);return}
@@ -1575,7 +1654,7 @@ async function initSocial(){
     if(!S.cfg.code){for(let t=0;t<5;t++){let c='';for(let k=0;k<6;k++)c+=SAFE[Math.floor(Math.random()*SAFE.length)];
       const q=await db.collection('profiles').where('code','==',c).limit(1).get();if(q.empty){S.cfg.code=c;break}}
       save()}
-    soc='on';pushProfile();dmWatch();pushBoot();openFromUrl();
+    soc='on';pushProfile();dmWatch();pushBoot();openFromUrl();setTimeout(dayFix,5000);
     const col=db.collection('profiles');
     col.where('out','array-contains',me).onSnapshot(s=>{inc=s.docs.filter(d=>d.exists&&d.id!==me);if(tab==='amigos')render()},()=>{});
     col.where('friends','array-contains',me).onSnapshot(s=>{fr={};let ch=false;
@@ -1898,7 +1977,7 @@ function gMembers(){const o=new Set();G.list.forEach(g=>(g.members||[]).forEach(
 function gInit(){
   if(!db||!me)return;
   db.collection('guilds').where('members','array-contains',me).onSnapshot(s=>{
-    G.list=s.docs.filter(d=>d.exists).map(d=>{const v=d.data();return {id:d.id,name:String(v.name||'Guilda').slice(0,40),code:String(v.code||''),by:v.by,members:Array.isArray(v.members)?v.members.filter(x=>typeof x==='string').slice(0,40):[],at:v.at}});
+    G.list=s.docs.filter(d=>d.exists).map(d=>{const v=d.data();return {id:d.id,name:String(v.name||'Guilda').slice(0,40),code:String(v.code||''),by:v.by,members:Array.isArray(v.members)?v.members.filter(x=>typeof x==='string').slice(0,40):[],at:v.at,wk:gWk(v.wk),wkj:v.wkj&&typeof v.wkj==='object'?v.wkj:{}}});
     if(G.list.length&&!S.stat.gd){S.stat.gd=1;checkAch();save()}
     if(!gCur())S.cfg.g=G.list[0]?G.list[0].id:null;
     gSubMsgs();watchMembers();gLeagueStat();checkProofs(true);
@@ -1970,13 +2049,22 @@ function renderGuild(){
     h=`<div class="card">${G.list.length>1?`<div class="opts" style="margin-bottom:8px">${G.list.map(x=>`<button data-a="gpick" data-g="${esc(x.id)}" class="${x.id===g.id?'on':''}">${esc(x.name)}</button>`).join('')}</div>`:''}
     <div class="row" style="align-items:center"><div style="flex:1"><h3 style="margin:0">${esc(g.name)}</h3><div class="sub">${g.members.length} ${g.members.length>1?'membros':'membro'} · código <b style="color:var(--acc);letter-spacing:.08em">${esc(g.code)}</b></div></div><button class="sec" style="flex:none;padding:0 12px" data-a="gcopy">Copiar código</button></div>
     <div class="row" style="margin-top:6px"><button class="ghost" data-a="gsub" data-v="nova">+ Outra guilda</button><button class="ghost del" data-a="gleave">Sair da guilda</button></div></div>
-    <div class="seg">${[['mural','Mural'],['liga','Liga do mês'],['membros','Membros']].map(o=>`<button data-a="gsub" data-v="${o[0]}" class="${G.sub===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
+    <div class="seg">${[['mural','Mural'],['treino','Treino da Guilda'],['liga','Liga do mês'],['membros','Membros']].map(o=>`<button data-a="gsub" data-v="${o[0]}" class="${G.sub===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
     if(G.sub==='mural'){
       h+=`<div id="gList" class="chat">${chatHTML()}</div>
       <div class="cbar"><div id="gprev">${G.pend?`<img src="${G.pend}" alt="Foto escolhida"><button data-a="gunpic" aria-label="Tirar foto">✕</button>`:''}</div>
       <div class="in"><label class="ib cam" for="gfile" aria-label="Enviar foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label><input id="gfile" type="file" accept="image/*" hidden>
       <input id="gtxt" type="text" maxlength="500" placeholder="Mensagem" enterkeyhint="send" autocomplete="off">
       <button class="ib send" data-a="gsend" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>`;
+    }else if(G.sub==='treino'){
+      const w=g.wk,today=dkey(Date.now()),ins=Object.entries(g.wkj||{}).filter(([u,d])=>d===today&&g.members.includes(u)).map(([u])=>u===me?'Você':((memberData(u)||{}).nick||'…'));
+      const usingNow=S.tmpDay&&S.tmpDay.date===today&&S.tmpDay.g===g.id;
+      if(w){h+=`<div class="card"><h3>🏋️ ${esc(w.n)}</h3><div class="sub">Montado por ${esc(w.by===me?'você':w.nick)} · ${esc(new Date(w.at).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}))}</div>
+        <div style="margin:10px 0">${w.ex.map(e=>`<div class="pr"><div><b>${esc(e.name)}</b></div><div class="r">${e.sets}×${esc(e.reps)}${e.kg?' · '+fmtKg(e.kg)+' kg':''}</div></div>`).join('')}</div>
+        <div class="sub" style="margin-bottom:10px">${ins.length?'💪 Hoje: '+esc(ins.join(', ')):'Ninguém marcou que vai fazer hoje ainda.'}</div>
+        ${usingNow?'<div class="sub" style="color:var(--ok);font-weight:600">✅ Você está com esse treino hoje. Veja na aba Hoje.</div>':'<button class="pri" data-a="gwgo" style="width:100%">Treinar esse hoje</button>'}
+        <button class="ghost" data-a="gwset" style="margin-top:6px">Trocar o treino da guilda</button></div>`}
+      else h+=`<div class="card"><h3>Treino da Guilda</h3><div class="sub" style="margin-bottom:12px">Um treino só da guilda, separado do treino de cada um. Alguém monta, e na hora de treinar junto cada um toca em "Treinar esse hoje". Vale só até finalizar: depois o treino pessoal volta sozinho.</div><button class="pri" data-a="gwset" style="width:100%">Montar o treino da guilda</button></div>`;
     }else if(G.sub==='liga'){
       const L=league(g),now=new Date(),left=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate();
       const cur=L.U.map(u=>({u,n:L.data[u].filter(k=>k.startsWith(L.cm)).length,d:memberData(u)})).sort((a,b)=>b.n-a.n);
@@ -2019,6 +2107,8 @@ async function gAction(a,b){
   if(a==='aiundo')return aiUndo();
   if(!db||!me)return;
   if(a==='gsub'){G.sub=b.dataset.v;render()}
+  if(a==='gwset'){gwSheet();return}
+  if(a==='gwgo'){const g=gCur();if(!g||!g.wk)return;useFriendWorkout(g.wk,'Guilda',{lbl:'da guilda '+g.name,g:g.id,name:'🛡️ '+g.wk.n,done:async()=>{try{await db.doc('guilds/'+g.id).update({['wkj.'+me]:dkey(Date.now())});await db.collection('guilds/'+g.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'💪 Vou fazer o Treino da Guilda hoje!',img:'',at:Date.now(),k:'msg',r:{}})}catch(e){}}})}
   else if(a==='gpick'){S.cfg.g=b.dataset.g;G.sub='mural';gSubMsgs();save();render()}
   else if(a==='gsend')gSend();
   else if(a==='gunpic'){G.pend=null;$('gprev').innerHTML=''}
@@ -2390,7 +2480,7 @@ function mergeState(L,Rm){
   let w;const da=A.dmod||0,db_=B.dmod||0;
   if(da!==db_)w=da>db_?A:B;else{const sa=isSample(A.days),sb=isSample(B.days);w=sa&&!sb?B:sb&&!sa?A:richness(A)>richness(B)?A:B}
   const out=JSON.parse(JSON.stringify(B));
-  out.days=w.days;out.dmod=Math.max(da,db_);if(w.prevDays)out.prevDays=w.prevDays;else delete out.prevDays;
+  out.days=w.days;if(w.tmpDay)out.tmpDay=w.tmpDay;else delete out.tmpDay;out.dmod=Math.max(da,db_);if(w.prevDays)out.prevDays=w.prevDays;else delete out.prevDays;
   const newer=(A.mod||0)>(B.mod||0)?A:B,older=newer===A?B:A;
   out.cfg=Object.assign({},older.cfg||{},newer.cfg||{});out.cfg.code=(B.cfg&&B.cfg.code)||(A.cfg&&A.cfg.code);out.cfg.nickOk=!!((A.cfg||{}).nickOk||(B.cfg||{}).nickOk);
   out.log=unionBy(A.log,B.log,x=>x.d).sort((a,b)=>a.d-b.d);
