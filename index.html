@@ -1304,7 +1304,16 @@ function gwSheet(){
 /* reparo pedido pelo suporte: volta um dia da semana a partir dos backups da nuvem */
 async function dayFix(){
   if(!db||!me)return;let f;try{f=await db.doc('data/users/'+me+'/fix').get()}catch(e){return}
-  if(!f||!f.exists)return;const o=f.data()||{},day=+o.day;if(!(day>=0&&day<=6))return;
+  if(!f||!f.exists)return;const o=f.data()||{};
+  if(o.reset==='all'){if(X)return setTimeout(dayFix,60000);
+    try{keepLocalBackup(JSON.parse(JSON.stringify(S)),'antes de começar do zero');
+      const ns=seed(),c=S.cfg||{};ns.cfg=Object.assign(ns.cfg||{},{nick:c.nick,nickOk:c.nickOk,code:c.code,theme:c.theme,season:c.season,song:c.song});ns.soc=S.soc;ns._uid=S._uid;ns.rst=Date.now();ns.dmod=Date.now();
+      S=ns;fix();try{localStorage.removeItem('mt-tut')}catch(e){}
+      await ref.set({state:JSON.stringify(S),at:Date.now()});try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+      await db.doc('data/users/'+me+'/fixlog').set({at:Date.now(),ok:true,reset:'all'});await db.doc('data/users/'+me+'/fix').delete();
+      toast('Tudo zerado. Começando do zero!',3000);setTimeout(()=>location.reload(),1500)}catch(e){}
+    return}
+  const day=+o.day;if(!(day>=0&&day<=6))return;
   if(S.days[day].t0||X)return setTimeout(dayFix,60000);
   try{const q=await db.collection('data/users/'+me).get();
     const cur=S.days[day],list=q.docs.filter(d=>/^bk-\d{8}$/.test(d.id)&&(!o.before||d.id<'bk-'+o.before)).sort((a,b)=>b.id.localeCompare(a.id));
