@@ -8,6 +8,14 @@ service cloud.firestore {
     match /data/users/{uid}/{doc} {
       allow read, write: if signed() && me() == uid;
     }
+    // Fotos de progresso: miniatura (th) e foto grande (im), só a própria pessoa
+    match /data/users/{uid}/fotos/{col}/{id} {
+      allow read, delete: if signed() && me() == uid && col in ['th', 'im'];
+      allow create, update: if signed() && me() == uid && col in ['th', 'im']
+        && request.resource.data.keys().hasOnly(['th', 'img', 'd'])
+        && (!('img' in request.resource.data) || request.resource.data.img.size() <= 400000)
+        && (!('th' in request.resource.data) || request.resource.data.th.size() <= 60000);
+    }
 
     // Perfil público (código, nome, amigos, desafios): qualquer pessoa logada lê, só o dono escreve
     match /profiles/{uid} {
@@ -45,7 +53,9 @@ service cloud.firestore {
       // membro pode mudar a lista; quem não é membro só pode se adicionar
       // Treino da Guilda: membro troca o treino (wk) e marca que vai fazer hoje (wkj)
       allow update: if signed() && me() in resource.data.members
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wk', 'wkj'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wk', 'wkj', 'cor', 'em'])
+        && (!('cor' in request.resource.data) || (request.resource.data.cor is string && request.resource.data.cor.size() <= 9))
+        && (!('em' in request.resource.data) || (request.resource.data.em is string && request.resource.data.em.size() <= 8))
         && request.resource.data.members == resource.data.members
         && (!('wk' in request.resource.data) || (request.resource.data.wk.ex.size() <= 20 && request.resource.data.wk.by is string))
         && (!('wkj' in request.resource.data) || request.resource.data.wkj.size() <= 40)
