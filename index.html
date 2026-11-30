@@ -787,10 +787,11 @@ function renderPerfil(){
   <div class="card"><div class="patc"><div class="ins">${insignia(pt.i)}</div><div style="flex:1"><div class="sub">Sua patente</div><div class="patn">${pt.n}</div><div class="sub"><b style="color:var(--ink)">${sc.pts} pts</b>${nx?` · faltam ${nx[0]-sc.pts} pra ${nx[1]}`:' · patente máxima'}</div>${nx?`<div class="mbar"><i style="width:${(sc.pts-PAT[pt.i][0])/(nx[0]-PAT[pt.i][0])*100}%"></i></div>`:''}</div></div>
   <details style="margin-top:10px"><summary class="sub" style="cursor:pointer">Como ganhar pontos</summary><div class="hist" style="margin-top:6px">+10 por dia de academia (1 treino finalizado por dia)<br>+5 se você avisou o horário com 2h de antecedência e começou até 20 min antes ou depois<br>+15 na semana com 3 ou mais dias · +30 com 5 ou mais<br>Patentes: ${PAT.map(p=>p[1]+' '+p[0]).join(' · ')}</div></details></div>
   <div class="card"><h3>${ic('trophy',18,'il')} Classificação</h3>${L.length>1?`<div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${pos('pts')}º</b>de ${L.length} em pontos</div><div><b>${pos('mes')}º</b>de ${L.length} em dias no mês</div></div><button class="ghost" data-a="pfrank" style="margin-top:6px;padding-left:0">Ver ranking completo ›</button>`:'<div class="hist">Adicione amigos pelo código pra aparecer no ranking.</div>'}</div>`;
+  h+=`<h2 style="margin:22px 2px 10px">Evolução</h2>`+evoHTML('',false);
   if(spOk(S.cfg.song))h+=`<div class="card"><h3>${ic('music',18,'il')} Música do treino</h3>${spEmbed(S.cfg.song,80)}</div>`;
   h+=achHTML();
-  h+=`<div class="card"><button class="setl" data-a="pfevo"><span>Minha evolução</span><small>dias, recordes e gráficos ›</small></button><button class="setl" data-a="pfview"><span>Como meus amigos me veem</span><small>›</small></button><button class="setl" data-a="pfpriv"><span>O que meus amigos veem</span><small>›</small></button><button class="setl" data-a="pfnick"><span>Mudar meu nome</span><small>›</small></button></div>`;
-  $('main').innerHTML=h;
+  h+=`<div class="card"><button class="setl" data-a="pfview"><span>Como meus amigos me veem</span><small>›</small></button><button class="setl" data-a="pfpriv"><span>O que meus amigos veem</span><small>›</small></button><button class="setl" data-a="pfnick"><span>Mudar meu nome</span><small>›</small></button></div>`;
+  $('main').innerHTML=h;evoBind();
 }
 function render(){
   tmpRestore();
@@ -802,7 +803,7 @@ function render(){
   $('week').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
   $('hello').textContent=hello();$('meAv').textContent=initials(S.cfg.nick);
   if(tab==='perfil'){renderPerfil();renderFeed();return}
-  if(tab==='treino'||tab==='hoje')renderTreino();else if(tab==='evo'){tab='corpo';corpoSub='evo';renderCorpo()}else if(tab==='corpo')renderCorpo();else if(tab==='guilda')renderGuild();else renderAmigos();
+  if(tab==='treino'||tab==='hoje')renderTreino();else if(tab==='evo'||tab==='perfil'){tab='perfil';renderPerfil()}else if(tab==='corpo')renderCorpo();else if(tab==='guilda')renderGuild();else renderAmigos();
   renderFeed();
 }
 function renderTreino(){
@@ -852,8 +853,12 @@ function renderTreino(){
 function repChips(t,cur,attr){const a=[];for(let n=Math.max(1,t-4);n<=t+2;n++)a.push(n);return a.map(n=>`<button class="chip ${cur===n?'on':''}" ${attr} data-n="${n}">${n}</button>`).join('')}
 
 function renderEvo(seg){
+  $('main').innerHTML=evoHTML(seg,true);evoBind();
+}
+function evoBind(){const es=$('evoSel');if(es)es.onchange=()=>{evoEx=es.value;render()}}
+function evoHTML(seg,short){
   const w=weekStats(),sk=streak(),R=records(),sc=myScore(),pt=patOf(sc.pts),nx=PAT[pt.i+1];
-  let h=(seg||'')+monthCard()+`<button class="setl card" data-a="pfopen" style="width:100%"><span>${ic('trophy',18,'il')} Patente, pontos e conquistas</span><small>${pt.n} · ${sc.pts} pts ›</small></button>
+  let h=(seg||'')+monthCard()+(short?`<button class="setl card" data-a="pfopen" style="width:100%"><span>${ic('trophy',18,'il')} Patente, pontos e conquistas</span><small>${pt.n} · ${sc.pts} pts ›</small></button>`:'')+`
   <div class="card"><h3>Esta semana</h3><div class="kpis"><div><b>${w.n}</b>treinos</div><div><b>${w.sets}</b>séries</div><div><b>${(w.vol/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} t</b>volume</div><div><b>${w.avg?w.avg+' min':'—'}</b>tempo médio</div></div>
   <div class="sub" style="margin-top:8px">${sk?`${ic('flame',16,'il')} ${sk} ${sk>1?'semanas seguidas':'semana'} treinando`:'Finalize um treino pra começar sua sequência.'}</div></div>`;
   const now=new Date(),M=new Date(now.getFullYear(),now.getMonth()+calOff,1),y=M.getFullYear(),mo=M.getMonth(),nd=new Date(y,mo+1,0).getDate(),pad=(M.getDay()+6)%7;
@@ -867,8 +872,7 @@ function renderEvo(seg){
   if(R.length){if(!evoEx||!S.hist[evoEx])evoEx=R[0].id;const hh=S.hist[evoEx];
     h+=`<div class="card"><h3>Evolução da carga</h3><select id="evoSel">${R.map(r=>`<option value="${esc(r.id)}" ${r.id===evoEx?'selected':''}>${esc(r.name)}</option>`).join('')}</select>${chart(hh.slice(-20).map(x=>x.kg))}
     <div class="hist" style="margin-top:6px">${hh.slice(-6).reverse().map(x=>fmtD(x.d)+': '+fmtKg(x.kg)+' kg'+(x.reps&&x.reps.length?' ('+x.reps.join('/')+')':'')).join('<br>')}</div></div>`}
-  $('main').innerHTML=h;
-  const es=$('evoSel');if(es)es.onchange=()=>{evoEx=es.value;render()};
+  return h;
 }
 
 function exChartSheet(id,name){const hh=(S.hist[id]||[]).slice(-30);if(!hh.length)return;const best=Math.max(...hh.map(x=>x.kg)),first=hh[0].kg,last=hh[hh.length-1].kg,df=Math.round((last-first)*100)/100;
@@ -970,8 +974,8 @@ const NEWS6=[
 ];
 const NEWS7=[
   [null,'Novidades','O app ficou mais simples. Veja rapidinho o que mudou.'],
-  ['[data-t="corpo"]','Evolução mudou de lugar','Agora fica dentro de Corpo, junto com Músculos, Dieta e Exames. Toque em Corpo.',1],
-  ['.cseg','Tudo num lugar só','Evolução, Músculos, Dieta e Exames ficam aqui em cima.'],
+  ['[data-t="corpo"]','Aba Corpo','Músculos, Dieta e Exames ficam dentro de Corpo. Toque em Corpo.',1],
+  ['.cseg','Tudo num lugar só','Músculos, Dieta e Exames ficam aqui em cima. A Evolução fica no seu perfil (bolinha lá em cima).'],
   ['#sync','Salvo na nuvem','Esse ícone mostra se seu treino já foi salvo. Toque nele pra saber mais.'],
   [null,'Séries mais rápidas','Ao marcar uma série, as repetições já vêm da última vez. Ajuste com − e + e toque em OK.'],
   [null,'Pontualidade','Avise o horário com 2h de antecedência e comece até 20 min antes ou depois pra ganhar +5 pts. O app te lembra 30 min antes.']
@@ -988,7 +992,7 @@ const NEWS10=[
   [null,'Dica','Quanto mais detalhado o nome do exercício (ex.: "supino inclinado com halter"), mais certinho o boneco pinta. Em Editar exercício › Ajustar músculos você corrige as partes.']
 ];
 const NEWS11=[
-  ['#meAv','Seu perfil','Toque na bolinha com suas iniciais pra ver seu perfil: patente, pontos, classificação entre os amigos, conquistas e seu código. Dias, recordes e gráficos continuam em Corpo › Evolução.']
+  ['#meAv','Seu perfil','Toque na bolinha com suas iniciais pra ver seu perfil: patente, pontos, classificação entre os amigos, conquistas e seu código. A Evolução saiu da aba Corpo e agora fica toda aqui: dias, recordes e gráficos.']
 ];
 const TUT_V=11;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
@@ -1208,11 +1212,11 @@ function medidasBind(){
     Object.keys(BM).forEach(k=>{const v=parseFloat(String(f.get(k)).replace(',','.'));if(isFinite(v)&&v>0){o[k]=v;any=true}});
     if(!any){toast('Preencha pelo menos uma medida');return}S.body.push(o);change();toast('Medidas registradas')};
 }
-let corpoSub='evo';
+let corpoSub='mus';
 function renderCorpo(){
-  const seg=`<div class="seg cseg" style="margin:4px 0 14px">${[['evo','Evolução'],['mus','Músculos'],['diet','Dieta'],['bio','Exames']].map(o=>`<button data-cs="${o[0]}" class="${corpoSub===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
+  const seg=`<div class="seg cseg" style="margin:4px 0 14px">${[['mus','Músculos'],['diet','Dieta'],['bio','Exames']].map(o=>`<button data-cs="${o[0]}" class="${corpoSub===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
   if((corpoSub==='diet'||corpoSub==='bio')&&!saudeOk())lockedHealth(seg);
-  else if(corpoSub==='evo')renderEvo(seg);else if(corpoSub==='diet')renderDiet(seg);else if(corpoSub==='bio')renderBio(seg);else renderMus(seg);
+  else if(corpoSub==='diet')renderDiet(seg);else if(corpoSub==='bio')renderBio(seg);else renderMus(seg);
   if((corpoSub==='diet'||corpoSub==='bio')&&saudeOk())$('main').insertAdjacentHTML('beforeend','<div class="hist" style="margin:14px 2px 0;text-align:center">O app não substitui médico ou nutricionista.</div>');
   $('main').querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{corpoSub=b.dataset.cs;renderCorpo();window.scrollTo(0,0)});
 }
@@ -1713,7 +1717,7 @@ $('main').onclick=e=>{
   if(a==='pfback'){let t=tabStack.pop();while(t&&t==='perfil')t=tabStack.pop();goingBack=true;tab=t||'hoje';render();window.scrollTo(0,0);return}
   if(a==='pfcode'){try{navigator.clipboard.writeText(S.cfg.code);toast('Código copiado')}catch(e){toast(S.cfg.code)}return}
   if(a==='pfrank'){tab='amigos';render();window.scrollTo(0,0);return}
-  if(a==='pfevo'){tab='corpo';corpoSub='evo';render();window.scrollTo(0,0);return}
+  if(a==='pfevo'){tab='perfil';render();window.scrollTo(0,0);return}
   if(a==='pfview'){friendSheet(me);return}
   if(a==='pfpriv'){privSheet();return}
   if(a==='pfnick'){nameSheet();return}
@@ -2652,7 +2656,7 @@ async function checkProofs(force){
       if(n!==p.n){p.n=n;ch=true}
       if(n>=proofNeed(p.g)){const a=ACH.find(x=>x[0]===id);S.ach[id]=Date.now();delete S.achP[id];ch=true;toast('Conquista "'+(a?a[1]:id)+'" validada pela galera!',3500);gAuto('teve a conquista "'+(a?a[1]:id)+'" validada pela galera')}
     }catch(e){}}
-  if(ch){save();if(tab==='corpo'&&corpoSub==='evo')render()}
+  if(ch){save();if(tab==='perfil')render()}
 }
 
 /* ===== arrastar pros lados pra trocar de aba ===== */
