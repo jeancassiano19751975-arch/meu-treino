@@ -469,6 +469,18 @@ html[data-season=halloween] .pri,html[data-season=halloween] .days button.on{bac
 .bb .spf{min-width:240px}
 .song{display:flex;align-items:center;gap:10px;margin-top:8px}
 .song a{color:#1db954;font-weight:600;font-size:14px;text-decoration:none}
+/* topo fixo da guilda */
+.gtop{position:sticky;top:0;z-index:20;margin:0 calc(-1 * max(4vw,16px)) 12px;padding:8px max(4vw,16px) 10px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html.mt-sa .gtop{padding-top:calc(8px + env(safe-area-inset-top))}
+html[data-dk] .gtop{background:color-mix(in srgb,#0c1a33 92%,transparent)}
+.gtop .seg{margin-top:8px}
+.gchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.gchips::-webkit-scrollbar{display:none}
+.gchips button{flex:none;border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:38px;font-size:15px;font-weight:600;background:var(--card);color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.gchips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+html[data-dk] .gchips button.on{background:#fff;color:#12264d;border-color:#fff}
+.gchips .gplus{border-style:dashed;color:var(--acc)}
+.gdot{width:9px;height:9px;border-radius:50%;background:#e33a3e;flex:none}
 /* chat da guilda */
 .chat{display:flex;flex-direction:column;gap:3px;padding:8px 0 96px}
 .cday{align-self:center;font-size:12px;color:var(--mut);background:var(--card);box-shadow:var(--sh);border-radius:999px;padding:3px 12px;margin:12px 0 6px;text-transform:capitalize}
@@ -994,7 +1006,10 @@ const NEWS10=[
 const NEWS11=[
   ['#meAv','Seu perfil','Toque na bolinha com suas iniciais pra ver seu perfil: patente, pontos, classificação entre os amigos, conquistas e seu código. A Evolução saiu da aba Corpo e agora fica toda aqui: dias, recordes e gráficos.']
 ];
-const TUT_V=11;
+const NEWS12=[
+  ['[data-t="guilda"]','Guilda','O topo da guilda agora fica fixo: Mural, Treino, Liga e Membros sempre à mão, mesmo rolando o chat. E dá pra participar de várias guildas: toque em "+ Guilda" pra criar ou entrar em outra, e troque entre elas tocando no nome. A bolinha vermelha avisa quando tem mensagem nova em outra guilda.']
+];
+const TUT_V=12;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -1020,7 +1035,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N11=NEWS11,N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=10?NEWS11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N12=NEWS12,N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=11?NEWS12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos (boneco com partes) ===== */
 const MGROUPS=[['peito','Peito'],['ombro','Ombro'],['costas','Costas'],['biceps','Bíceps'],['triceps','Tríceps'],['ante','Antebraço'],['abd','Abdômen'],['glut','Glúteo'],['quad','Quadríceps'],['post','Posterior de coxa'],['coxa','Coxa interna/externa'],['pant','Panturrilha']];
@@ -2307,7 +2322,14 @@ function showAch(a){
 }
 
 /* ===== guilda ===== */
-const G={list:[],msgs:[],mid:null,unsub:null,sub:'mural',pend:null,busy:false};
+const G={list:[],msgs:[],mid:null,unsub:null,sub:'mural',pend:null,busy:false,lw:{},last:{}};
+const GMAX=10;
+/* última mensagem de cada guilda, pra mostrar a bolinha de "tem novidade" nas outras */
+function gWatchAll(){const ids=G.list.map(g=>g.id);
+  Object.keys(G.lw).forEach(id=>{if(!ids.includes(id)){try{G.lw[id]()}catch(e){}delete G.lw[id];delete G.last[id]}});
+  ids.forEach(id=>{if(G.lw[id])return;try{G.lw[id]=db.collection('guilds/'+id+'/msgs').orderBy('at','desc').limit(1).onSnapshot(s=>{const d=s.docs[0];G.last[id]=d&&d.exists?d.data():null;gBadge();const c=$('gchips');if(c&&tab==='guilda')c.innerHTML=gChips()},()=>{})}catch(e){}})}
+function gUnread(id){const m=G.last[id];return !!(m&&m.by!==me&&(+m.at||0)>((S.cfg.gseen||{})[id]||0))}
+function gChips(){const g=gCur();return G.list.map(x=>`<button data-a="gpick" data-g="${esc(x.id)}" class="${g&&x.id===g.id?'on':''}" aria-pressed="${g&&x.id===g.id}">${esc(x.name)}${g&&x.id!==g.id&&gUnread(x.id)?'<span class="gdot" aria-label="mensagens novas"></span>':''}</button>`).join('')+(G.list.length<GMAX?'<button class="gplus" data-a="gsub" data-v="nova">+ Guilda</button>':'')}
 const gCur=()=>G.list.find(g=>g.id===S.cfg.g)||null;
 function gMembers(){const o=new Set();G.list.forEach(g=>(g.members||[]).forEach(u=>{if(typeof u==='string'&&u!==me)o.add(u)}));return [...o]}
 function gInit(){
@@ -2316,7 +2338,7 @@ function gInit(){
     G.list=s.docs.filter(d=>d.exists).map(d=>{const v=d.data();return {id:d.id,name:String(v.name||'Guilda').slice(0,40),code:String(v.code||''),by:v.by,members:Array.isArray(v.members)?v.members.filter(x=>typeof x==='string').slice(0,40):[],at:v.at,wk:gWk(v.wk),wkj:v.wkj&&typeof v.wkj==='object'?v.wkj:{}}});
     if(G.list.length&&!S.stat.gd){S.stat.gd=1;checkAch();save()}
     if(!gCur())S.cfg.g=G.list[0]?G.list[0].id:null;
-    gSubMsgs();watchMembers();gLeagueStat();checkProofs(true);pushProfile();
+    gSubMsgs();gWatchAll();watchMembers();gLeagueStat();checkProofs(true);pushProfile();
     if(tab==='guilda')render();else renderFeed();
   },()=>{});
 }
@@ -2329,7 +2351,7 @@ function gSubMsgs(){
   },()=>{});
 }
 function gSeen(){const g=gCur();if(!g)return;const t=Math.max(0,...G.msgs.map(m=>+m.at||0));if(t>(S.cfg.gseen[g.id]||0)){S.cfg.gseen[g.id]=t;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}gBadge()}
-function gBadge(){const g=gCur(),n=g&&tab!=='guilda'?G.msgs.filter(m=>m.by!==me&&(+m.at||0)>(S.cfg.gseen[g.id]||0)).length:0;$('gbdg').innerHTML=n?`<span class="badge">${n>9?'9+':n}</span>`:''}
+function gBadge(){const g=gCur(),n=tab!=='guilda'?(g?G.msgs.filter(m=>m.by!==me&&(+m.at||0)>(S.cfg.gseen[g.id]||0)).length:0)+G.list.filter(x=>(!g||x.id!==g.id)&&gUnread(x.id)).length:0;$('gbdg').innerHTML=n?`<span class="badge">${n>9?'9+':n}</span>`:''}
 const okImg=v=>typeof v==='string'&&v.length<300000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
 const RX=['💪','🔥','👏'];
 function chatHTML(){
@@ -2378,14 +2400,14 @@ function renderGuild(){
   else if(soc!=='on')h='<div class="empty">'+(soc==='ro'?'Não consegui conectar. Verifique a internet e abra o app de novo.':'Faça login pra criar ou entrar numa guilda.')+'</div>';
   else if(!G.list.length||G.sub==='nova'){
     h=`${G.list.length?'<button class="ghost" data-a="gsub" data-v="mural">‹ Voltar pra guilda</button>':''}
-    <div class="card"><h3>Criar uma guilda</h3><div class="sub" style="margin-bottom:8px">Um grupo fixo da galera da academia: mural com fotos, liga do mês e desafios em grupo.</div><div class="row"><input id="gname" maxlength="40" placeholder="Nome da guilda" style="flex:2"><button class="pri" style="flex:1;border-radius:12px" data-a="gnew">Criar</button></div></div>
+    <div class="card"><h3>Criar uma guilda</h3><div class="sub" style="margin-bottom:8px">Um grupo fixo da galera da academia: mural com fotos, liga do mês e desafios em grupo.${G.list.length?' Você pode participar de até '+GMAX+' guildas ao mesmo tempo.':''}</div><div class="row"><input id="gname" maxlength="40" placeholder="Nome da guilda" style="flex:2"><button class="pri" style="flex:1;border-radius:12px" data-a="gnew">Criar</button></div></div>
     <div class="card"><h3>Entrar com código</h3><div class="row"><input id="gjoin" maxlength="6" placeholder="Código da guilda" autocapitalize="characters" style="flex:2;text-transform:uppercase;letter-spacing:.1em"><button class="pri" style="flex:1;border-radius:12px" data-a="gjoin">Entrar</button></div></div>`;
   }else{
     const g=gCur();
-    h=`<div class="card">${G.list.length>1?`<div class="opts" style="margin-bottom:8px">${G.list.map(x=>`<button data-a="gpick" data-g="${esc(x.id)}" class="${x.id===g.id?'on':''}">${esc(x.name)}</button>`).join('')}</div>`:''}
-    <div class="row" style="align-items:center"><div style="flex:1"><h3 style="margin:0">${esc(g.name)}</h3><div class="sub">${g.members.length} ${g.members.length>1?'membros':'membro'} · código <b style="color:var(--acc);letter-spacing:.08em">${esc(g.code)}</b></div></div><button class="sec" style="flex:none;padding:0 12px" data-a="gcopy">Copiar código</button></div>
-    <div class="row" style="margin-top:6px"><button class="ghost" data-a="gsub" data-v="nova">+ Outra guilda</button><button class="ghost del" data-a="gleave">Sair da guilda</button></div></div>
-    <div class="seg">${[['mural','Mural'],['treino','Treino da Guilda'],['liga','Liga do mês'],['membros','Membros']].map(o=>`<button data-a="gsub" data-v="${o[0]}" class="${G.sub===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
+    h=`<div class="gtop"><div class="gchips" id="gchips">${gChips()}</div>
+    <div class="seg">${[['mural','Mural'],['treino','Treino da Guilda'],['liga','Liga do mês'],['membros','Membros']].map(o=>`<button data-a="gsub" data-v="${o[0]}" class="${G.sub===o[0]?'on':''}">${o[1]}</button>`).join('')}</div></div>
+    <div class="card"><div class="row" style="align-items:center"><div style="flex:1"><h3 style="margin:0">${esc(g.name)}</h3><div class="sub">${g.members.length} ${g.members.length>1?'membros':'membro'} · código <b style="color:var(--acc);letter-spacing:.08em">${esc(g.code)}</b></div></div><button class="sec" style="flex:none;padding:0 12px" data-a="gcopy">Copiar código</button></div>
+    <div class="row" style="margin-top:6px"><button class="ghost del" data-a="gleave">Sair dessa guilda</button></div></div>`;
     if(G.sub==='mural'){
       h+=`<div id="gList" class="chat">${chatHTML()}</div>
       <div class="cbar"><div id="gprev">${G.pend?`<img src="${G.pend}" alt="Foto escolhida"><button data-a="gunpic" aria-label="Tirar foto">✕</button>`:''}</div>
@@ -2447,16 +2469,18 @@ async function gAction(a,b){
   if(a==='gprof'){friendSheet(b.dataset.u);return}
   if(a==='gwset'){gwSheet();return}
   if(a==='gwgo'){const g=gCur();if(!g||!g.wk)return;useFriendWorkout(g.wk,'Guilda',{lbl:'da guilda '+g.name,g:g.id,name:g.wk.n,done:async()=>{try{await db.doc('guilds/'+g.id).update({['wkj.'+me]:dkey(Date.now())});await db.collection('guilds/'+g.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'Vou fazer o Treino da Guilda hoje!',img:'',at:Date.now(),k:'msg',r:{}})}catch(e){}}})}
-  else if(a==='gpick'){S.cfg.g=b.dataset.g;G.sub='mural';gSubMsgs();save();render()}
+  else if(a==='gpick'){if(b.dataset.g===S.cfg.g)return;S.cfg.g=b.dataset.g;G.sub='mural';gSubMsgs();save();render()}
   else if(a==='gsend')gSend();
   else if(a==='gunpic'){G.pend=null;$('gprev').innerHTML=''}
   else if(a==='gcopy'){const c=gCur().code;try{navigator.clipboard.writeText(c).then(()=>toast('Código copiado: '+c),()=>toast('Código: '+c))}catch(e){toast('Código: '+c)}}
   else if(a==='gnew'){const n=($('gname').value||'').trim().slice(0,40);if(!n){toast('Dá um nome pra guilda');return}
+    if(G.list.length>=GMAX){toast('Você já está em '+GMAX+' guildas. Saia de uma pra criar outra.',3500);return}
     try{const code=await gCode();if(!code)throw 0;const id=uid()+uid();await db.doc('guilds/'+id).set({name:n,code,by:me,members:[me],at:Date.now()});S.cfg.g=id;G.sub='mural';save();
       db.collection('guilds/'+id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'criou a guilda '+n,img:'',at:Date.now(),k:'sys',r:{}}).catch(()=>{});toast('Guilda criada! Código: '+code,3500)}catch(e){toast('Não deu pra criar agora')}}
   else if(a==='gjoin'){const code=($('gjoin').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){toast('O código tem 6 letras/números');return}
     try{const q=await db.collection('guilds').where('code','==',code).limit(1).get();if(q.empty){toast('Nenhuma guilda com esse código');return}
       const d=q.docs[0],v=d.data(),mem=Array.isArray(v.members)?v.members:[];
+      if(!mem.includes(me)&&G.list.length>=GMAX){toast('Você já está em '+GMAX+' guildas. Saia de uma pra entrar nessa.',3500);return}
       if(!mem.includes(me)){if(mem.length>=40){toast('Essa guilda tá lotada');return}await db.doc('guilds/'+d.id).update({members:[...mem,me]});
         db.collection('guilds/'+d.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'entrou na guilda',img:'',at:Date.now(),k:'sys',r:{}}).catch(()=>{})}
       S.cfg.g=d.id;G.sub='mural';save();toast('Bem-vindo à '+String(v.name||'guilda').slice(0,40))}catch(e){toast('Não deu pra entrar agora')}}
