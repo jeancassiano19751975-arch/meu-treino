@@ -262,6 +262,8 @@ html[data-dk] .dmv{background:linear-gradient(180deg,#0c1a33 0%,#132650 60%,#1f3
 .dgroups{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .dpat{display:flex;gap:12px;align-items:center;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px}.dpat .mini{width:46px;height:46px;flex:none}.dpat .mini svg{width:46px;height:46px}
 .qrbox{background:#fff;border-radius:16px;padding:10px;margin:0 auto 12px;max-width:240px;text-align:center}.qrbox svg{width:100%;display:block}.qrbox .hist{color:#555;margin-top:4px}
+.kca.on{border-color:var(--acc);background:var(--acc2)}
+.kcres{border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:4px}.kcbig{text-align:center;background:var(--acc2);border-radius:12px;padding:10px}.kcbig b{display:block;font:800 34px/1.1 'Barlow Condensed';color:var(--acc)}.kcbig small{display:block;color:var(--mut);font-size:12.5px}.kcmac{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}.kcmac b{display:block;font:800 22px 'Barlow Condensed'}.kcmac small{color:var(--mut);font-size:12px}
 .tag.mg{background:var(--acc2);color:var(--ink)}
 .mdl{width:16px;height:19px;vertical-align:-4px;margin-right:2px}
 .heatw{overflow-x:auto;padding-bottom:4px}.heat{display:grid;grid-template-columns:repeat(53,11px);gap:2px;width:max-content}.heat div{display:grid;grid-template-rows:repeat(7,11px);gap:2px}.heat i,.heatl i{width:11px;height:11px;border-radius:2px;display:block}.heatm{display:grid;grid-template-columns:repeat(53,11px);gap:2px;width:max-content;font-size:10px;color:var(--mut);margin-bottom:2px;white-space:nowrap}.heatm span{overflow:visible}
@@ -1108,7 +1110,10 @@ const NEWS16=[
   [null,'Seu ano','Na Evolução (bolinha) tem o calendário do ano: cada quadradinho é um dia de treino.'],
   [null,'Mais coisas','Cada exercício mostra o músculo principal, a tela de treino concluído mostra sua patente, as medalhas da liga ganharam desenho, tem tema de Páscoa e de aniversário (Configurações › Meu aniversário) e você escolhe quais avisos recebe (Configurações › Tipos de aviso).']
 ];
-const TUT_V=16;
+const NEWS17=[
+  ['[data-t="corpo"]','Calculadora de calorias','Em Corpo › Dieta: coloque idade, peso, altura, atividade e objetivo, e veja quantas calorias, proteína, carboidrato e água por dia. Dá pra usar como meta da sua dieta.']
+];
+const TUT_V=17;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -1134,7 +1139,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N16=NEWS16,N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=15?NEWS16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N17=NEWS17,N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=16?NEWS17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos (boneco com partes) ===== */
 const MGROUPS=[['peito','Peito'],['ombro','Ombro'],['costas','Costas'],['biceps','Bíceps'],['triceps','Tríceps'],['ante','Antebraço'],['abd','Abdômen'],['glut','Glúteo'],['quad','Quadríceps'],['post','Posterior de coxa'],['coxa','Coxa interna/externa'],['pant','Panturrilha']];
@@ -1536,11 +1541,46 @@ function dietEdit(d,fromAI){
   draw();
 }
 function dietDay(k){return (S.dietLog[k]&&S.dietLog[k].m)||[]}
+/* ===== calculadora de calorias (Mifflin-St Jeor), sem IA ===== */
+const KCA=[['Parado','quase não anda, sem treino',1.2],['Leve','treino 1 a 3x por semana',1.375],['Moderado','treino 3 a 5x por semana',1.55],['Alto','treino 6 a 7x por semana',1.725],['Muito alto','treino pesado + trabalho físico',1.9]];
+const KCO=[['perder','Perder gordura',-.18],['manter','Manter o peso',0],['ganhar','Ganhar massa',.1]];
+function kcalCalc(K){const p=+K.peso,h=+K.alt,a=+K.idade,f=K.sexo==='f';
+  const tmb=Math.round(10*p+6.25*h-5*a+(f?-161:5)),get=Math.round(tmb*(KCA[K.ativ]||KCA[2])[2]),o=KCO.find(x=>x[0]===K.obj)||KCO[1];
+  let meta=Math.round(get*(1+o[2])/10)*10;const piso=Math.max(tmb,f?1200:1500);if(meta<piso)meta=Math.round(piso/10)*10;
+  const prot=Math.round(p*(K.obj==='manter'?1.6:2)),fat=Math.round(p*.8),carb=Math.max(0,Math.round((meta-prot*4-fat*9)/4));
+  return {tmb,get,meta,prot,fat,carb,agua:Math.round(p*35/100)/10,piso:meta===Math.round(piso/10)*10&&o[2]<0}}
+function kcalSheet(){
+  const lp=(S.bio||[]).slice().reverse().find(x=>x.peso!=null),cs=(confMine()||{}).sexo;
+  const K=Object.assign({sexo:cs==='f'?'f':cs==='m'?'m':'',idade:'',peso:lp?lp.peso:'',alt:'',ativ:2,obj:'manter'},S.cfg.kc||{});
+  const draw=r=>{sheet(`<h2>Calculadora de calorias</h2><div class="sub" style="margin-bottom:10px">Uma estimativa de quanto comer por dia. Não substitui nutricionista.</div>
+    <div class="opts" style="margin-bottom:10px">${[['m','Masculino'],['f','Feminino']].map(([v,t])=>`<button type="button" data-ks="${v}" class="${K.sexo===v?'on':''}">${t}</button>`).join('')}</div>
+    <div class="row" style="gap:8px"><label style="flex:1">Idade<input id="kci" inputmode="numeric" value="${esc(K.idade)}"></label><label style="flex:1">Peso (kg)<input id="kcp" inputmode="decimal" value="${esc(K.peso)}"></label><label style="flex:1">Altura (cm)<input id="kch" inputmode="numeric" value="${esc(K.alt)}"></label></div>
+    <div class="sub" style="margin-top:10px">Atividade</div>
+    ${KCA.map(([t,d],i)=>`<button type="button" class="setl kca${K.ativ===i?' on':''}" data-ka="${i}"><span>${t}<br><small style="color:var(--mut)">${d}</small></span><small>${K.ativ===i?'✓':''}</small></button>`).join('')}
+    <div class="sub" style="margin-top:10px">Objetivo</div>
+    <div class="opts" style="margin-bottom:12px">${KCO.map(([v,t])=>`<button type="button" data-ko="${v}" class="${K.obj===v?'on':''}">${t}</button>`).join('')}</div>
+    ${r?`<div class="kcres"><div class="kcbig"><small>Sua meta por dia</small><b>${nfmt(r.meta)} kcal</b><small>${K.obj==='perder'?'pra perder gordura sem exagerar':K.obj==='ganhar'?'pra ganhar massa com pouco excesso':'pra manter o peso'}</small></div>
+      <div class="kcmac"><div><b>${r.prot} g</b><small>proteína</small></div><div><b>${r.carb} g</b><small>carboidrato</small></div><div><b>${r.fat} g</b><small>gordura</small></div></div>
+      <div class="hist" style="margin-top:8px">Seu corpo gasta uns <b>${nfmt(r.tmb)} kcal</b> parado e uns <b>${nfmt(r.get)} kcal</b> no dia com a atividade. Água: uns <b>${String(r.agua).replace('.',',')} litros</b> por dia.${r.piso?' A meta foi segurada num mínimo seguro: comer menos que isso não é recomendado sem acompanhamento.':''}</div>
+      ${S.diet?'<button class="sec" id="kcuse" style="width:100%;margin-top:10px">Usar como meta da minha dieta</button>':''}</div>`:''}
+    <div class="row" style="margin-top:12px"><button id="cn" class="sec">Fechar</button><button id="kcgo" class="pri">${r?'Calcular de novo':'Calcular'}</button></div>`);
+    const grab=()=>{K.idade=$('kci').value.trim();K.peso=String($('kcp').value).replace(',','.').trim();K.alt=$('kch').value.trim()};
+    $('sheet').querySelectorAll('[data-ks]').forEach(b=>b.onclick=()=>{grab();K.sexo=b.dataset.ks;draw(null)});
+    $('sheet').querySelectorAll('[data-ka]').forEach(b=>b.onclick=()=>{grab();K.ativ=+b.dataset.ka;draw(null)});
+    $('sheet').querySelectorAll('[data-ko]').forEach(b=>b.onclick=()=>{grab();K.obj=b.dataset.ko;draw(null)});
+    $('kcgo').onclick=()=>{grab();const a=+K.idade,p=+K.peso,h=+K.alt;
+      if(!K.sexo)return toast('Escolha o sexo (muda a conta)');if(!(a>0))return toast('Coloque sua idade');
+      if(a<18)return toast('Pra menores de 18 a conta é diferente. Converse com um nutricionista ou pediatra.',4000);
+      if(!(a<=100))return toast('Confira a idade');if(!(p>30&&p<300))return toast('Confira o peso');if(!(h>120&&h<230))return toast('Coloque a altura em cm (ex.: 175)');
+      S.cfg.kc=Object.assign({},K);save();draw(kcalCalc(K))};
+    const u=$('kcuse');if(u)u.onclick=()=>{const R=kcalCalc(K),old={kcal:S.diet.kcal,prot:S.diet.prot,carb:S.diet.carb,fat:S.diet.fat};Object.assign(S.diet,{kcal:R.meta,prot:R.prot,carb:R.carb,fat:R.fat});closeSheet();change();undoBar('Meta da dieta atualizada',()=>{if(S.diet){Object.assign(S.diet,old);change()}})};
+  };
+  draw(K.sexo&&+K.idade>=18&&+K.peso>30&&+K.alt>120?kcalCalc(K):null)}
 function renderDiet(seg){
   const D=S.diet;
   if(!D){$('main').innerHTML=seg+`<div class="card" style="text-align:center;padding:26px 18px">${bigIc('leaf')}<h3 style="margin:6px 0">Coloque a dieta da sua nutri</h3><div class="sub">Importe o PDF, tire foto do papel ou monte na mão. Depois é só marcar as refeições do dia.</div>
-    <button class="pri" data-nsrc="diet" style="width:100%;margin-top:14px">Colocar dieta</button>${adulto()?'<button class="sec" id="dietIa" style="width:100%;margin-top:8px">A IA monta uma pra mim</button>':''}</div><div class="hist" style="margin-top:8px">Sua dieta fica só na sua conta. Amigos e guilda não veem.</div>`;
-    $('main').querySelector('[data-nsrc]').onclick=()=>nutriSrc('diet');if($('dietIa'))$('dietIa').onclick=dietAiSheet;return}
+    <button class="pri" data-nsrc="diet" style="width:100%;margin-top:14px">Colocar dieta</button>${adulto()?'<button class="sec" id="dietIa" style="width:100%;margin-top:8px">A IA monta uma pra mim</button>':''}<button class="sec" id="kcBtn" style="width:100%;margin-top:8px">Calculadora de calorias</button></div><div class="hist" style="margin-top:8px">Sua dieta fica só na sua conta. Amigos e guilda não veem.</div>`;
+    $('main').querySelector('[data-nsrc]').onclick=()=>nutriSrc('diet');if($('dietIa'))$('dietIa').onclick=dietAiSheet;$('kcBtn').onclick=kcalSheet;return}
   const k=dkey(Date.now()),done=dietDay(k),ids=D.meals.map(m=>m.id),nd=done.filter(x=>ids.includes(x)).length,ws=wStart(Date.now());
   const week=[0,1,2,3,4,5,6].map(i=>{const t=ws+i*DAY,kk=dkey(t),n=dietDay(kk).filter(x=>ids.includes(x)).length;return {l:DN[new Date(t).getDay()],p:ids.length?n/ids.length:0,fut:t>Date.now()}});
   const mac=[['kcal',''],['prot','g prot'],['carb','g carb'],['fat','g gord']].filter(([q])=>D[q]!=null).map(([q,u])=>q==='kcal'?nfmt(D[q])+' kcal':nfmt(D[q])+' '+u).join(' · ');
@@ -1552,12 +1592,14 @@ function renderDiet(seg){
     <button class="${ok?'pri':'sec'} mchk" data-ml="${m.id}" aria-pressed="${ok}">${ok?'✓ Feito':'Marcar'}</button></div></div>`}).join('')}
   ${D.notes?`<details class="card" style="padding:12px 14px"><summary><b>Orientações da nutri</b></summary><div style="white-space:pre-wrap;margin-top:8px;font-size:14px">${esc(D.notes)}</div></details>`:''}
   <div class="row" style="margin:6px 0 4px"><button class="sec" data-dact="edit">Editar dieta</button><button class="sec" data-dact="new">Trocar dieta</button></div>
+  <button class="sec" data-dact="kcal" style="width:100%;margin-top:6px">Calculadora de calorias</button>
   <div class="hist" style="margin-top:6px">Siga sempre as orientações da sua nutricionista. Sua dieta fica só na sua conta.</div>`;
   const q=$('main');
   q.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{const id=b.dataset.ml,cur2=dietDay(k).slice(),i=cur2.indexOf(id);if(i>=0)cur2.splice(i,1);else cur2.push(id);S.dietLog[k]={m:cur2,at:Date.now()};
     const all=ids.every(x=>cur2.includes(x));change();if(all&&i<0)toast('Dieta de hoje completa!',2500)});
   q.querySelector('[data-dact="edit"]').onclick=()=>dietEdit(JSON.parse(JSON.stringify(S.diet)));
   q.querySelector('[data-dact="new"]').onclick=()=>nutriSrc('diet');
+  q.querySelector('[data-dact="kcal"]').onclick=kcalSheet;
 }
 /* --- bioimpedância --- */
 function bioEdit(e,fromAI){
