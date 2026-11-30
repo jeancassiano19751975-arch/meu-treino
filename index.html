@@ -19,9 +19,11 @@ window.mtAutoSeason=function(d){var y=d.getFullYear(),t=new Date(y,d.getMonth(),
 function win(ev,days){var e=ev.getTime();return t>=e-days*D&&t<=e}
 function easter(Y){var a=Y%19,b=Math.floor(Y/100),c=Y%100,dd=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-dd-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(Y,mo-1,da)}
 var carn=new Date(easter(y).getTime()-47*D);
+try{var nv=localStorage.getItem('mt-niver');if(nv&&nv===('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2))return'niver'}catch(e){}
 if(win(new Date(y,11,25),30))return'natal';
 if(win(new Date(y,11,31),5)||(d.getMonth()===0&&d.getDate()===1))return'anonovo';
 if(win(carn,15))return'carnaval';
+if(win(easter(y),10))return'pascoa';
 if(win(new Date(y,9,31),15))return'halloween';
 if(d.getMonth()===9)return'outubrorosa';if(d.getMonth()===10)return'novembroazul';return''};
 var se='auto';try{se=localStorage.getItem('mt-season')||'auto'}catch(e){}var v=se==='auto'?mtAutoSeason(new Date()):se;if(v&&v!=='none')document.documentElement.dataset.season=v;})();
@@ -256,6 +258,15 @@ html[data-dk] .dmv{background:linear-gradient(180deg,#0c1a33 0%,#132650 60%,#1f3
 .ic{display:inline-block;vertical-align:middle;flex:none}.ic.il{vertical-align:-3px;margin-right:2px}
 .bigic{display:flex;justify-content:center;color:var(--acc);margin:4px 0 6px}.bigic .ic{width:44px;height:44px;stroke-width:1.6}
 .sic{flex:none;display:flex;align-items:center;margin-right:12px;color:var(--acc)}.setl .sic+span{flex:1}
+.dhero{display:flex;gap:12px;align-items:center;background:var(--acc2);border-radius:16px;padding:14px;margin-bottom:10px}.dhero>svg{color:var(--ok);flex:none}.dhero .k{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--acc)}
+.dgroups{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.dpat{display:flex;gap:12px;align-items:center;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px}.dpat .mini{width:46px;height:46px;flex:none}.dpat .mini svg{width:46px;height:46px}
+.qrbox{background:#fff;border-radius:16px;padding:10px;margin:0 auto 12px;max-width:240px;text-align:center}.qrbox svg{width:100%;display:block}.qrbox .hist{color:#555;margin-top:4px}
+.tag.mg{background:var(--acc2);color:var(--ink)}
+.mdl{width:16px;height:19px;vertical-align:-4px;margin-right:2px}
+.heatw{overflow-x:auto;padding-bottom:4px}.heat{display:grid;grid-template-columns:repeat(53,11px);gap:2px;width:max-content}.heat div{display:grid;grid-template-rows:repeat(7,11px);gap:2px}.heat i,.heatl i{width:11px;height:11px;border-radius:2px;display:block}.heatm{display:grid;grid-template-columns:repeat(53,11px);gap:2px;width:max-content;font-size:10px;color:var(--mut);margin-bottom:2px;white-space:nowrap}.heatm span{overflow:visible}
+.hm0{background:var(--line)}.hm1{background:color-mix(in srgb,var(--acc) 40%,var(--line))}.hm2{background:color-mix(in srgb,var(--acc) 70%,var(--line))}.hm3{background:var(--acc)}.hmf{background:transparent}
+.heatl{display:flex;align-items:center;gap:3px;justify-content:flex-end;font-size:11px;color:var(--mut);margin-top:6px}.heatl span{margin:0 4px}
 .mdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--mc);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);vertical-align:-1px;margin-right:3px}
 .chatb .ic,.dmic .ic,.dms .ic{vertical-align:middle}
 .wuse{display:block;width:100%;margin-top:8px;padding:8px 10px;font-size:14px}.tmpb{display:flex;align-items:center;gap:10px}.tmpb span{flex:1;font-size:14px}.tmpb button{flex:none;width:auto;padding:8px 12px}
@@ -447,6 +458,8 @@ html[data-season=natal]{--acc:#d62839;--acc2:light-dark(#fdebed,#36151a);--ok:li
 html[data-season=anonovo]{--acc:#c99a2e;--acc2:light-dark(#fbf3df,#2e2614)}
 html[data-season=verao]{--acc:#ff8a1f;--acc2:light-dark(#e3f8f8,#10292b);--ok:light-dark(#0b9a9a,#3fd6d6)}
 html[data-season=carnaval]{--acc:#9b3fd1;--acc2:light-dark(#f4e9fb,#26162f)}
+html[data-season=pascoa]{--acc:#8a5a3b;--acc2:light-dark(#f6ece4,#2a1d15)}
+html[data-season=niver]{--acc:#d4a017;--acc2:light-dark(#fbf3dc,#2b2410)}
 html[data-season=halloween]{--acc:#ff7518;--acc2:light-dark(#f1e9fb,#211830)}
 html[data-season=outubrorosa]{--acc:#e0407b;--acc2:light-dark(#fde9f1,#33172a)}
 html[data-season=novembroazul]{--acc:#2a6fdb;--acc2:light-dark(#e8f0fd,#14213a)}
@@ -705,7 +718,7 @@ const ICP={
 };
 function ic(n,sz,cls){return `<svg class="ic${cls?' '+cls:''}" viewBox="0 0 24 24" width="${sz||18}" height="${sz||18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]||''}</svg>`}
 const bigIc=n=>`<div class="bigic">${ic(n,40)}</div>`;
-const medalDot=(c,n)=>`<span class="mdot" style="--mc:${c}"></span>${n}`;
+const medalDot=(c,n)=>`<svg class="mdl" viewBox="0 0 20 24" aria-hidden="true"><path d="M5 0h4l2 7H7zM11 0h4l-2 7h-4z" fill="#c8102e" opacity=".85"/><circle cx="10" cy="15" r="7.5" fill="${c}"/><circle cx="10" cy="15" r="5" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.3"/><path d="M10 11.6l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="rgba(255,255,255,.8)"/></svg>${n}`;
 /* ditar número por voz (Android e iPhone que tenham reconhecimento de fala) */
 const VOZ=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
 const NUMW={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,trezentos:300};
@@ -902,7 +915,8 @@ function renderTreino(){
   if(!ex.length)h+=`<div class="empty">${/descanso/i.test(d.name)?'Dia de descanso':'Nenhum exercício neste dia.'}</div>`;
   h+=ex.map((e,i)=>{
     const all=doneN(e)>=e.sets,lk=e.link&&i<ex.length-1,lk2=i>0&&ex[i-1].link,t=tgt(e);
-    const tags=(lk?'<span class="tag">BI-SET com o próximo</span>':'')+(lk2&&!lk?'<span class="tag">BI-SET</span>':'')+(e.drop?`<span class="tag">DROP ×${e.drop} na última</span>`:'');
+    const mg=exGroup(e.name);
+    const tags=(mg?`<span class="tag mg">${esc(mg)}</span>`:'')+(lk?'<span class="tag">BI-SET com o próximo</span>':'')+(lk2&&!lk?'<span class="tag">BI-SET</span>':'')+(e.drop?`<span class="tag">DROP ×${e.drop} na última</span>`:'');
     const isSel=sel&&sel.id===e.id;
     const rest=lk?'sem descanso, vai direto pro próximo':P?`<span class="restx">descanso ${fmtT(P.rest)}</span>`:'descanso '+fmtT(e.rest);
     return `<article class="ex ${open===e.id?'open':''} ${all?'done':''} ${lk?'lk':''} ${lk2?'lk2':''}">
@@ -925,7 +939,7 @@ function repChips(t,cur,attr){const a=[];for(let n=Math.max(1,t-4);n<=t+2;n++)a.
 function renderEvo(seg){
   $('main').innerHTML=evoHTML(seg,true);evoBind();
 }
-function evoBind(){const es=$('evoSel');if(es)es.onchange=()=>{evoEx=es.value;render()}}
+function evoBind(){const es=$('evoSel');if(es)es.onchange=()=>{evoEx=es.value;render()};document.querySelectorAll('.heatw').forEach(w=>w.scrollLeft=w.scrollWidth)}
 function evoHTML(seg,short){
   const w=weekStats(),sk=streak(),R=records(),sc=myScore(),pt=patOf(sc.pts),nx=PAT[pt.i+1];
   let h=(seg||'')+monthCard()+(short?`<button class="setl card" data-a="pfopen" style="width:100%"><span>${ic('trophy',18,'il')} Patente, pontos e conquistas</span><small>${pt.n} · ${sc.pts} pts ›</small></button>`:'')+`
@@ -937,7 +951,7 @@ function evoHTML(seg,short){
   for(let dd=1;dd<=nd;dd++){const on=done.has(y+'-'+mo+'-'+dd);if(on)cnt++;const td=dd===now.getDate()&&mo===now.getMonth()&&y===now.getFullYear();cells+=`<div class="d ${on?'w':''} ${td?'t':''}">${dd}</div>`}
   h+=`<div class="card"><div class="calh"><button data-a="calp" aria-label="Mês anterior">‹</button><h3 style="margin:0">${M.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h3><button data-a="caln" aria-label="Próximo mês" ${calOff>=0?'disabled style="opacity:.3"':''}>›</button></div>
   <div class="sub" style="text-align:center;margin-bottom:8px">${cnt} ${cnt===1?'dia':'dias'} de treino</div>
-  <div class="cal">${['S','T','Q','Q','S','S','D'].map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div></div>`;
+  <div class="cal">${['S','T','Q','Q','S','S','D'].map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div></div>`+yearHeat();
   h+=`<div class="card"><h3>${ic('trophy',18,'il')} Recordes</h3>${R.length?R.map(r=>`<div class="pr"><div><b>${esc(r.name)}</b><div class="hist">${fmtD(r.d)}${r.rm?' · 1RM estimado '+fmtKg(Math.round(r.rm*2)/2)+' kg':''}${Date.now()-r.d<7*DAY?' · novo!':''}${r.kg3>0&&r.kg>r.kg3?`<br><span style="color:var(--ok);font-weight:600">+${Math.round((r.kg-r.kg3)/r.kg3*100)}% em 3 meses</span> (era ${fmtKg(r.kg3)} kg)`:''}</div></div><div class="r"><b>${fmtKg(r.kg)}</b> kg</div></div>`).join(''):'<div class="hist">Seus recordes aparecem aqui depois do primeiro treino finalizado.</div>'}</div>`;
   if(R.length){if(!evoEx||!S.hist[evoEx])evoEx=R[0].id;const hh=S.hist[evoEx];
     h+=`<div class="card"><h3>Evolução da carga</h3><select id="evoSel">${R.map(r=>`<option value="${esc(r.id)}" ${r.id===evoEx?'selected':''}>${esc(r.name)}</option>`).join('')}</select>${chart(hh.slice(-20).map(x=>x.kg))}
@@ -1086,7 +1100,15 @@ const NEWS15=[
   [null,'Treinando junto','Quando um amigo está treinando, aparece o exercício e a série dele na hora (dá pra desligar em O que meus amigos veem › Treinando agora e horário).'],
   [null,'Mais novidades','Fotos de progresso em Corpo › Fotos (só você vê), lembretes de água e creatina em Configurações, cor e emblema da guilda e recordes em destaque no mural.']
 ];
-const TUT_V=15;
+const NEWS16=[
+  [null,'IA mais rápida','Montar treino com a IA agora tem só 6 perguntas. Se quiser detalhar (foco, cardio, técnicas), toque em "Quero responder mais".'],
+  [null,'Ficha da academia','Em Configurações › Modelos prontos e ficha: tire foto da ficha do professor e a IA monta sua semana.'],
+  ['[data-t="corpo"]','IA monta a dieta','Em Corpo › Dieta, a IA pode montar uma dieta inicial pra você (sugestão, não substitui nutricionista).'],
+  [null,'QR code','Em Galera › Convidar / meu QR aparece seu QR. Use "Ler QR" pra adicionar um amigo na hora.'],
+  [null,'Seu ano','Na Evolução (bolinha) tem o calendário do ano: cada quadradinho é um dia de treino.'],
+  [null,'Mais coisas','Cada exercício mostra o músculo principal, a tela de treino concluído mostra sua patente, as medalhas da liga ganharam desenho, tem tema de Páscoa e de aniversário (Configurações › Meu aniversário) e você escolhe quais avisos recebe (Configurações › Tipos de aviso).']
+];
+const TUT_V=16;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -1112,7 +1134,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N15=NEWS15,N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=14?NEWS15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N16=NEWS16,N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=15?NEWS16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos (boneco com partes) ===== */
 const MGROUPS=[['peito','Peito'],['ombro','Ombro'],['costas','Costas'],['biceps','Bíceps'],['triceps','Tríceps'],['ante','Antebraço'],['abd','Abdômen'],['glut','Glúteo'],['quad','Quadríceps'],['post','Posterior de coxa'],['coxa','Coxa interna/externa'],['pant','Panturrilha']];
@@ -1411,18 +1433,37 @@ function nutriSrc(kind){
   <button class="setl" data-src="gal"><span class="sic">${ic('image',20)}</span><span>Escolher da galeria<br><small style="color:var(--mut)">Foto ou print do resultado</small></span><small>›</small></button>
   <button class="setl" data-src="foto"><span class="sic">${ic('camera',20)}</span><span>Tirar foto do papel<br><small style="color:var(--mut)">A IA lê a foto e preenche</small></span><small>›</small></button>
   <button class="setl" data-src="man"><span class="sic">${ic('pen',20)}</span><span>Preencher na mão</span><small>›</small></button>
+  ${kind==='diet'?`<button class="setl" data-src="iamonta"><span class="sic">${ic('spark',20)}</span><span>A IA monta uma dieta pra mim<br><small style="color:var(--mut)">Sugestão inicial. Não substitui nutricionista.</small></span><small>›</small></button>`:''}
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Cancelar</button></div>`);
-  $('sheet').querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{const m=b.dataset.src;closeSheet();if(m==='man')return kind==='diet'?dietEdit(S.diet?JSON.parse(JSON.stringify(S.diet)):null):bioEdit(null);pickFile(kind,m)});
+  $('sheet').querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{const m=b.dataset.src;closeSheet();if(m==='iamonta')return dietAiSheet();if(m==='man')return kind==='diet'?dietEdit(S.diet?JSON.parse(JSON.stringify(S.diet)):null):bioEdit(null);pickFile(kind,m)});
 }
 function pickFile(kind,mode){
   document.querySelectorAll('input.mtpick').forEach(e=>e.remove());
   const inp=document.createElement('input');inp.type='file';inp.className='mtpick';inp.style.cssText='position:fixed;left:-9999px;width:1px;height:1px;opacity:0';
-  inp.accept=mode==='pdf'?'application/pdf,image/*':'image/*';if(mode==='foto')inp.setAttribute('capture','environment');
+  inp.accept=mode==='pdf'?'application/pdf,image/*':'image/*';if(kind==='ficha')inp.accept='application/pdf,image/*';if(mode==='foto')inp.setAttribute('capture','environment');
   document.body.appendChild(inp);let done=false;
-  const go=()=>{if(done)return;const f=inp.files&&inp.files[0];if(!f)return;done=true;readWithAI(kind,f);setTimeout(()=>inp.remove(),60000)};
+  const go=()=>{if(done)return;const f=inp.files&&inp.files[0];if(!f)return;done=true;kind==='ficha'?fichaRead(f):readWithAI(kind,f);setTimeout(()=>inp.remove(),60000)};
   inp.addEventListener('change',go);inp.addEventListener('input',go);
   const onF=()=>{setTimeout(go,800);setTimeout(go,2500)};window.addEventListener('focus',onF,{once:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)onF()},{once:true});inp.click();
 }
+/* ===== importar a ficha da academia (foto ou PDF) ===== */
+function fichaSheet(){if(!SMP||!SMP.file)return toast('A leitura automática não está disponível agora',3000);if(!aiAllowed())return;
+  sheet(`<h2>Importar ficha da academia</h2><div class="sub">Tire foto da ficha que o professor passou (ou escolha um print/PDF). A IA monta a semana pra você conferir antes.</div>
+  <button class="setl" data-fp="foto"><span class="sic">${ic('camera',20)}</span><span>Tirar foto da ficha</span><small>›</small></button>
+  <button class="setl" data-fp="gal"><span class="sic">${ic('image',20)}</span><span>Escolher foto ou PDF</span><small>›</small></button>
+  <div class="row" style="margin-top:14px"><button id="cn" class="sec">Cancelar</button></div>`);
+  $('sheet').querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{closeSheet();pickFile('ficha',b.dataset.fp)})}
+async function fichaRead(f){const ac=new AbortController();
+  sheet(`<h2>Lendo a ficha…</h2><div class="sub">Leva uns 10 a 40 segundos.</div><div class="row" style="margin-top:16px"><button id="aiX" class="sec">Cancelar</button></div>`);$('aiX').onclick=()=>{ac.abort();closeSheet()};
+  const pr=`Você recebe a foto ou PDF de uma ficha de treino de academia (escrita à mão ou impressa). Transcreva para JSON exatamente neste formato:
+{"titulo":"Ficha da academia","resumo":"1 frase","dias":[{"dia":1,"nome":"Treino A - Peito e tríceps","exercicios":[{"nome":"Supino reto","series":4,"reps":"10","descanso":60,"obs":"","biset":false,"drop":0}]}],"dicas":[]}
+Regras: "dia" é o dia da semana (0=domingo, 1=segunda … 6=sábado). Se a ficha usar A, B, C… sem dia, distribua: A=1, B=2, C=3, D=4, E=5 (se tiver só A/B/C e der pra repetir, não repita). Copie os nomes dos exercícios como estão, corrigindo só erros óbvios de escrita. Se não tiver descanso, use 60. Não invente exercício. Se não for uma ficha de treino, responda {"error":"não parece uma ficha de treino"}.`;
+  try{const part=await fileToPart(f);const r=await Promise.race([SMP.file(pr,part,{signal:ac.signal}),new Promise((_,rj)=>setTimeout(()=>rj({code:'timeout'}),120000))]);if(ac.signal.aborted)return;closeSheet();
+    if(!r||r.error)return toast((r&&r.error?'A IA disse: '+r.error+'. ':'')+'Tente uma foto mais nítida.',4000);
+    AI={step:0,ans:{obj:[],nivel:[],dias:['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],tempo:[],local:[],foco:[],lesao:[],saude:[],cardio:[],tec:[],extra:[]},txt:{},plan:null,ctl:null,ficha:true};
+    AI.plan=aiClean(r);if(!AI.plan.days.some(d=>d&&d.ex.length))return toast('Não achei exercícios na ficha. Tente outra foto.',3500);
+    AI.plan.title=AI.plan.title||'Ficha da academia';aiPreview()}
+  catch(e){if(ac.signal.aborted)return;closeSheet();toast('Não deu pra ler agora. Tente de novo.',3500)}}
 async function readWithAI(kind,f){
   if(!saudeOk())return saudeSheet();
   if(!adulto()){toast('A IA do app é só pra maiores de 18 anos. Preencha na mão.',3500);return kind==='diet'?dietEdit(null):bioEdit(null)}
@@ -1445,6 +1486,35 @@ async function readWithAI(kind,f){
     $('aiM').onclick=()=>{closeSheet();kind==='diet'?dietEdit(S.diet?JSON.parse(JSON.stringify(S.diet)):null):bioEdit(null)};$('aiC').onclick=closeSheet}
 }
 /* --- dieta --- */
+/* ===== a IA monta uma dieta (sugestão; só 18+ e com consentimento de saúde) ===== */
+function dietAiSheet(){
+  if(!saudeOk())return saudeSheet();if(!SMP||!SMP.json)return toast('A IA não está disponível agora',3000);if(!aiAllowed())return;
+  const lp=(S.bio||[]).slice().reverse().find(x=>x.peso!=null),A=Object.assign({obj:'Perder gordura',peso:lp?lp.peso:'',alt:'',sexo:(confMine()||{}).sexo==='f'?'Feminino':(confMine()||{}).sexo==='m'?'Masculino':'',ativ:'Treino 3 a 5x por semana',ref:'5',rest:[],txt:'',orc:'Normal'},S.cfg.dietAi||{});
+  const ch=(k,opts,multi)=>`<div class="opts" style="margin:4px 0 10px">${opts.map(o=>`<button type="button" data-k="${k}" data-v="${esc(o)}" class="${multi?(A[k].includes(o)?'on':''):(A[k]===o?'on':'')}">${esc(o)}</button>`).join('')}</div>`;
+  const draw=()=>{sheet(`<h2>A IA monta sua dieta</h2><div class="hist" style="margin:-4px 0 10px">É uma sugestão pra começar. Não substitui nutricionista. Se você tem alguma doença, alergia ou está grávida, fale com um profissional antes.</div>
+    <div class="sub">Objetivo</div>${ch('obj',['Perder gordura','Manter o peso','Ganhar massa'])}
+    <div class="row" style="gap:8px"><label style="flex:1">Peso (kg)<input id="dap" inputmode="decimal" value="${esc(A.peso)}"></label><label style="flex:1">Altura (cm)<input id="daa" inputmode="numeric" value="${esc(A.alt)}"></label></div>
+    <div class="sub" style="margin-top:8px">Sexo</div>${ch('sexo',['Masculino','Feminino'])}
+    <div class="sub">Atividade</div>${ch('ativ',['Treino 1 a 2x por semana','Treino 3 a 5x por semana','Treino 6x ou mais / trabalho pesado'])}
+    <div class="sub">Refeições por dia</div>${ch('ref',['3','4','5','6'])}
+    <div class="sub">Restrições</div>${ch('rest',['Vegetariano','Vegano','Sem lactose','Sem glúten'],true)}
+    <div class="sub">Orçamento</div>${ch('orc',['Econômico','Normal'])}
+    <textarea id="dat" rows="2" maxlength="200" placeholder="Não gosto de… / horários / outras observações">${esc(A.txt)}</textarea>
+    <div class="row" style="margin-top:12px"><button id="cn" class="sec">Cancelar</button><button id="dago" class="pri">Montar dieta</button></div>`);
+    const grab=()=>{A.peso=$('dap').value.trim();A.alt=$('daa').value.trim();A.txt=$('dat').value.trim()};
+    $('sheet').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{grab();const k=b.dataset.k,v=b.dataset.v;if(Array.isArray(A[k]))A[k]=A[k].includes(v)?A[k].filter(x=>x!==v):[...A[k],v];else A[k]=v;draw()});
+    $('dago').onclick=()=>{grab();const p=parseFloat(String(A.peso).replace(',','.')),h=parseFloat(A.alt);if(!(p>30&&p<300))return toast('Coloque seu peso');if(!(h>120&&h<230))return toast('Coloque sua altura em cm');if(!A.sexo)return toast('Escolha o sexo (pra conta de calorias)');S.cfg.dietAi=A;save();dietAiGen(A)}};draw()}
+async function dietAiGen(A){const ac=new AbortController();
+  sheet(`<h2>Montando sua dieta…</h2><div class="sub">Leva uns 20 a 60 segundos.</div><div class="row" style="margin-top:16px"><button id="aiX" class="sec">Cancelar</button></div>`);$('aiX').onclick=()=>{ac.abort();closeSheet()};
+  const pr=`Você é um(a) nutricionista esportivo(a). Monte um plano alimentar de UM dia típico, em português do Brasil, com comida comum no Brasil e fácil de achar.
+Pessoa: ${A.sexo}, adulta, ${A.peso} kg, ${A.alt} cm. Objetivo: ${A.obj}. Atividade: ${A.ativ}. Refeições por dia: ${A.ref}. Restrições: ${A.rest.join(', ')||'nenhuma'}. Orçamento: ${A.orc}. Observações: ${A.txt||'nenhuma'}.
+Regras: calcule calorias e proteína de forma conservadora e segura (déficit ou superávit moderado, proteína entre 1,6 e 2,2 g/kg). Quantidades em medidas caseiras e gramas. Para cada refeição dê 1 opção principal e, se fizer sentido, 1 item começando com "Opção:" como troca. Nada de suplemento além de whey e creatina, e só como opcional. Não prometa resultado.
+Responda só JSON neste formato: {"kcal":número,"prot":gramas,"carb":gramas,"fat":gramas,"meals":[{"name":"Café da manhã","time":"07:00","items":[{"f":"Ovo mexido","q":"2 unidades"}]}],"notes":"orientações curtas: água, ajuste se tiver fome, procurar nutricionista"}`;
+  try{const r=await Promise.race([SMP.json(pr,{signal:ac.signal}),new Promise((_,rj)=>setTimeout(()=>rj({code:'timeout'}),120000))]);if(ac.signal.aborted)return;closeSheet();
+    const d={at:0,by:'ia-montou',kcal:r.kcal??null,prot:r.prot??null,carb:r.carb??null,fat:r.fat??null,notes:String(r.notes||'').slice(0,600),meals:(r.meals||[]).slice(0,8).map(m=>({id:uid(),name:String(m.name||'Refeição').slice(0,40),time:String(m.time||'').slice(0,5),items:(m.items||[]).slice(0,12).map(i=>({f:String(i.f||'').slice(0,80),q:String(i.q||'').slice(0,40)})).filter(i=>i.f)}))};
+    if(!d.meals.length)return toast('A IA não conseguiu montar agora. Tenta de novo.',3500);
+    toast('Confira e ajuste antes de salvar',3000);dietEdit(d,true)}
+  catch(e){if(ac.signal.aborted)return;closeSheet();toast(e&&e.code==='rate_limited'?'Muitos pedidos agora. Tenta daqui a pouco.':'Não deu pra montar agora. Tenta de novo.',3500)}}
 function dietEdit(d,fromAI){
   let D=d||{meals:[{id:uid(),name:'Café da manhã',time:'07:00',items:[]},{id:uid(),name:'Almoço',time:'12:00',items:[]},{id:uid(),name:'Lanche',time:'16:00',items:[]},{id:uid(),name:'Jantar',time:'20:00',items:[]}],notes:'',kcal:null,prot:null,carb:null,fat:null};
   const toTxt=m=>m.items.map(i=>i.q?i.f+' — '+i.q:i.f).join('\n'),fromTxt=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s+[—–-]\s+(.*)$/);return m?{f:m[1].trim(),q:m[2].trim()}:{f:l,q:''}});
@@ -1469,8 +1539,8 @@ function dietDay(k){return (S.dietLog[k]&&S.dietLog[k].m)||[]}
 function renderDiet(seg){
   const D=S.diet;
   if(!D){$('main').innerHTML=seg+`<div class="card" style="text-align:center;padding:26px 18px">${bigIc('leaf')}<h3 style="margin:6px 0">Coloque a dieta da sua nutri</h3><div class="sub">Importe o PDF, tire foto do papel ou monte na mão. Depois é só marcar as refeições do dia.</div>
-    <button class="pri" data-nsrc="diet" style="width:100%;margin-top:14px">Colocar dieta</button></div><div class="hist" style="margin-top:8px">Sua dieta fica só na sua conta. Amigos e guilda não veem.</div>`;
-    $('main').querySelector('[data-nsrc]').onclick=()=>nutriSrc('diet');return}
+    <button class="pri" data-nsrc="diet" style="width:100%;margin-top:14px">Colocar dieta</button>${adulto()?'<button class="sec" id="dietIa" style="width:100%;margin-top:8px">A IA monta uma pra mim</button>':''}</div><div class="hist" style="margin-top:8px">Sua dieta fica só na sua conta. Amigos e guilda não veem.</div>`;
+    $('main').querySelector('[data-nsrc]').onclick=()=>nutriSrc('diet');if($('dietIa'))$('dietIa').onclick=dietAiSheet;return}
   const k=dkey(Date.now()),done=dietDay(k),ids=D.meals.map(m=>m.id),nd=done.filter(x=>ids.includes(x)).length,ws=wStart(Date.now());
   const week=[0,1,2,3,4,5,6].map(i=>{const t=ws+i*DAY,kk=dkey(t),n=dietDay(kk).filter(x=>ids.includes(x)).length;return {l:DN[new Date(t).getDay()],p:ids.length?n/ids.length:0,fut:t>Date.now()}});
   const mac=[['kcal',''],['prot','g prot'],['carb','g carb'],['fat','g gord']].filter(([q])=>D[q]!=null).map(([q,u])=>q==='kcal'?nfmt(D[q])+' kcal':nfmt(D[q])+' '+u).join(' · ');
@@ -1725,6 +1795,13 @@ function tmpRestore(force){
 const PUSH_URL='https://meu-treino-push.jeancassiano19751975.workers.dev';
 const pushOK=()=>!!(PUSH_URL&&'serviceWorker' in navigator&&'PushManager' in window&&window.Notification);
 /* lembretes do dia (água e creatina): quem manda é o servidor de notificações, no horário de Brasília do celular */
+const NTY=[['dm','Mensagens dos amigos','conversa pessoal'],['guild','Mural da guilda','mensagens e fotos'],['checkin','Horário dos amigos','"fulano vai às 18h"'],['live','Amigo começou a treinar',''],['rem','Lembrete do meu treino','30 min antes do horário que avisei'],['hab','Água e creatina','os lembretes do dia']];
+function ntypeSheet(){const off=new Set(S.cfg.noff||[]);
+  const draw=()=>{sheet(`<h2>Tipos de aviso</h2><div class="sub" style="margin-bottom:10px">Escolha o que pode tocar no celular.</div>
+    ${NTY.map(([k,t,d])=>`<label class="chk" style="margin:8px 0"><input type="checkbox" data-nt="${k}" ${off.has(k)?'':'checked'}> <span><b>${t}</b>${d?`<br><small style="color:var(--mut)">${esc(d)}</small>`:''}</span></label>`).join('')}
+    <div class="row" style="margin-top:12px"><button id="cn" class="sec">Cancelar</button><button id="ntOk" class="pri">Salvar</button></div>`);
+    $('sheet').querySelectorAll('[data-nt]').forEach(c=>c.onchange=()=>{c.checked?off.delete(c.dataset.nt):off.add(c.dataset.nt)});
+    $('ntOk').onclick=async()=>{const L=[...off];try{await pushPost('/prefs',{off:L});S.cfg.noff=L;closeSheet();change();toast('Avisos salvos')}catch(e){toast(e===404||e===400?'Essa opção ainda está sendo liberada. Tenta mais tarde.':'Não deu pra salvar agora. Verifique a internet.',3500)}}};draw()}
 function habSheet(){const H=Object.assign({w:false,wf:'08:00',wt:'22:00',we:2,c:false,ct:'08:00'},S.cfg.hab||{});
   const on=localStorage.getItem('mt-push')==='1'&&window.Notification&&Notification.permission==='granted';
   sheet(`<h2>Lembretes do dia</h2><div class="sub" style="margin-bottom:10px">Avisos no celular pra beber água e tomar a creatina.${on?'':' <b>Ligue as notificações primeiro</b> (Configurações › Notificações).'}</div>
@@ -1805,10 +1882,15 @@ function todayStart(){
 function doneSheet(prs){
   const L=S.log[S.log.length-1];if(!L)return;const ups=lastUps.slice(),wk=weekStats(),sk=streak();
   const volT=L.vol>=1000?(L.vol/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' t':L.vol+' kg';
-  sheet(`<h2>Treino concluído</h2><div class="sub">${esc(L.name)} · ${wk.n}º treino da semana${sk>1?' · '+sk+' semanas seguidas':''}</div>
+  const doneNames=Object.keys(S.hist).filter(id=>(S.hist[id]||[]).some(x=>x.d===L.d)).map(id=>exName(id));
+  const gs=[...new Set(doneNames.map(exGroup).filter(Boolean))];
+  const sc=myScore(),pt=patOf(sc.pts),nx=PAT[pt.i+1];
+  sheet(`<div class="dhero">${ic('check',34)}<div><div class="k">TREINO CONCLUÍDO</div><h2 style="margin:0">${esc(L.name)}</h2><div class="sub">${wk.n}º treino da semana${sk>1?' · '+sk+' semanas seguidas':''}</div></div></div>
+  ${gs.length?`<div class="dgroups">${gs.map(g=>`<span class="tag mg">${esc(g)}</span>`).join('')}</div>`:''}
   <div class="dstat"><div><b>${L.min||'—'}</b>minutos</div><div><b>${L.sets}</b>séries</div><div><b>${volT}</b>volume</div></div>
   ${prs.length?`<div class="dlist">${ic('trophy',16,'il')} <b>Recorde:</b> ${prs.map(esc).join(', ')}</div>`:''}
   ${ups.length?`<div class="dlist">⬆️ <b>Carga sobe na próxima:</b> ${ups.map(esc).join(', ')}</div>`:''}
+  <div class="dpat"><div class="mini">${insignia(pt.i)}</div><div style="flex:1"><b>${pt.n}</b> · ${sc.pts} pts<div class="mbar" style="margin-top:6px"><i style="width:${nx?Math.min(100,(sc.pts-PAT[pt.i][0])/(nx[0]-PAT[pt.i][0])*100):100}%"></i></div><div class="hist">${nx?'faltam '+(nx[0]-sc.pts)+' pts pra '+nx[1]:'patente máxima'}</div></div></div>
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button><button id="stShare" class="pri">Postar nos Stories</button></div>`);
   $('stShare').onclick=()=>storyShare(L,prs);
 }
@@ -2100,6 +2182,7 @@ function socAction(a,b){
   else if(a==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
   else if(a==='send')sendReq();
   else if(a==='invite')inviteShare();
+  else if(a==='qrscan')qrScan();
   else if(a==='acc'){S.soc.friends=[...new Set([...S.soc.friends,u])];S.soc.declined=S.soc.declined.filter(x=>x!==u);change();toast('Agora vocês são amigos')}
   else if(a==='rej'){S.soc.declined=[...new Set([...S.soc.declined,u])];change();toast('Solicitação recusada')}
   else if(a==='cancel'){S.soc.out=S.soc.out.filter(x=>x!==u);change()}
@@ -2139,7 +2222,7 @@ function renderAmigos(){
   else{
     if(soc==='ro')h+=`<div class="card warn" style="margin-top:12px">Não consegui salvar seu perfil. Verifique a internet e abra o app de novo.</div>`;
     const codeCard=`<div class="card"><div class="row" style="align-items:center"><div style="flex:1"><div class="sub">Seu código de amigo</div><div class="code">${esc(S.cfg.code||'······')}</div></div><button class="sec" style="flex:none;padding:0 14px" data-a="copy">Copiar</button></div>
-    <button class="pri" data-a="invite" style="width:100%;margin-top:10px">Convidar pelo WhatsApp</button>
+    <div class="row" style="margin-top:10px"><button class="pri" data-a="invite" style="flex:2">Convidar / meu QR</button><button class="sec" data-a="qrscan" style="flex:1">Ler QR</button></div>
     <div class="row" style="margin-top:10px"><input id="fcode" maxlength="6" placeholder="Código do amigo" autocapitalize="characters" style="flex:2;text-transform:uppercase;letter-spacing:.1em"><button class="pri" style="flex:1;border-radius:12px" data-a="send">Adicionar</button></div></div>`;
     const pend=inc.filter(d=>!S.soc.friends.includes(d.id)&&!S.soc.declined.includes(d.id));
     if(pend.length)h+=`<div class="card"><h3>Solicitações (${pend.length})</h3>${pend.map(d=>{const n=nickOf(d.data());return `<div class="fr"><div class="av">${esc(n[0].toUpperCase())}</div><div class="nm"><b>${esc(n)}</b><span>quer ser seu amigo</span></div><button class="pri" data-a="acc" data-u="${esc(d.id)}">Aceitar</button><button class="sec" data-a="rej" data-u="${esc(d.id)}">Recusar</button></div>`}).join('')}</div>`;
@@ -2154,10 +2237,69 @@ function renderAmigos(){
   }
   $('main').innerHTML=galSeg()+h;galSegBind();
 }
+/* QR code feito aqui (byte, correção M, versões 1 a 15) */
+function qrMake(text){
+  const data=Array.from(new TextEncoder().encode(String(text)));
+  const ECC=[0,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24],NB=[0,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10];
+  const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+  let ver=0;for(let v=1;v<=15;v++){const cap=Math.floor(raw(v)/8)-ECC[v]*NB[v],need=4+(v<10?8:16)+data.length*8;if(need<=cap*8){ver=v;break}}
+  if(!ver)return null;
+  const size=ver*4+17,cap=Math.floor(raw(ver)/8)-ECC[ver]*NB[ver];
+  const bits=[],put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push((v>>>i)&1)};
+  put(4,4);put(data.length,ver<10?8:16);data.forEach(b=>put(b,8));
+  put(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+  for(let p=0xEC;bits.length<cap*8;p^=0xEC^0x11)put(p,8);
+  const dc=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];dc.push(b)}
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z&255};
+  const deg=ECC[ver],div=new Array(deg).fill(0);div[deg-1]=1;let root=1;
+  for(let i=0;i<deg;i++){for(let j=0;j<deg;j++){div[j]=mul(div[j],root);if(j+1<deg)div[j]^=div[j+1]}root=mul(root,2)}
+  const rs=d=>{const r=new Array(deg).fill(0);d.forEach(b=>{const f=b^r.shift();r.push(0);for(let i=0;i<deg;i++)r[i]^=mul(div[i],f)});return r};
+  const nb=NB[ver],rawCW=Math.floor(raw(ver)/8),ns=nb-rawCW%nb,sl=Math.floor(rawCW/nb),blocks=[];
+  for(let i=0,k=0;i<nb;i++){const dat=dc.slice(k,k+sl-deg+(i<ns?0:1));k+=dat.length;const e=rs(dat);if(i<ns)dat.push(0);blocks.push(dat.concat(e))}
+  const cw=[];for(let i=0;i<blocks[0].length;i++)for(let j=0;j<nb;j++)if(i!==sl-deg||j>=ns)cw.push(blocks[j][i]);
+  const M=Array.from({length:size},()=>new Array(size).fill(false)),F=Array.from({length:size},()=>new Array(size).fill(false));
+  const set=(x,y,v)=>{M[y][x]=v;F[y][x]=true};
+  for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+  const fin=(x,y)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),xx=x+dx,yy=y+dy;if(xx>=0&&xx<size&&yy>=0&&yy<size)set(xx,yy,d!==2&&d!==4)}};
+  fin(3,3);fin(size-4,3);fin(3,size-4);
+  const al=[];if(ver>1){const n=Math.floor(ver/7)+2,step=Math.ceil((ver*4+4)/(n*2-2))*2;al.push(6);for(let p=size-7;al.length<n;p-=step)al.splice(1,0,p)}
+  const L=al.length-1;al.forEach((a,i)=>al.forEach((b,j)=>{if(i===0&&j===0||i===0&&j===L||i===L&&j===0)return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}));
+  const fmt=mask=>{const d=0<<3|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=(d<<10|r)^0x5412,g=i=>((b>>>i)&1)===1;
+    for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+    for(let i=0;i<8;i++)set(size-1-i,8,g(i));for(let i=8;i<15;i++)set(8,size-15+i,g(i));set(8,size-8,true)};
+  fmt(0);
+  if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=ver<<12|r;for(let i=0;i<18;i++){const v=((b>>>i)&1)===1,a=size-11+i%3,c=Math.floor(i/3);set(a,c,v);set(c,a,v)}}
+  let i=0;for(let r=size-1;r>=1;r-=2){if(r===6)r=5;for(let v=0;v<size;v++)for(let j=0;j<2;j++){const x=r-j,up=((r+1)&2)===0,y=up?size-1-v:v;if(!F[y][x]&&i<cw.length*8){M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)===1;i++}}}
+  const MS=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const apply=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&MS[m](x,y))M[y][x]=!M[y][x]};
+  const pen=()=>{let p=0;for(let y=0;y<size;y++){let run=1;for(let x=1;x<size;x++){if(M[y][x]===M[y][x-1]){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}}
+    for(let x=0;x<size;x++){let run=1;for(let y=1;y<size;y++){if(M[y][x]===M[y-1][x]){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}}
+    for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+    let dk=0;M.forEach(r=>r.forEach(v=>{if(v)dk++}));p+=Math.floor(Math.abs(dk*20-size*size*10)/(size*size))*10;return p};
+  let best=0,bp=1e9;for(let m=0;m<8;m++){apply(m);fmt(m);const p=pen();if(p<bp){bp=p;best=m}apply(m)}
+  apply(best);fmt(best);return M}
+function qrSVG(text,dark){const M=qrMake(text);if(!M)return '';const n=M.length,q=4;let d='';M.forEach((r,y)=>r.forEach((v,x)=>{if(v)d+=`M${x+q} ${y+q}h1v1h-1z`}));
+  return `<svg viewBox="0 0 ${n+q*2} ${n+q*2}" role="img" aria-label="QR code" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="${dark||'#000'}"/></svg>`}
+
+/* ler o QR do amigo com a câmera (Android tem leitor no navegador; no iPhone usa a câmera do celular) */
+let QRS=null;
+function qrStop(){if(QRS){clearInterval(QRS.iv);try{QRS.st.getTracks().forEach(t=>t.stop())}catch(e){}QRS=null}}
+async function qrScan(){
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices){sheet(`<h2>Ler QR do amigo</h2><div class="sub">Abra a <b>câmera do celular</b> e aponte pro QR do seu amigo. Vai aparecer um link: toque nele e o app abre com o convite.</div><div class="row" style="margin-top:14px"><button id="cn" class="pri">Entendi</button></div>`);return}
+  let det;try{det=new BarcodeDetector({formats:['qr_code']})}catch(e){return toast('Seu celular não lê QR por aqui. Use a câmera do celular.',3500)}
+  sheet(`<h2>Ler QR do amigo</h2><div class="sub" style="margin-bottom:8px">Aponte pro QR que aparece no app do seu amigo.</div><video id="qrv" playsinline muted style="width:100%;border-radius:14px;background:#000;aspect-ratio:1;object-fit:cover"></video><div class="row" style="margin-top:12px"><button id="qrx" class="sec">Cancelar</button></div>`);
+  $('qrx').onclick=()=>{qrStop();closeSheet()};
+  try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('qrv');if(!v){st.getTracks().forEach(t=>t.stop());return}v.srcObject=st;await v.play();
+    QRS={st,iv:setInterval(async()=>{if(!$('qrv')||!$('ov').classList.contains('on')){qrStop();return}try{const r=await det.detect(v);if(r&&r[0]){const raw=String(r[0].rawValue||'');qrStop();closeSheet();qrHandle(raw)}}catch(e){}},350)}}
+  catch(e){qrStop();closeSheet();toast('Libere a câmera pro app pra ler o QR',3500)}}
+function qrHandle(raw){let add='',g='',n='';try{const u=new URL(raw);add=(u.searchParams.get('add')||'').toUpperCase();g=(u.searchParams.get('g')||'').toUpperCase();n=(u.searchParams.get('n')||'').slice(0,30)}catch(e){if(/^[A-Z0-9]{6}$/i.test(raw.trim()))add=raw.trim().toUpperCase()}
+  if(!/^[A-Z0-9]{6}$/.test(add)&&!/^[A-Z0-9]{6}$/.test(g))return toast('Esse QR não é de convite do Meu Treino',3000);
+  try{localStorage.setItem('mt-inv',JSON.stringify({add:/^[A-Z0-9]{6}$/.test(add)?add:'',g:/^[A-Z0-9]{6}$/.test(g)?g:'',n,at:Date.now()}))}catch(e){}invProcess()}
 const APPURL=location.origin+location.pathname.replace(/index\.html$/,'');
 function inviteLink(g){const q=new URLSearchParams();if(S.cfg.code)q.set('add',S.cfg.code);if(g&&g.code)q.set('g',g.code);q.set('n',String(S.cfg.nick||'').slice(0,30));return APPURL+'?'+q.toString()}
 function inviteShare(g){const url=inviteLink(g),txt=g?'Entra na minha guilda "'+g.name+'" no Meu Treino! Código: '+g.code:'Bora treinar junto no Meu Treino! Meu código: '+(S.cfg.code||'');
   sheet(`<h2>${g?'Convidar pra guilda':'Convidar amigos'}</h2><div class="sub" style="margin-bottom:12px">Quem abrir o link ${g?'entra na guilda e ':''}já manda pedido de amizade pra você. Se ainda não tem o app, o link mostra como instalar.</div>
+  <div class="qrbox">${qrSVG(url,'#0c1a33')}<div class="hist">Seu amigo pode ler esse QR com a câmera</div></div>
   <a class="pri" id="invWa" href="https://wa.me/?text=${encodeURIComponent(txt+'\n'+url)}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;text-decoration:none">Mandar no WhatsApp</a>
   ${navigator.share?'<button class="sec" id="invSh" style="width:100%;margin-top:8px">Outros apps</button>':''}<button class="sec" id="invCp" style="width:100%;margin-top:8px">Copiar link</button>
   <div class="row" style="margin-top:10px"><button id="cn" class="sec">Fechar</button></div>`);
@@ -2235,6 +2377,16 @@ let rkMode='pts',ext={},seenPlans=null;
 const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const kts=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getTime()};
 const myLogs=()=>S.log;
+/* calendário de calor: as últimas 52 semanas, cada quadradinho é um dia (mais forte = mais séries) */
+function yearHeat(){const sets={};S.log.forEach(l=>{const k=dkey(l.d);sets[k]=(sets[k]||0)+(l.sets||1)});
+  const end=wStart(Date.now())+6*DAY,start=end-(52*7+6)*DAY;let cols='',n=0,months='',lastM=-1;
+  for(let w=0;w<53;w++){let c='';for(let d=0;d<7;d++){const t=start+(w*7+d)*DAY,k=dkey(t),v=sets[k]||0,fut=t>Date.now();if(v)n++;
+      const lv=fut?'f':v<=0?0:v<10?1:v<18?2:3;c+=`<i class="hm${lv}" title="${esc(new Date(t).toLocaleDateString('pt-BR'))}${v?' · '+v+' séries':''}"></i>`}
+    const m=new Date(start+w*7*DAY).getMonth();months+=`<span>${m!==lastM&&w<51?['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][m]:''}</span>`;lastM=m;cols+=`<div>${c}</div>`}
+  return `<div class="card"><h3>Seu ano</h3><div class="sub" style="margin-bottom:8px">${n} ${n===1?'dia':'dias'} de treino nas últimas 52 semanas</div><div class="heatw"><div class="heatm">${months}</div><div class="heat">${cols}</div></div>
+  <div class="heatl"><span>menos</span><i class="hm0"></i><i class="hm1"></i><i class="hm2"></i><i class="hm3"></i><span>mais</span></div></div>`}
+/* grupo principal do exercício (o com mais peso) */
+const exGroupC={};function exGroup(name){if(name in exGroupC)return exGroupC[name];const m=musclesOf(name),g={};Object.keys(m).forEach(k=>{if(MP[k])g[MP[k].g]=(g[MP[k].g]||0)+m[k]});const top=Object.keys(g).sort((a,b)=>g[b]-g[a])[0];const r=top?(MGROUPS.find(x=>x[0]===top)||['',''])[1]:'';exGroupC[name]=r;return r}
 const myDatesArr=()=>[...new Set(S.log.map(l=>dkey(l.d)))].sort();
 const todayPlan=()=>S.plans.find(p=>p.date===dkey(Date.now()))||null;
 const trainedToday=()=>S.log.some(l=>dkey(l.d)===dkey(Date.now()));
@@ -2770,14 +2922,18 @@ function aiWizard(){
   const T={60:'1h',75:'1h15',90:'1h30'};if(T[S.cfg.target])AI.ans.tempo=[T[S.cfg.target]];
   aiStep();
 }
-const aiQs=()=>saudeOk()?AIQ:AIQ.filter(q=>q.k!=='lesao'&&q.k!=='saude');
+/* modo rápido: só o essencial (objetivo, nível, dias, tempo, local e lesão); o resto é opcional */
+const AICORE=['obj','nivel','dias','tempo','local','lesao'];
+const aiQs=()=>(saudeOk()?AIQ:AIQ.filter(q=>q.k!=='lesao'&&q.k!=='saude')).filter(q=>AI.full||AICORE.includes(q.k));
 function aiStep(){
   const QS=aiQs(),q=QS[AI.step],sel=AI.ans[q.k],n=QS.length;
   sheet(`<div class="sub">Pergunta ${AI.step+1} de ${n}</div><div class="mbar" style="margin:6px 0 12px"><i style="width:${(AI.step+1)/n*100}%"></i></div>
   <h2>${q.t}</h2>${q.multi?'<div class="sub" style="margin:-6px 0 8px">Pode marcar mais de um</div>':''}
   <div class="opts">${q.o.map(o=>`<button type="button" data-o="${esc(o)}" class="${sel.includes(o)?'on':''}">${o}</button>`).join('')}</div>
   ${q.txt?`<textarea id="aitxt" rows="2" maxlength="300" style="margin-top:10px" placeholder="${esc(q.txt)}">${esc(AI.txt[q.k]||'')}</textarea>`:''}
-  <div class="row" style="margin-top:16px"><button id="aib">${AI.step?'‹ Voltar':'Cancelar'}</button><button class="pri" id="ain">${AI.step===n-1?'Montar meu treino':'Próxima'}</button></div>`);
+  <div class="row" style="margin-top:16px"><button id="aib">${AI.step?'‹ Voltar':'Cancelar'}</button><button class="pri" id="ain">${AI.step===n-1?'Montar meu treino':'Próxima'}</button></div>
+  ${AI.step===n-1&&!AI.full?'<button class="ghost" id="aimore" style="width:100%;margin-top:6px">Quero responder mais (foco, cardio, técnicas…)</button>':''}`);
+  if($('aimore'))$('aimore').onclick=()=>{const t=$('aitxt');if(t)AI.txt[q.k]=t.value.trim();if(!AI.ans[q.k].length&&!q.opt&&!AI.txt[q.k])return toast('Escolha uma opção');AI.full=true;AI.step++;aiStep()};
   const grab=()=>{const t=$('aitxt');if(t)AI.txt[q.k]=t.value.trim()};
   $('sheet').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{grab();const o=b.dataset.o;
     if(q.multi){let a=sel.includes(o)?sel.filter(x=>x!==o):[...sel,o];const none=q.k==='lesao'||q.k==='saude'?'Nenhuma':q.k==='foco'?'Equilibrado':null;
@@ -2786,7 +2942,7 @@ function aiStep(){
   $('aib').onclick=()=>{grab();if(AI.step){AI.step--;aiStep()}else closeSheet()};
   $('ain').onclick=()=>{grab();if(!q.opt&&!AI.ans[q.k].length&&!(AI.txt[q.k])){toast('Escolha uma opção');return}
     if(q.k==='dias'&&AI.ans.dias.length<1){toast('Escolha pelo menos 1 dia');return}
-    if(AI.step<n-1){AI.step++;aiStep()}else aiGen(false)};
+    if(AI.step<n-1){AI.step++;aiStep()}else{if(!AI.full){if(!AI.ans.foco.length)AI.ans.foco=['Equilibrado'];if(!AI.ans.cardio.length)AI.ans.cardio=['Não'];if(!AI.ans.tec.length)AI.ans.tec=['Só um pouco']}aiGen(false)}};
 }
 function aiPrompt(){
   const a=AI.ans,t=AI.txt,dias=a.dias.map(d=>DAYIDX[d]+' ('+d+')').join(', ');
@@ -2800,7 +2956,7 @@ Respostas dela:
 - Local/equipamento: ${a.local.join(', ')}
 - Prioridade muscular: ${a.foco.join(', ')||'Equilibrado'}
 - Dores ou lesões: ${a.lesao.join(', ')||'Nenhuma'}${t.lesao?' — '+t.lesao:''}
-- Doenças ou limitações conhecidas: ${a.saude.join(', ')||'Nenhuma'}${t.saude?' — '+t.saude:''}
+- Doenças ou limitações conhecidas: ${a.saude.join(', ')||(AI.full?'Nenhuma':'não perguntado (seja conservador)')}${t.saude?' — '+t.saude:''}
 - Cardio: ${a.cardio.join(', ')||'Não'}
 - Bi-set e drop-set: ${a.tec.join(', ')||'Só um pouco'}
 - Observações: ${t.extra||'nenhuma'}
@@ -2851,18 +3007,18 @@ function aiPreview(){
   ${order.filter(i=>P.days[i]).map(i=>`<div class="fday"><b>${DN[i]} · ${esc(P.days[i].name)}</b><ul>${P.days[i].ex.map(e=>`<li><span style="color:var(--ink)">${esc(e.name)}</span> — ${e.sets}×${esc(e.reps)} · ${fmtT(e.rest)}${e.link?' · <b style="color:var(--acc)">bi-set ↓</b>':''}${e.drop?' · drop ×'+e.drop:''}${e.note?`<br><span style="font-size:13px">${esc(e.note)}</span>`:''}</li>`).join('')}</ul></div>`).join('')}
   ${P.tips.length?`<div class="card" style="background:var(--acc2);border:0"><b>Dicas</b><ul style="margin:6px 0 0;padding-left:18px;font-size:14px">${P.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
   ${AI.ans.saude.some(x=>x!=='Nenhuma')||AI.txt.saude?`<div class="card warn" style="margin:10px 0">Você marcou ${esc(AI.ans.saude.filter(x=>x!=='Nenhuma').join(', ')||'uma condição de saúde')}. O treino foi adaptado, mas confirme com seu médico antes de começar.</div>`:''}
-  <div class="note">Os pesos começam em 0: coloque a sua carga no primeiro treino. Treino gerado por IA: se tiver nutri ou personal, mostre pra eles.</div>
+  <div class="note">Se você já fez o exercício, a carga da última vez vem junto; nos outros, coloque a sua carga no primeiro treino.${AI.ficha?' Confira se a IA leu tudo certo.':' Treino gerado por IA: se tiver nutri ou personal, mostre pra eles.'}</div>
   <div style="display:grid;gap:8px;margin-top:14px"><button class="pri" id="aiy" style="min-height:54px;border-radius:14px;font:700 20px 'Barlow Condensed'">Seguir esse treino</button>
-  <div class="row"><button class="sec" id="aiagain">Gerar outro</button><button class="sec" id="aiedit">Mudar respostas</button></div>
+  ${AI.ficha?'':'<div class="row"><button class="sec" id="aiagain">Gerar outro</button><button class="sec" id="aiedit">Mudar respostas</button></div>'}
   <button class="sec" id="aiown">Prefiro montar o meu</button></div>`);
   $('aiy').onclick=()=>confirmSheet('Trocar sua semana atual por esse treino?',()=>aiApply(),'Seguir esse treino');
-  $('aiagain').onclick=()=>aiGen(true);
-  $('aiedit').onclick=()=>{AI.step=0;aiStep()};
+  if($('aiagain'))$('aiagain').onclick=()=>aiGen(true);
+  if($('aiedit'))$('aiedit').onclick=()=>{AI.step=0;aiStep()};
   $('aiown').onclick=ownSheet;
 }
 function aiApply(){
   const P=AI.plan;keepLocalBackup(S,'antes do treino da IA');S.prevDays=JSON.parse(JSON.stringify(S.days));S.cfg.aiAt=Date.now();
-  S.days=S.days.map((d,i)=>P.days[i]?{name:P.days[i].name,ex:P.days[i].ex.map(e=>mk(e.name,e.sets,e.reps,0,e.rest,{note:e.note,link:e.link,drop:e.drop}))}:{name:'Descanso',ex:[]});
+  S.days=S.days.map((d,i)=>P.days[i]?{name:P.days[i].name,ex:P.days[i].ex.map(e=>mk(e.name,e.sets,e.reps,tplKg(e.name),e.rest,{note:e.note,link:e.link,drop:e.drop}))}:{name:'Descanso',ex:[]});
   const fm={'Hipertrofia (ganhar músculo)':'Hipertrofia','Cutting (secar/definir)':'Cutting','Bulking (ganhar massa)':'Bulking','Força':'Força','Recomposição corporal':'Recomposição','Resistência':'Resistência','Saúde e condicionamento':'Saúde'};
   if(fm[AI.ans.obj[0]])S.cfg.foco=fm[AI.ans.obj[0]];
   const T={'1h':60,'1h15':75,'1h30':90,'45 min':45,'2h':120};if(T[AI.ans.tempo[0]])S.cfg.target=T[AI.ans.tempo[0]];
@@ -2891,9 +3047,10 @@ const TPL=[
 /* carga: usa a última que a pessoa fez num exercício com o mesmo nome */
 function tplKg(name){const n=norm(name).trim();let best=null;Object.keys(S.hist).forEach(id=>(S.hist[id]||[]).forEach(h=>{if(norm(h.n||exName(id)).trim()===n&&(!best||h.d>best.d))best=h}));return best?best.kg:0}
 function tplSheet(){
-  sheet(`<h2>Modelos prontos</h2><div class="sub" style="margin-bottom:10px">Escolha uma divisão. Os dias e exercícios entram no lugar do treino atual, e você ajusta como quiser depois. Se você já fez o exercício, a carga da última vez vem junto.</div>
+  sheet(`<h2>Modelos prontos</h2>${SMP&&SMP.file?`<button class="setl" id="tpFicha"><span>${ic('camera',18,'il')} Importar a ficha da academia<br><small style="color:var(--mut)">Foto da ficha do professor, a IA monta a semana</small></span><small>›</small></button>`:''}<div class="sub" style="margin-bottom:10px">Escolha uma divisão. Os dias e exercícios entram no lugar do treino atual, e você ajusta como quiser depois. Se você já fez o exercício, a carga da última vez vem junto.</div>
   ${TPL.map(([k,t,d])=>`<button class="setl" data-tp="${k}"><span>${esc(t)}<br><small style="color:var(--mut)">${esc(d)}</small></span><small>›</small></button>`).join('')}
   <div class="row" style="margin-top:12px"><button id="cn" class="sec">Fechar</button></div>`);
+  if($('tpFicha'))$('tpFicha').onclick=fichaSheet;
   $('sheet').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{const T=TPL.find(x=>x[0]===b.dataset.tp);if(!T)return;
     const det=Object.entries(T[3]).map(([d,x])=>DNF[d]+': '+TPLX[x][0]).join('<br>');
     sheet(`<h2>${esc(T[1])}</h2><div class="hist" style="margin:6px 0 12px;line-height:1.6">${det}</div><div class="sub" style="margin-bottom:12px">Isso troca o treino da semana. Seu histórico e recordes continuam. Dá pra voltar pro treino anterior em Configurações.</div>
@@ -2977,11 +3134,11 @@ async function checkProofs(force){
 }
 
 /* ===== temas de época ===== */
-const SEASONS={natal:['Natal','#d62839','Feliz Natal','🎄','snow'],anonovo:['Ano Novo','#c99a2e','Feliz Ano Novo','🥂','fireworks'],verao:['Projeto Verão','#ff8a1f','Projeto Verão','☀️','sun'],carnaval:['Carnaval','#9b3fd1','Bora pro Carnaval','🎉','confetti'],halloween:['Halloween','#ff7518','Treino assombrado','🎃','leaves'],outubrorosa:['Outubro Rosa','#e0407b','Outubro Rosa','',''],novembroazul:['Novembro Azul','#2a6fdb','Novembro Azul','','']};
+const SEASONS={natal:['Natal','#d62839','Feliz Natal','🎄','snow'],anonovo:['Ano Novo','#c99a2e','Feliz Ano Novo','🥂','fireworks'],verao:['Projeto Verão','#ff8a1f','Projeto Verão','☀️','sun'],carnaval:['Carnaval','#9b3fd1','Bora pro Carnaval','🎉','confetti'],halloween:['Halloween','#ff7518','Treino assombrado','🎃','leaves'],outubrorosa:['Outubro Rosa','#e0407b','Outubro Rosa','',''],pascoa:['Páscoa','#8a5a3b','Feliz Páscoa','🐣',''],niver:['Aniversário','#d4a017','Feliz aniversário','🎂',''],novembroazul:['Novembro Azul','#2a6fdb','Novembro Azul','','']};
 const seasonPref=()=>{try{return localStorage.getItem('mt-season')||'auto'}catch(e){return 'auto'}};
 const fxOn=()=>{try{return localStorage.getItem('mt-fx')!=='0'}catch(e){return true}};
 const seasonNow=()=>{const p=seasonPref();return p==='auto'?mtAutoSeason(new Date()):p==='none'?'':p};
-function applySeason(){const v=seasonNow();if(v&&SEASONS[v])document.documentElement.dataset.season=v;else delete document.documentElement.dataset.season;buildDeco(v);startFx()}
+function applySeason(){try{const n=S&&S.cfg&&S.cfg.niver;if(n&&localStorage.getItem('mt-niver')!==n)localStorage.setItem('mt-niver',n)}catch(e){}const v=seasonNow();if(v&&SEASONS[v])document.documentElement.dataset.season=v;else delete document.documentElement.dataset.season;buildDeco(v);startFx()}
 function buildDeco(v){
   const d=$('deco');let h='';
   if(v==='natal'){const n=14,cols=['#ff3b4f','#ffd23f','#2ecc71','#3fa9f5'];const y=x=>4+16*Math.sin(Math.PI*((x*4)%1));
@@ -3026,6 +3183,13 @@ function fireworks(c,ctx,dpr){
     ctx.globalAlpha=1};
   fxRaf=requestAnimationFrame(step);
 }
+/* aniversário: só dia e mês, fica no celular e na sua conta (ninguém vê); no dia o app fica com tema de festa */
+function niverSheet(){const [m,d]=(S.cfg.niver||'').split('-');
+  sheet(`<h2>Meu aniversário</h2><div class="sub" style="margin-bottom:12px">Só dia e mês. Ninguém vê: serve pro app ficar com tema de festa no seu dia.</div>
+  <div class="row" style="gap:8px"><label style="flex:1">Dia<select id="nvd">${Array.from({length:31},(_,i)=>`<option ${+d===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label><label style="flex:1">Mês<select id="nvm">${['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'].map((x,i)=>`<option value="${i+1}" ${+m===i+1?'selected':''}>${x}</option>`).join('')}</select></label></div>
+  <div class="row" style="margin-top:14px">${S.cfg.niver?'<button id="nvx" class="sec del">Tirar</button>':'<button id="cn" class="sec">Cancelar</button>'}<button id="nvok" class="pri">Salvar</button></div>`);
+  const put=v=>{if(v)S.cfg.niver=v;else delete S.cfg.niver;try{v?localStorage.setItem('mt-niver',v):localStorage.removeItem('mt-niver')}catch(e){}closeSheet();change();applySeason();render()};
+  $('nvok').onclick=()=>put(('0'+$('nvm').value).slice(-2)+'-'+('0'+$('nvd').value).slice(-2));if($('nvx'))$('nvx').onclick=()=>put('')}
 function seasonSheet(){
   const cur=seasonPref(),auto=mtAutoSeason(new Date());
   const opt=[['auto','Automático',SEASONS[auto]?SEASONS[auto][1]:'var(--acc)'],['none','Sem tema','#24467f'],...Object.keys(SEASONS).map(k=>[k,SEASONS[k][0],SEASONS[k][1]])];
@@ -3075,9 +3239,9 @@ function settingsSheet(){
   const t=themeNow();
   const H=t=>`<div class="sub" style="margin:18px 0 2px;font-weight:700;letter-spacing:.06em;font-size:12px">${t}</div>`,L=(k,a,b,c='')=>`<button class="setl ${c}" data-s="${k}"><span>${a}</span><small>${b} ›</small></button>`;
   sheet(`<h2>Configurações</h2>
-  ${H('PERFIL')}${L('me','Meu perfil','como os amigos me veem')}${L('nick','Meu nome',esc(S.cfg.nick||'Atleta'))}${L('song','Música do treino',spOk(S.cfg.song)?'definida':'escolher')}${pushOK()?L('push','Notificações',localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'?'ligadas':'desligadas'):''}${pushOK()?L('hab','Lembretes do dia',S.cfg.hab&&(S.cfg.hab.w||S.cfg.hab.c)?[S.cfg.hab.w?'água':'',S.cfg.hab.c?'creatina':''].filter(Boolean).join(' e '):'água e creatina'):''}
-  ${H('TREINO')}${L('mode','Modo de treino',S.cfg.mode==='opt'?'Otimizar tempo':'Padrão')}${S.cfg.mode==='opt'?L('tempo','Tempo do treino',S.cfg.target+' min'):''}${L('foco','Meu foco',esc(S.cfg.foco||'definir'))}${L('up','Subir carga automático',S.cfg.autoUp?'+'+fmtKg(S.cfg.upKg)+' kg':'desligado')}${L('wu','Aquecimento sugerido',S.cfg.wu===false?'desligado':'ligado')}${L('tpl','Modelos prontos','ABC, ABCD…')}${SMP?L('ai','Montar treino com IA',''):''}${S.prevDays&&S.cfg.aiAt&&Date.now()-S.cfg.aiAt<3*DAY?L('aiundo','Voltar pro treino anterior',''):''}
-  ${H('APARÊNCIA')}<div class="seg" style="margin:8px 0 4px">${[['dark','Azul-marinho'],['light','Claro'],['auto','Automático']].map(o=>`<button data-th="${o[0]}" class="${t===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>${L('season','Tema de época',(SEASONS[seasonNow()]||['Sem tema'])[0])}
+  ${H('PERFIL')}${L('me','Meu perfil','como os amigos me veem')}${L('nick','Meu nome',esc(S.cfg.nick||'Atleta'))}${L('song','Música do treino',spOk(S.cfg.song)?'definida':'escolher')}${pushOK()?L('push','Notificações',localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'?'ligadas':'desligadas'):''}${pushOK()?L('ntypes','Tipos de aviso',(S.cfg.noff||[]).length?(6-(S.cfg.noff||[]).length)+' de 6 ligados':'todos ligados'):''}${pushOK()?L('hab','Lembretes do dia',S.cfg.hab&&(S.cfg.hab.w||S.cfg.hab.c)?[S.cfg.hab.w?'água':'',S.cfg.hab.c?'creatina':''].filter(Boolean).join(' e '):'água e creatina'):''}
+  ${H('TREINO')}${L('mode','Modo de treino',S.cfg.mode==='opt'?'Otimizar tempo':'Padrão')}${S.cfg.mode==='opt'?L('tempo','Tempo do treino',S.cfg.target+' min'):''}${L('foco','Meu foco',esc(S.cfg.foco||'definir'))}${L('up','Subir carga automático',S.cfg.autoUp?'+'+fmtKg(S.cfg.upKg)+' kg':'desligado')}${L('wu','Aquecimento sugerido',S.cfg.wu===false?'desligado':'ligado')}${L('tpl','Modelos prontos e ficha','ABC, ABCD, foto da ficha')}${SMP?L('ai','Montar treino com IA',''):''}${S.prevDays&&S.cfg.aiAt&&Date.now()-S.cfg.aiAt<3*DAY?L('aiundo','Voltar pro treino anterior',''):''}
+  ${H('APARÊNCIA')}<div class="seg" style="margin:8px 0 4px">${[['dark','Azul-marinho'],['light','Claro'],['auto','Automático']].map(o=>`<button data-th="${o[0]}" class="${t===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>${L('season','Tema de época',(SEASONS[seasonNow()]||['Sem tema'])[0])}${L('niver','Meu aniversário',S.cfg.niver?S.cfg.niver.split('-').reverse().join('/'):'colocar (só dia e mês)')}
   ${H('PRIVACIDADE')}${L('priv','O que meus amigos veem','')}${L('saude','Dados de saúde',saudeOk()?'autorizado':'não autorizado')}${L('idade','Idade e boneco',(SEXOS.find(o=>o[0]===((confMine()||{}).sexo))||['',''])[1])}${L('pol','Política de Privacidade','')}
   ${H('DADOS E CONTA')}${L('bk','Backups do treino','')}${L('exp','Baixar meus dados','arquivo JSON')}${L('reset','Desmarcar séries da semana','')}${L('out','Sair da conta','','del')}${L('delacc','Excluir conta e dados','','del')}
   <div class="hist" style="margin-top:12px;text-align:center">Dúvidas ou pedidos sobre seus dados: <a href="mailto:${CONTATO}" style="color:inherit">${CONTATO}</a></div>
@@ -3088,8 +3252,8 @@ function settingsSheet(){
     if(k==='priv')return privSheet();if(k==='saude')return saudeSheet();if(k==='idade')return perfilConfSheet();
     if(k==='pol'){window.open(POL_URL,'_blank','noopener');return}if(k==='exp'){closeSheet();return exportData()}if(k==='delacc')return deleteSheet();
     if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
-    else if(k==='me')friendSheet(me);else if(k==='push'){if(localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'){pushOff().then(()=>{settingsSheet();toast('Notificações desligadas')})}else{pushSub(true).then(ok=>{localStorage.setItem('mt-push',(ok)?'1':'0');settingsSheet();toast(ok?'Notificações ativadas 🔔':(Notification.permission==='denied'?'Bloqueadas no celular. Libere em Configurações > Apps > Meu Treino > Notificações.':'Não deu pra ativar agora'))})}}else if(k==='mode')modeSheet();else if(k==='wu'){S.cfg.wu=S.cfg.wu===false?true:false;save();settingsSheet();toast(S.cfg.wu?'Aquecimento ligado':'Aquecimento desligado')}else if(k==='bk')backupsSheet();else if(k==='season')seasonSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
-    else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();else if(k==='hab')habSheet();else if(k==='tpl')tplSheet();else if(k==='aiundo')aiUndo();
+    else if(k==='me')friendSheet(me);else if(k==='push'){if(localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'){pushOff().then(()=>{settingsSheet();toast('Notificações desligadas')})}else{pushSub(true).then(ok=>{localStorage.setItem('mt-push',(ok)?'1':'0');settingsSheet();toast(ok?'Notificações ativadas 🔔':(Notification.permission==='denied'?'Bloqueadas no celular. Libere em Configurações > Apps > Meu Treino > Notificações.':'Não deu pra ativar agora'))})}}else if(k==='mode')modeSheet();else if(k==='wu'){S.cfg.wu=S.cfg.wu===false?true:false;save();settingsSheet();toast(S.cfg.wu?'Aquecimento ligado':'Aquecimento desligado')}else if(k==='bk')backupsSheet();else if(k==='season')seasonSheet();else if(k==='niver')niverSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
+    else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();else if(k==='hab')habSheet();else if(k==='ntypes')ntypeSheet();else if(k==='tpl')tplSheet();else if(k==='aiundo')aiUndo();
     else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
 }
 $('cfgBtn').onclick=settingsSheet;
