@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+
+    // Treino de cada pessoa: só ela lê e escreve
+    match /data/users/{uid}/{doc} {
+      allow read, write: if signed() && me() == uid;
+    }
+
+    // Perfil público (código, nome, amigos, desafios): qualquer pessoa logada lê, só o dono escreve
+    match /profiles/{uid} {
+      allow get, list: if signed() && (me() == uid || me() in resource.data.see);
+      allow write: if signed() && me() == uid;
+    }
+    // Código de amizade -> uid (pra achar alguém sem listar os perfis)
+    // só dá pra pegar um código por vez (get); ninguém lista a coleção
+    match /codes/{c} {
+      allow get: if signed();
+      allow create: if signed() && request.resource.data.uid == me()
+        && request.resource.data.keys().hasOnly(['uid', 'nick', 'at'])
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 30;
+      allow update: if signed() && resource.data.uid == me() && request.resource.data.uid == me()
+        && request.resource.data.keys().hasOnly(['uid', 'nick', 'at'])
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 30;
+      allow delete: if signed() && resource.data.uid == me();
+    }
+
+    // Código da guilda -> id (entrar sem listar as guildas); só membro grava, ninguém lista
+    match /gcodes/{c} {
+      allow get: if signed();
+      allow create, update: if signed()
+        && request.resource.data.keys().hasOnly(['gid', 'at'])
+        && request.resource.data.gid is string
+        && me() in get(/databases/$(database)/documents/guilds/$(request.resource.data.gid)).data.members
+        && get(/databases/$(database)/documents/guilds/$(request.resource.data.gid)).data.code == c;
+    }
+
+    // Guildas
+    match /guilds/{gid} {
+      // abrir uma guilda pelo id (quem tem o código) continua; listar só as suas
+      allow get: if signed();
+      allow list: if signed() && me() in resource.data.members;
+      allow create: if signed() && request.resource.data.by == me()
+        && request.resource.data.members == [me()];
+      // membro pode mudar a lista; quem não é membro só pode se adicionar
+      // Treino da Guilda: membro troca o treino (wk) e marca que vai fazer hoje (wkj)
+      allow update: if signed() && me() in resource.data.members
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wk', 'wkj'])
+        && request.resource.data.members == resource.data.members
+        && (!('wk' in request.resource.data) || (request.resource.data.wk.ex.size() <= 20 && request.resource.data.wk.by is string))
+        && (!('wkj' in request.resource.data) || request.resource.data.wkj.size() <= 40)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['wkj'])
+            || request.resource.data.wkj.diff(resource.data.get('wkj', {})).affectedKeys().hasOnly([me()]));
+      allow update: if signed()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+        && (me() in resource.data.members
+            || (request.resource.data.members.hasAll(resource.data.members)
+                && request.resource.data.members.size() == resource.data.members.size() + 1
+                && me() in request.resource.data.members))
+        && request.resource.data.members.size() <= 40;
+
+      function member() { return me() in get(/databases/$(database)/documents/guilds/$(gid)).data.members; }
+
+      match /msgs/{mid} {
+        allow read: if signed() && member();
+        allow create: if signed() && member() && request.resource.data.by == me()
+          && (!('ok' in request.resource.data) || request.resource.data.ok.size() == 0);
+        // reagir: só mexe na própria reação; confirmar prova: só outra pessoa, só o próprio voto
+        allow update: if signed() && member() && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r'])
+            && request.resource.data.r.diff(resource.data.r).affectedKeys().hasOnly([me()]))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok'])
+            && resource.data.by != me()
+            && request.resource.data.ok.diff(resource.data.ok).affectedKeys().hasOnly([me()])));
+        allow delete: if signed() && member()
+          && (resource.data.by == me() || resource.data.at < request.time.toMillis() - 45 * 86400000);
+      }
+    }
+
+    // Chat pessoal entre dois amigos: id = uids em ordem, separados por "_"
+    match /dms/{pair} {
+      function inPair() { return me() in pair.split('_'); }
+      allow get: if signed() && inPair();
+      allow list: if signed() && me() in resource.data.u;
+      allow create, update: if signed() && inPair()
+        && request.resource.data.u == pair.split('_');
+      match /msgs/{mid} {
+        allow read: if signed() && inPair();
+        allow create: if signed() && inPair() && request.resource.data.by == me()
+          && request.resource.data.text is string && request.resource.data.text.size() <= 600
+          && (!('img' in request.resource.data) || request.resource.data.img.size() <= 300000);
+        allow delete: if signed() && inPair() && resource.data.by == me();
+      }
+    }
+  }
+}

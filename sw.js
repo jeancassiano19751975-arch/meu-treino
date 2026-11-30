@@ -1,5 +1,5 @@
 // Service worker do Meu Treino: abre rápido, funciona sem internet e avisa quando tem versão nova
-const V='mt-v64';
+const V='mt-v65';
 const SHELL=['./','./index.html','./app.js','./boneco-m.webp','./boneco-f.webp','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});

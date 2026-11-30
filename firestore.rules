@@ -27,6 +27,16 @@ service cloud.firestore {
       allow delete: if signed() && resource.data.uid == me();
     }
 
+    // Código da guilda -> id (entrar sem listar as guildas); só membro grava, ninguém lista
+    match /gcodes/{c} {
+      allow get: if signed();
+      allow create, update: if signed()
+        && request.resource.data.keys().hasOnly(['gid', 'at'])
+        && request.resource.data.gid is string
+        && me() in get(/databases/$(database)/documents/guilds/$(request.resource.data.gid)).data.members
+        && get(/databases/$(database)/documents/guilds/$(request.resource.data.gid)).data.code == c;
+    }
+
     // Guildas
     match /guilds/{gid} {
       allow read: if signed();
