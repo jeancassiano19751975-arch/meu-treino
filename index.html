@@ -1136,7 +1136,10 @@ const NEWS20=[
 const NEWS21=[
   ['[data-t="corpo"]','Boneco e nomes','O ombro do boneco agora pinta igual dos dois lados. E tem mais de 150 nomes prontos de exercício: comece a digitar e escolha. Revisei os nomes: tríceps unilateral, rosca de punho, supino pegada fechada, pulley frente e bom dia agora marcam o músculo certo.']
 ];
-const TUT_V=21;
+const NEWS22=[
+  [null,'Nomes do jeito que se fala','O app entende "Cross alto", "Cros baixo", "Cross médio" e "Flexão até a falha" (ou qualquer "Flexão…"), sem precisar escrever o nome completo.']
+];
+const TUT_V=22;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -1162,7 +1165,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N21=NEWS21,N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=20?NEWS21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N22=NEWS22,N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=21?NEWS22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos (boneco com partes) ===== */
 const MGROUPS=[['peito','Peito'],['ombro','Ombro'],['costas','Costas'],['biceps','Bíceps'],['triceps','Tríceps'],['ante','Antebraço'],['abd','Abdômen'],['glut','Glúteo'],['quad','Quadríceps'],['post','Posterior de coxa'],['coxa','Coxa interna/externa'],['pant','Panturrilha']];
@@ -1207,6 +1210,7 @@ function exSearch(q){const toks=norm(q).split(/[^a-z0-9]+/).filter(Boolean);if(!
 const EXN=['Supino reto','Supino inclinado com barra','Supino inclinado com halter','Supino declinado','Supino fechado','Crucifixo','Crucifixo inclinado','Voador','Crossover','Crossover polia alta','Crossover polia média','Crossover polia baixa','Flexão de braço','Paralela','Desenvolvimento com halter','Desenvolvimento militar','Elevação lateral','Elevação frontal','Remada alta','Crucifixo invertido','Face pull','Encolhimento','Puxada frontal','Barra fixa','Remada curvada','Remada baixa','Serrote','Pullover','Levantamento terra','Hiperextensão','Rosca direta','Rosca alternada','Rosca martelo','Rosca Scott','Rosca concentrada','Rosca inclinada','Rosca inversa','Rosca punho','Tríceps pulley','Tríceps corda','Tríceps francês','Tríceps testa','Tríceps coice','Agachamento livre','Agachamento búlgaro','Agachamento sumô','Leg press 45','Hack','Afundo','Cadeira extensora','Mesa flexora','Cadeira flexora','Stiff','Elevação pélvica','Glúteo coice','Cadeira abdutora','Cadeira adutora','Panturrilha em pé','Panturrilha sentado','Abdominal crunch','Abdominal infra','Elevação de pernas','Prancha','Prancha lateral','Abdominal oblíquo','Supino reto com halter','Supino reto na máquina','Supino inclinado na máquina','Supino inclinado no smith','Supino declinado com halter','Supino articulado','Crucifixo reto com halter','Crucifixo na máquina','Peck deck','Flexão inclinada','Flexão declinada','Flexão diamante','Mergulho nas paralelas','Pullover com halter','Desenvolvimento com barra','Desenvolvimento na máquina','Desenvolvimento Arnold','Desenvolvimento no smith','Elevação lateral na polia','Elevação lateral na máquina','Elevação frontal com anilha','Elevação frontal na polia','Crucifixo inverso na máquina','Peck deck inverso','Face pull na corda','Encolhimento com halter','Encolhimento com barra','Puxada aberta','Puxada fechada','Puxada triângulo','Puxada supinada','Puxada atrás','Pulldown com corda','Barra fixa supinada','Graviton','Remada curvada supinada','Remada unilateral com halter','Remada baixa no triângulo','Remada sentada na máquina','Remada cavalinho','Remada T','Remada articulada','Pullover na polia','Terra romeno','Extensão lombar','Bom dia','Rosca direta barra W','Rosca alternada com halter','Rosca simultânea','Rosca martelo na corda','Rosca Scott máquina','Rosca na polia','Rosca 21','Rosca spider','Rosca bayesian','Rosca punho inversa','Tríceps pulley barra V','Tríceps francês na polia','Tríceps testa barra W','Tríceps coice na polia','Tríceps banco','Tríceps unilateral na polia','Tríceps máquina','Tríceps overhead na corda','Tríceps pulley inverso','Agachamento no smith','Agachamento frontal','Agachamento goblet','Leg press horizontal','Cadeira extensora unilateral','Passada','Subida no banco','Sissy squat','Flexora em pé','Flexora deitada','Stiff com halter','Nordic','Hip thrust','Ponte de glúteo','Glúteo na polia','Glúteo 4 apoios','Abdução de quadril na polia','Panturrilha no leg press','Panturrilha no smith','Panturrilha unilateral','Abdominal supra','Abdominal na máquina','Abdominal na polia','Elevação de pernas na barra','Abdominal remador','Abdominal bicicleta','Russian twist','Abdominal canivete','Roda abdominal'];
 /* regras: da mais específica pra mais genérica; peso 1 = trabalha forte, menos que 1 = leve */
 const MRULES=[
+ [/flexao plantar|plantar flexion/,{gastro:1,soleo:.5}],
  /* antebraço: antes das roscas */
  [/extensao de punho|rosca (de )?punho (invert|invers)|wrist extension|reverse wrist/,{ante_ext:1}],
  [/rosca (de )?punho|flexao de punho|wrist curl/,{ante_flex:1}],
@@ -1224,14 +1228,14 @@ const MRULES=[
  [/desenvolvimento|militar|arnold|overhead press|shoulder press|landmine press|push press/,{ombro_fr:1,ombro_lat:.5,triceps_lat:.5,triceps_med:.5}],
  /* peito */
  /* crossover/crucifixo no cabo pela altura da polia: alta = de cima pra baixo (peito de baixo), baixa = de baixo pra cima (peito de cima) */
- [/(cross ?over|cross-over|crucifixo|fly).*(polia|cabo|pegada)? ?(alta|alto|de cima|superior)|(polia|cabo) alta.*(cross|crucifixo|fly)/,{peito_inf:1,peito_med:.5}],
- [/(cross ?over|cross-over|crucifixo|fly).*(polia|cabo|pegada)? ?(baixa|baixo|de baixo|inferior)|(polia|cabo) baixa.*(cross|crucifixo|fly)/,{peito_sup:1,peito_med:.5,ombro_fr:.3}],
- [/(cross ?over|cross-over|crucifixo|fly).*(polia|cabo)? ?(media|meio|do meio|reta)/,{peito_med:1,peito_inf:.3,peito_sup:.3}],
+ [/(cross ?over|cross-over|\bcross?\b|crucifixo|fly).*(polia|cabo|pegada)? ?(alta|alto|de cima|superior)|(polia|cabo) alta.*(cros|crucifixo|fly)/,{peito_inf:1,peito_med:.5}],
+ [/(cross ?over|cross-over|\bcross?\b|crucifixo|fly).*(polia|cabo|pegada)? ?(baixa|baixo|de baixo|inferior)|(polia|cabo) baixa.*(cros|crucifixo|fly)/,{peito_sup:1,peito_med:.5,ombro_fr:.3}],
+ [/(cross ?over|cross-over|\bcross?\b|crucifixo|fly).*(polia|cabo)? ?(media|medio|meio|do meio|reta)/,{peito_med:1,peito_inf:.3,peito_sup:.3}],
  [/crucifixo inclin|fly inclin|crossover (de )?baixo pra cima/,{peito_sup:1,ombro_fr:.3}],
  [/supino inclin|incline press|chest press inclin|flexao declinada|inclinado com (halter|barra)/,{peito_sup:1,ombro_fr:.5,triceps_lat:.5}],
  [/supino declin|declinado|crucifixo declin|flexao inclinada|crossover (de )?cima pra baixo/,{peito_inf:1,triceps_lat:.5}],
  [/paralela|mergulho|\bdips?\b/,{peito_inf:1,triceps_lat:.5,triceps_med:.5}],
- [/crossover|cross over|cross-over/,{peito_med:1,peito_inf:.5}],
+ [/crossover|cross over|cross-over|\bcross?\b/,{peito_med:1,peito_inf:.5}],
  [/crucifixo|peck|pec deck|voador|\bfly\b|\bflye\b/,{peito_med:1}],
  [/supino fechado|supino (com )?pegada fechada|close grip|flexao diamante|diamond/,{triceps_lat:1,triceps_med:1,peito_med:.5}],
  [/supino|flexao de braco|flexoes de braco|push ?up|chest press|bench press|press de peito|maquina de peito/,{peito_med:1,peito_sup:.3,peito_inf:.3,ombro_fr:.5,triceps_lat:.5}],
@@ -1271,7 +1275,9 @@ const MRULES=[
  [/obliquo|russian twist|rotacao|lenhador|woodchop|prancha lateral|abdominal lateral|abdominal bicicleta|pallof|side plank/,{obliquos:1}],
  [/infra|elevacao de pernas|leg raise|abdominal inferior|abdominal reverso|canivete|tesoura|flutter|hollow|elevacao de joelhos/,{abd_inf:1,abd_sup:.3}],
  [/prancha|plank|dead ?bug|mountain climber|escalador|roda abdominal|ab wheel/,{abd_sup:.5,abd_inf:.5,obliquos:.5}],
- [/abdominal|abdomen|crunch|supra|sit ?up/,{abd_sup:1,abd_inf:.3}]
+ [/abdominal|abdomen|crunch|supra|sit ?up/,{abd_sup:1,abd_inf:.3}],
+ /* "flexão ..." sem ser de punho, plantar, nórdica ou de joelho na máquina = flexão de braço */
+ [/^flexao(?! de punho| plantar| nordica| de joelho| de perna| de quadril)\b/,{peito_med:1,triceps_lat:.5,ombro_fr:.5}]
 ];
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function musclesRule(name){const n=norm(name);for(const [re,m] of MRULES)if(re.test(n))return m;return null}
