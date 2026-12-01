@@ -53,11 +53,6 @@ jobs:
           gradle -p android assembleDebug --no-daemon
           mkdir -p out && cp android/app/build/outputs/apk/debug/app-debug.apk out/meu-treino-TESTE.apk
 
-      - name: Conferir o APK
-        run: |
-          AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
-          for f in out/*.apk; do "$AAPT" dump badging "$f" | grep -E "package:|sdkVersion|uses-permission|launchable"; "$AAPT" dump xmltree --file AndroidManifest.xml "$f" | grep -E "receiver|appwidget|TreinoWidget" ; ls -la "$f"; done
-
       - uses: actions/upload-artifact@v4
         with:
           name: meu-treino-apk
