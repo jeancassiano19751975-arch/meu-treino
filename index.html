@@ -1968,7 +1968,7 @@ function useFriendWorkout(w,from,o){
   o=o||{};const lbl=o.lbl||('do '+from);
   const t=new Date().getDay(),today=dkey(Date.now()),had=S.tmpDay&&S.tmpDay.date===today;
   const own={};S.days.concat(S.tmpDay&&S.tmpDay.orig?[S.tmpDay.orig]:[]).forEach(d=>(d.ex||[]).forEach(e=>{const k=String(e.name).trim().toLowerCase();if(!own[k])own[k]=e.id}));
-  const used=new Set(),ex=(w.ex||[]).slice(0,20).map(e=>({id:(k=>own[k]&&!used.has(own[k])?(used.add(own[k]),own[k]):uid())(String(e.name||'').trim().toLowerCase()),name:String(e.name||'Exercício').slice(0,60),sets:Math.max(1,Math.min(10,+e.sets||3)),reps:String(e.reps||'10').slice(0,10),kg:Math.max(0,+e.kg||0),rest:Math.max(15,Math.min(600,+e.rest||90)),note:'',done:[],link:false,drop:0,dropPct:20}));
+  const used=new Set(),ex=(w.ex||[]).slice(0,20).map(e=>({id:(k=>own[k]&&!used.has(own[k])?(used.add(own[k]),own[k]):uid())(String(e.name||'').trim().toLowerCase()),name:String(e.name||'Exercício').slice(0,60),sets:Math.max(1,Math.min(10,+e.sets||3)),reps:String(e.reps||'10').slice(0,10),kg:Math.max(0,+e.kg||tplKg(e.name)||0),rest:Math.max(15,Math.min(600,+e.rest||90)),note:'',done:[],link:false,drop:0,dropPct:20}));
   if(!ex.length)return toast('Esse treino está vazio');
   const cd=S.days[t];
   if(!had&&(cd.t0||cd.ex.some(doneN)))return toast('Você já começou seu treino hoje. Termine ou cancele antes.',3500);
