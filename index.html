@@ -138,6 +138,7 @@ label input,label textarea,label select{margin-top:4px}
 .toast.on{opacity:1}
 #undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:41;display:none;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 6px 6px 18px;font-size:15px;max-width:92vw;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 #undo.on{display:flex}
+#camMenu{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}#camMenu.on{display:flex}.cmbox{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:grid;gap:8px}.cmbox button{display:flex;align-items:center;gap:10px;justify-content:center;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;font-weight:600}.cmbox .cmx{background:transparent;border:0;color:var(--mut)}
 .galseg{margin:8px 0 6px}
 .ftgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.ft{padding:0;border-radius:12px;overflow:hidden;border:3px solid transparent;background:var(--card);display:flex;flex-direction:column;min-height:0}.ft.on{border-color:var(--acc)}.ft img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}.ft span{font-size:12px;padding:3px 0;color:var(--mut)}
 .ftcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ftcmp figure{margin:0}.ftcmp img{width:100%;border-radius:12px;display:block}.ftcmp figcaption{text-align:center;font-size:13px;color:var(--mut);margin-top:4px}
@@ -740,6 +741,14 @@ function vozNum(msg,cb){const R=window.SpeechRecognition||window.webkitSpeechRec
   r.onerror=e=>{closeSheet();toast(e&&e.error==='not-allowed'?'Libere o microfone pro app nas configurações do celular':'Não ouvi nada. Tenta de novo',3000)};
   r.onend=()=>{if(!ok&&$('vzc'))closeSheet()};
   try{r.start()}catch(e){closeSheet();toast('Não deu pra abrir o microfone')}}
+/* foto: no Android novo, o seletor de imagem abre só a galeria. Aqui a pessoa escolhe: câmera ou galeria */
+document.addEventListener('click',e=>{const l=e.target.closest('label');if(!l)return;const inp=l.htmlFor?document.getElementById(l.htmlFor):l.querySelector('input[type=file]');
+  if(!inp||inp.type!=='file')return;const acc=inp.accept||'';if(!/image/.test(acc)||/pdf/.test(acc))return;
+  if(inp.dataset.direct){delete inp.dataset.direct;return}e.preventDefault();camMenu(inp)},true);
+function camMenu(inp){let m=$('camMenu');if(!m){m=document.createElement('div');m.id='camMenu';document.body.appendChild(m)}
+  m.innerHTML=`<div class="cmbox" role="dialog" aria-label="Escolher foto"><button type="button" data-cm="cam">${ic('camera',20,'il')} Tirar foto</button><button type="button" data-cm="gal">${ic('image',20,'il')} Escolher da galeria</button><button type="button" data-cm="x" class="cmx">Cancelar</button></div>`;m.classList.add('on');
+  m.onclick=ev=>{const b=ev.target.closest('[data-cm]');if(ev.target===m||b&&b.dataset.cm==='x'){m.classList.remove('on');return}if(!b)return;m.classList.remove('on');
+    if(b.dataset.cm==='cam')inp.setAttribute('capture',inp.id==='picIn'?'user':'environment');else inp.removeAttribute('capture');inp.dataset.direct='1';inp.click();setTimeout(()=>{delete inp.dataset.direct},800)}}
 /* desfazer: guarda como voltar a última ação por alguns segundos */
 let UNDO=null;
 function undoBar(label,fn){const u=$('undo');if(!u)return;UNDO=fn;u.querySelector('span').textContent=label;u.classList.add('on');clearTimeout(u._t);u._t=setTimeout(()=>{u.classList.remove('on');UNDO=null},8000);
@@ -1118,7 +1127,10 @@ const NEWS17=[
 const NEWS18=[
   ['[data-t="corpo"]','Contador de calorias','Em Corpo › Dieta: toque em "+ Adicionar comida", procure (arroz, ovo, banana…), escolha a quantidade e o app soma. Ele mostra quanto falta pra bater a meta. Não achou? Coloque na mão ou deixe a IA calcular.']
 ];
-const TUT_V=18;
+const NEWS19=[
+  [null,'Câmera de volta','Ao mandar foto no mural, no chat, na foto de perfil ou nas fotos de progresso, agora aparece "Tirar foto" ou "Escolher da galeria".']
+];
+const TUT_V=19;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -1144,7 +1156,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N18=NEWS18,N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=17?NEWS18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N19=NEWS19,N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=18?NEWS19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos (boneco com partes) ===== */
 const MGROUPS=[['peito','Peito'],['ombro','Ombro'],['costas','Costas'],['biceps','Bíceps'],['triceps','Tríceps'],['ante','Antebraço'],['abd','Abdômen'],['glut','Glúteo'],['quad','Quadríceps'],['post','Posterior de coxa'],['coxa','Coxa interna/externa'],['pant','Panturrilha']];
