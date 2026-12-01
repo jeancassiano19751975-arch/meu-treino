@@ -1866,8 +1866,8 @@ async function dmSend(txt,wk){
   }catch(e){toast('Não enviou. Tenta de novo.')}
   DM.busy=false;
 }
-function openFromUrl(){try{const q=new URLSearchParams(location.search),d=q.get('dm'),t=q.get('tab');if(!d&&!t)return;history.replaceState(history.state,'',location.pathname+'?app=1');if(t&&['hoje','treino','evo','corpo','amigos','guilda'].includes(t)){tab=t;render()}if(d&&fr[d])setTimeout(()=>dmOpen(d),300)}catch(e){}}
-navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const u=e.data&&e.data.open;if(!u)return;try{const q=new URL(u).searchParams,d=q.get('dm'),t=q.get('tab');if(d&&fr[d]){closeSheet();dmOpen(d)}else if(t&&['hoje','treino','evo','corpo','amigos','guilda'].includes(t)){if(DM.cur)dmClose();tab=t;render()}}catch(x){}});
+function openFromUrl(){try{const q=new URLSearchParams(location.search),d=q.get('dm'),t=q.get('tab');if(!d&&!t)return;history.replaceState(history.state,'',location.pathname+'?app=1');if(t&&['hoje','treino','evo','corpo','amigos','guilda'].includes(t)){tab=t;if(t==='guilda'){G.pick=true;gPickUnread()}render()}if(d&&fr[d])setTimeout(()=>dmOpen(d),300)}catch(e){}}
+navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const u=e.data&&e.data.open;if(!u)return;try{const q=new URL(u).searchParams,d=q.get('dm'),t=q.get('tab');if(d&&fr[d]){closeSheet();dmOpen(d)}else if(t&&['hoje','treino','evo','corpo','amigos','guilda'].includes(t)){if(DM.cur)dmClose();tab=t;if(t==='guilda'){G.pick=true;gPickUnread()}render()}}catch(x){}});
 function gWk(v){if(!v||typeof v!=='object'||!Array.isArray(v.ex)||!v.ex.length)return null;return {n:String(v.n||'Treino').slice(0,40),by:String(v.by||''),nick:String(v.nick||'Alguém').slice(0,30),at:+v.at||0,ex:v.ex.slice(0,20).map(e=>({name:String(e&&e.name||'Exercício').slice(0,60),sets:Math.max(1,Math.min(10,+(e&&e.sets)||3)),reps:String(e&&e.reps||'10').slice(0,10),kg:Math.max(0,+(e&&e.kg)||0),rest:+(e&&e.rest)||90}))}}
 /* montar o Treino da Guilda (não mexe no treino pessoal) */
 function gwSave(n,ex){const g=gCur();if(!g)return;const wk={n:String(n||'Treino da Guilda').slice(0,40),ex:ex.slice(0,20).map(e=>({name:String(e.name).slice(0,60),sets:Math.max(1,Math.min(10,+e.sets||3)),reps:String(e.reps||'10').slice(0,10),kg:Math.max(0,+e.kg||0),rest:+e.rest||90})),by:me,nick:String(S.cfg.nick||'Atleta').slice(0,30),at:Date.now()};
@@ -2604,7 +2604,7 @@ function allCh(){
 function watchMembers(){
   if(!db)return;const want=new Set(gMembers());allCh().forEach(c=>c.members.forEach(m=>want.add(m)));
   want.forEach(m=>{if(typeof m!=='string'||m===me||fr[m]||m in ext||Object.keys(ext).length>40)return;ext[m]=null;
-    try{db.doc('profiles/'+m).onSnapshot(s=>{ext[m]=s.exists?s.data():null;if(tab==='amigos'||tab==='guilda')render();else renderFeed()},()=>{})}catch(e){}});
+    try{db.doc('profiles/'+m).onSnapshot(s=>{ext[m]=s.exists?s.data():null;if(tab==='amigos'||tab==='guilda')render();else renderFeed()},()=>{delete ext[m];setTimeout(watchMembers,5000)})}catch(e){}});
 }
 function chInfo(c){
   const M=c.members.map(m=>({u:m,d:memberData(m)}));
@@ -2878,7 +2878,9 @@ function gStyleSheet(){const g=gCur();if(!g)return;let cor=g.cor||'',em=g.em||''
 /* última mensagem de cada guilda, pra mostrar a bolinha de "tem novidade" nas outras */
 function gWatchAll(){const ids=G.list.map(g=>g.id);
   Object.keys(G.lw).forEach(id=>{if(!ids.includes(id)){try{G.lw[id]()}catch(e){}delete G.lw[id];delete G.last[id]}});
-  ids.forEach(id=>{if(G.lw[id])return;try{G.lw[id]=db.collection('guilds/'+id+'/msgs').orderBy('at','desc').limit(1).onSnapshot(s=>{const d=s.docs[0];G.last[id]=d&&d.exists?d.data():null;gBadge();const c=$('gchips');if(c&&tab==='guilda')c.innerHTML=gChips()},()=>{})}catch(e){}})}
+  ids.forEach(id=>{if(G.lw[id])return;try{G.lw[id]=db.collection('guilds/'+id+'/msgs').orderBy('at','desc').limit(1).onSnapshot(s=>{const d=s.docs[0];G.last[id]=d&&d.exists?d.data():null;gBadge();const c=$('gchips');if(c&&tab==='guilda')c.innerHTML=gChips();if(G.pick)gPickUnread()},()=>{try{G.lw[id]&&G.lw[id]()}catch(e){}delete G.lw[id];setTimeout(()=>{if(G.list.some(x=>x.id===id))gWatchAll()},4000)})}catch(e){}})}
+/* abriu pela notificação da guilda: vai direto pra guilda que tem mensagem nova */
+function gPickUnread(){const L=G.list.filter(x=>gUnread(x.id)).sort((a,b)=>(+G.last[b.id].at||0)-(+G.last[a.id].at||0));if(!L.length)return;G.pick=false;if(S.cfg.g!==L[0].id){S.cfg.g=L[0].id;G.sub='mural';gSubMsgs();save();if(tab==='guilda')render()}}
 function gUnread(id){const m=G.last[id];return !!(m&&m.by!==me&&(+m.at||0)>((S.cfg.gseen||{})[id]||0))}
 function gChips(){const g=gCur();return G.list.map(x=>`<button data-a="gpick" data-g="${esc(x.id)}" class="${g&&x.id===g.id?'on':''}" aria-pressed="${g&&x.id===g.id}"${x.cor?` style="border-color:${x.cor};${g&&x.id===g.id?'background:'+x.cor+';color:#fff':''}"`:''}>${x.em?x.em+' ':''}${esc(x.name)}${g&&x.id!==g.id&&gUnread(x.id)?'<span class="gdot" aria-label="mensagens novas"></span>':''}</button>`).join('')+(G.list.length<GMAX?'<button class="gplus" data-a="gsub" data-v="nova">+ Guilda</button>':'')}
 const gCur=()=>G.list.find(g=>g.id===S.cfg.g)||null;
@@ -2898,8 +2900,8 @@ function gSubMsgs(){
   G.unsub=db.collection('guilds/'+id+'/msgs').orderBy('at','desc').limit(60).onSnapshot(s=>{
     G.msgs=s.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()}));checkProofs();
     if(tab==='guilda'&&G.sub==='mural'&&$('gList')){const mine=G.msgs[0]&&G.msgs[0].by===me&&Date.now()-(+G.msgs[0].at||0)<8000;$('gList').innerHTML=chatHTML();gSeen();chatStick(mine)}
-    gBadge();
-  },()=>{});
+    gBadge();G.retry=0;
+  },()=>{if(G.mid!==id)return;try{G.unsub&&G.unsub()}catch(e){}G.unsub=null;G.mid=null;G.retry=(G.retry||0)+1;if(G.retry<=8)setTimeout(()=>{if(S.cfg.g===id)gSubMsgs()},Math.min(30000,1500*G.retry))});
 }
 function gSeen(){const g=gCur();if(!g)return;const t=Math.max(0,...G.msgs.map(m=>+m.at||0));if(t>(S.cfg.gseen[g.id]||0)){S.cfg.gseen[g.id]=t;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}gBadge()}
 function gBadge(){const g=gCur(),n=tab!=='guilda'?(g?G.msgs.filter(m=>m.by!==me&&(+m.at||0)>(S.cfg.gseen[g.id]||0)).length:0)+G.list.filter(x=>(!g||x.id!==g.id)&&gUnread(x.id)).length:0;window.__gb=n;galBdg()}
@@ -3028,7 +3030,7 @@ async function gJoinCode(raw){const code=String(raw||'').toUpperCase().replace(/
       if(!mem.includes(me)&&G.list.length>=GMAX){toast('Você já está em '+GMAX+' guildas. Saia de uma pra entrar nessa.',3500);return}
       if(!mem.includes(me)){if(mem.length>=40){toast('Essa guilda tá lotada');return}await db.doc('guilds/'+d.id).update({members:[...mem,me]});
         db.collection('guilds/'+d.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'entrou na guilda',img:'',at:Date.now(),k:'sys',r:{}}).catch(()=>{})}
-      S.cfg.g=d.id;G.sub='mural';save();toast('Bem-vindo à '+String(v.name||'guilda').slice(0,40));return true}catch(e){toast('Não deu pra entrar agora')}}
+      S.cfg.g=d.id;G.sub='mural';G.retry=0;gSubMsgs();save();toast('Bem-vindo à '+String(v.name||'guilda').slice(0,40));return true}catch(e){toast('Não deu pra entrar agora')}}
 async function gFind(code){let id=null;
   try{const d=await db.doc('gcodes/'+code).get();if(d.exists&&typeof d.data().gid==='string')id=d.data().gid}catch(e){}
   if(!id)try{const q=await db.collection('guilds').where('code','==',code).limit(1).get();if(!q.empty)id=q.docs[0].id}catch(e){}
@@ -3051,7 +3053,7 @@ async function gAction(a,b){
   else if(a==='gcopy'){const c=gCur().code;try{navigator.clipboard.writeText(c).then(()=>toast('Código copiado: '+c),()=>toast('Código: '+c))}catch(e){toast('Código: '+c)}}
   else if(a==='gnew'){const n=($('gname').value||'').trim().slice(0,40);if(!n){toast('Dá um nome pra guilda');return}
     if(G.list.length>=GMAX){toast('Você já está em '+GMAX+' guildas. Saia de uma pra criar outra.',3500);return}
-    try{const code=await gCode();if(!code)throw 0;const id=uid()+uid();await db.doc('guilds/'+id).set({name:n,code,by:me,members:[me],at:Date.now()});GCP[id]=1;db.doc('gcodes/'+code).set({gid:id,at:Date.now()}).catch(()=>{GCP[id]=0});S.cfg.g=id;G.sub='mural';save();
+    try{const code=await gCode();if(!code)throw 0;const id=uid()+uid();await db.doc('guilds/'+id).set({name:n,code,by:me,members:[me],at:Date.now()});GCP[id]=1;db.doc('gcodes/'+code).set({gid:id,at:Date.now()}).catch(()=>{GCP[id]=0});S.cfg.g=id;G.sub='mural';G.retry=0;G.mid=null;gSubMsgs();save();
       db.collection('guilds/'+id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'criou a guilda '+n,img:'',at:Date.now(),k:'sys',r:{}}).catch(()=>{});toast('Guilda criada! Código: '+code,3500)}catch(e){toast('Não deu pra criar agora')}}
   else if(a==='gjoin')gJoinCode(($('gjoin').value||''));
   else if(a==='ginv')inviteShare(gCur());
