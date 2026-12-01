@@ -1130,7 +1130,10 @@ const NEWS18=[
 const NEWS19=[
   [null,'Câmera de volta','Ao mandar foto no mural, no chat, na foto de perfil ou nas fotos de progresso, agora aparece "Tirar foto" ou "Escolher da galeria".']
 ];
-const TUT_V=19;
+const NEWS20=[
+  ['[data-t="corpo"]','Crossover por altura','Crossover na polia alta agora marca a parte de baixo do peito, na polia média o meio, e na polia baixa a parte de cima. Crucifixo invertido agora marca o ombro de trás.']
+];
+const TUT_V=20;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -1156,7 +1159,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N19=NEWS19,N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=18?NEWS19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N20=NEWS20,N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=19?NEWS20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos (boneco com partes) ===== */
 const MGROUPS=[['peito','Peito'],['ombro','Ombro'],['costas','Costas'],['biceps','Bíceps'],['triceps','Tríceps'],['ante','Antebraço'],['abd','Abdômen'],['glut','Glúteo'],['quad','Quadríceps'],['post','Posterior de coxa'],['coxa','Coxa interna/externa'],['pant','Panturrilha']];
@@ -1198,7 +1201,7 @@ function exSearch(q){const toks=norm(q).split(/[^a-z0-9]+/).filter(Boolean);if(!
     if(n.startsWith(norm(q)))sc+=5;if(mine.has(nm))sc+=1;res.push([sc,nm])});
   return res.sort((a,b)=>b[0]-a[0]||a[1].localeCompare(b[1],'pt-BR')).slice(0,6).map(x=>x[1])}
 /* nomes padrão pra sugerir enquanto digita */
-const EXN=['Supino reto','Supino inclinado com barra','Supino inclinado com halter','Supino declinado','Supino fechado','Crucifixo','Crucifixo inclinado','Voador','Crossover','Flexão de braço','Paralela',
+const EXN=['Supino reto','Supino inclinado com barra','Supino inclinado com halter','Supino declinado','Supino fechado','Crucifixo','Crucifixo inclinado','Voador','Crossover','Crossover polia alta','Crossover polia média','Crossover polia baixa','Flexão de braço','Paralela',
  'Desenvolvimento com halter','Desenvolvimento militar','Elevação lateral','Elevação frontal','Remada alta','Crucifixo invertido','Face pull','Encolhimento',
  'Puxada frontal','Barra fixa','Remada curvada','Remada baixa','Serrote','Pullover','Levantamento terra','Hiperextensão',
  'Rosca direta','Rosca alternada','Rosca martelo','Rosca Scott','Rosca concentrada','Rosca inclinada','Rosca inversa','Rosca punho',
@@ -1212,7 +1215,7 @@ const MRULES=[
  [/triceps coice|coice (de |no |na )?triceps|kickback de triceps|triceps kickback/,{triceps_lat:1,triceps_longa:.5}],
  [/mergulho (no |em )?banco|bench dip|triceps banco|triceps no banco|paralela no banco/,{triceps_lat:1,triceps_med:1}],
  /* ombros */
- [/crucifixo invers|crucifixo inverso|voador invers|peck deck invers|pec deck invers|peck invers|reverse (pec deck|fly)|face ?pull|crucifixo reverso|deltoide posterior|ombro posterior|posterior de ombro|remada aberta alta/,{ombro_post:1,trap_med:.5,romboides:.5}],
+ [/crucifixo invers|crucifixo inverso|crucifixo invert|voador invers|voador invert|pec deck invert|peck deck invert|peck deck invers|pec deck invers|peck invers|reverse (pec deck|fly)|face ?pull|crucifixo reverso|deltoide posterior|ombro posterior|posterior de ombro|remada aberta alta/,{ombro_post:1,trap_med:.5,romboides:.5}],
  [/elevacao lateral|lateral raise|abducao de ombro|elevacao lateral na polia|lateral na polia/,{ombro_lat:1,trap_sup:.3}],
  [/elevacao frontal|front raise|frontal (com|na|no) (halter|anilha|polia|barra|corda)/,{ombro_fr:1}],
  [/elevacao em y|y raise|\by-raise/,{trap_inf:1,ombro_post:.5}],
@@ -1220,6 +1223,10 @@ const MRULES=[
  [/encolhimento|shrug/,{trap_sup:1}],
  [/desenvolvimento|militar|arnold|overhead press|shoulder press|landmine press|push press/,{ombro_fr:1,ombro_lat:.5,triceps_lat:.5,triceps_med:.5}],
  /* peito */
+ /* crossover/crucifixo no cabo pela altura da polia: alta = de cima pra baixo (peito de baixo), baixa = de baixo pra cima (peito de cima) */
+ [/(cross ?over|cross-over|crucifixo|fly).*(polia|cabo|pegada)? ?(alta|alto|de cima|superior)|(polia|cabo) alta.*(cross|crucifixo|fly)/,{peito_inf:1,peito_med:.5}],
+ [/(cross ?over|cross-over|crucifixo|fly).*(polia|cabo|pegada)? ?(baixa|baixo|de baixo|inferior)|(polia|cabo) baixa.*(cross|crucifixo|fly)/,{peito_sup:1,peito_med:.5,ombro_fr:.3}],
+ [/(cross ?over|cross-over|crucifixo|fly).*(polia|cabo)? ?(media|meio|do meio|reta)/,{peito_med:1,peito_inf:.3,peito_sup:.3}],
  [/crucifixo inclin|fly inclin|crossover (de )?baixo pra cima/,{peito_sup:1,ombro_fr:.3}],
  [/supino inclin|incline press|chest press inclin|flexao declinada|inclinado com (halter|barra)/,{peito_sup:1,ombro_fr:.5,triceps_lat:.5}],
  [/supino declin|declinado|crucifixo declin|flexao inclinada|crossover (de )?cima pra baixo/,{peito_inf:1,triceps_lat:.5}],
