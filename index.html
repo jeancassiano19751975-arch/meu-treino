@@ -36,9 +36,6 @@ document.documentElement.classList.add(sa?'mt-app':'mt-land');if(sa)document.doc
 if(a.length===6||g.length===6)localStorage.setItem('mt-inv',JSON.stringify({add:a.length===6?a:'',g:g.length===6?g:'',n:n,at:Date.now()}));
 if(w&&w.length<6000)localStorage.setItem('mt-wl',JSON.stringify({w:w,n:n,at:Date.now()}));
 if(a||g||w){q.delete('add');q.delete('g');q.delete('w');q.delete('n');var r=q.toString();history.replaceState(history.state,'',location.pathname+(r?'?'+r:''))}}catch(e){}})();
-/* widget do Android: o APK manda ?wdg=<código> ao abrir; guarda só neste aparelho e tira do endereço */
-(function(){try{var q=new URLSearchParams(location.search),t=(q.get('wdg')||'').toLowerCase();if(/^[a-f0-9]{32}$/.test(t))localStorage.setItem('mt-wdg',t);
-if(q.has('wdg')){q.delete('wdg');var r=q.toString();history.replaceState(history.state,'',location.pathname+(r?'?'+r:''))}}catch(e){}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -800,7 +797,7 @@ function save(){
   saveLocal(JSON.stringify(S));
   if(!synced)return; /* nunca escreve no servidor antes de ler o que já existe lá */
   if(ref){clearTimeout(saveT);syncSt('pend');saveT=setTimeout(()=>{const my=++syncN,str=JSON.stringify(S);stBytes=stSize(str);stWarn(false);ref.set({state:str,at:Date.now(),sz:stBytes}).then(()=>{if(my===syncN)syncSt('ok')}).catch(()=>{syncSt('err');stWarn(true)});backupDaily()},800)}
-  pushProfile();wdgPush();
+  pushProfile();
 }
 const fmtKg=k=>(Math.round(k*100)/100).toString().replace('.',',');
 const fmtT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -3486,19 +3483,6 @@ function gymSheet(setup){
   $('gyM').onclick=()=>gymSheet(true);
   $('gyX').onclick=()=>confirmSheet('Desligar o check-in e apagar o local da academia?',()=>{S.cfg.gym=null;try{localStorage.removeItem('mt-geo')}catch(e){}S.mod=Date.now();save();closeSheet();toast('Check-in desligado. O local foi apagado.',3000);render()},'Desligar');
 }
-/* ===== widget do Android (só no APK) =====
-   O widget não lê o treino de ninguém: o app publica um RESUMO pequeno em wdg/<código do aparelho>
-   (nome do treino de cada dia, nº de exercícios, minutos e os dias treinados nas últimas 2 semanas).
-   Quem grava é sempre o app; o widget só lê. Sem código (iPhone / navegador) nada acontece. */
-let wdgLast='',wdgT=0;
-function wdgTok(){try{const t=localStorage.getItem('mt-wdg')||'';return /^[a-f0-9]{32}$/.test(t)?t:''}catch(e){return ''}}
-function wdgMin(d){const ex=d.ex||[];if(!ex.length)return 0;if(S.cfg.mode==='opt')return +S.cfg.target||60;return Math.round(ex.reduce((a,e)=>a+e.sets*(45+(+e.rest||60)),0)/60+ex.length*1.5)}
-function wdgBody(){const cut=Date.now()-15*864e5;return JSON.stringify({v:1,days:S.days.map(d=>({n:String(d.name||'').slice(0,40),ex:(d.ex||[]).length,min:wdgMin(d)})),tr:[...new Set((S.log||[]).filter(l=>l.d>=cut).map(l=>dkey(l.d)))].sort()})}
-function wdgPush(){
-  const t=wdgTok();if(!t||!db||!me||DELETING||!synced)return;clearTimeout(wdgT);
-  wdgT=setTimeout(()=>{const b=wdgBody();if(b===wdgLast)return;const j=JSON.stringify(Object.assign(JSON.parse(b),{at:Date.now()}));
-    db.doc('wdg/'+t).set({uid:me,j,at:Date.now()}).then(()=>{wdgLast=b}).catch(()=>{})},1500);
-}
 function seasonSheet(){
   const cur=seasonPref(),auto=mtAutoSeason(new Date());
   const opt=[['auto','Automático',SEASONS[auto]?SEASONS[auto][1]:'var(--acc)'],['none','Sem tema','#24467f'],...Object.keys(SEASONS).map(k=>[k,SEASONS[k][0],SEASONS[k][1]])];
@@ -3733,7 +3717,6 @@ async function deleteAll(){
     step('Treino, dieta, exames e backups');
     try{const q=await db.collection('data/users/'+me).get();for(const d of q.docs)await del('data/users/'+me+'/'+d.id)}catch(e){}
     await del('data/users/'+me+'/treino');await del('data/users/'+me+'/conf');
-    {const t=wdgTok();if(t)await del('wdg/'+t)}
     step('Conta de login');
     try{Object.keys(localStorage).filter(k=>/^(mt-|treino)/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
     const r=window.mtDeleteUser?await window.mtDeleteUser():{ok:false};
@@ -3857,7 +3840,7 @@ async function backupsSheet(){
     try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
     const changed=!remote||JSON.stringify(S)!==v.state;
     if(changed&&(S.touched||(S.log||[]).length))ref.set({state:JSON.stringify(S),at:Date.now()}).catch(()=>{});
-    backupDaily();render();wdgPush();
+    backupDaily();render();
   }catch(e){}
   if(!synced)return;
   if(!S.cfg.nick&&window.__mtName){S.cfg.nick=String(window.__mtName).slice(0,30);save()}

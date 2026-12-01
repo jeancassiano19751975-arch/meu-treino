@@ -22,18 +22,6 @@ service cloud.firestore {
       allow get, list: if signed() && (me() == uid || me() in resource.data.see);
       allow write: if signed() && me() == uid;
     }
-    // Resumo do widget do Android: o código (32 letras aleatórias) fica só no aparelho.
-    // Quem tem o código lê um doc por vez (o widget, sem login); ninguém lista. Só o dono grava.
-    match /wdg/{t} {
-      allow get: if t.size() == 32;
-      allow create: if signed() && request.resource.data.uid == me()
-        && request.resource.data.keys().hasOnly(['uid', 'j', 'at'])
-        && request.resource.data.j is string && request.resource.data.j.size() <= 4000;
-      allow update: if signed() && resource.data.uid == me() && request.resource.data.uid == me()
-        && request.resource.data.keys().hasOnly(['uid', 'j', 'at'])
-        && request.resource.data.j is string && request.resource.data.j.size() <= 4000;
-      allow delete: if signed() && resource.data.uid == me();
-    }
     // Código de amizade -> uid (pra achar alguém sem listar os perfis)
     // só dá pra pegar um código por vez (get); ninguém lista a coleção
     match /codes/{c} {

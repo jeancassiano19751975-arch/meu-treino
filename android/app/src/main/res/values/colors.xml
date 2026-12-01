@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="navy">#FF0C1A33</color>
-    <color name="wdgBg">#FF0F2142</color>
-    <color name="wdgLine">#FF24467F</color>
-    <color name="wdgText">#FFE9EEFB</color>
-    <color name="wdgMuted">#FFA9B6D6</color>
-    <color name="wdgAcc">#FF7FB0FF</color>
-</resources>
