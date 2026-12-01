@@ -1158,7 +1158,10 @@ const NEWS22=[
 const NEWS23=[
   [null,'Dados mais seguros','O backup diário ficou mais leve: gasta bem menos internet. E agora em Configurações › Tamanho dos dados você vê quanto espaço seu treino ocupa na nuvem.']
 ];
-const TUT_V=23;
+const NEWS24=[
+  [null,'Check-in na academia','Novo em Configurações › Check-in na academia: salve o lugar da sua academia e, quando abrir o app lá dentro, ele faz o check-in sozinho e pergunta se quer começar o treino. É opcional e ninguém vê o local, nem seus amigos.']
+];
+const TUT_V=24;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -1184,7 +1187,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N23=NEWS23,N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=22?NEWS23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N24=NEWS24,N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=23?NEWS24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos (boneco com partes) ===== */
 const MGROUPS=[['peito','Peito'],['ombro','Ombro'],['costas','Costas'],['biceps','Bíceps'],['triceps','Tríceps'],['ante','Antebraço'],['abd','Abdômen'],['glut','Glúteo'],['quad','Quadríceps'],['post','Posterior de coxa'],['coxa','Coxa interna/externa'],['pant','Panturrilha']];
@@ -3405,6 +3408,70 @@ function niverSheet(){const [m,d]=(S.cfg.niver||'').split('-');
   <div class="row" style="margin-top:14px">${S.cfg.niver?'<button id="nvx" class="sec del">Tirar</button>':'<button id="cn" class="sec">Cancelar</button>'}<button id="nvok" class="pri">Salvar</button></div>`);
   const put=v=>{if(v)S.cfg.niver=v;else delete S.cfg.niver;try{v?localStorage.setItem('mt-niver',v):localStorage.removeItem('mt-niver')}catch(e){}closeSheet();change();applySeason();render()};
   $('nvok').onclick=()=>put(('0'+$('nvm').value).slice(-2)+'-'+('0'+$('nvd').value).slice(-2));if($('nvx'))$('nvx').onclick=()=>put('')}
+/* ===== check-in na academia pela localização =====
+   Opcional. O local da academia fica só no treino privado da pessoa (S.cfg.gym), nunca no perfil.
+   A localização só é lida com o app aberto; os dias de check-in ficam em S.gymIn (só datas). */
+function geoOk(){return 'geolocation' in navigator}
+function geoDist(a,b){const R=6371e3,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function geoPos(fresh){return new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||0}),no,{enableHighAccuracy:true,timeout:15000,maximumAge:fresh?0:60000}))}
+const gymDays=()=>Array.isArray(S.gymIn)?S.gymIn:[];
+function gymMonth(){const m=dkey(Date.now()).slice(0,7);return gymDays().filter(k=>String(k).startsWith(m)).length}
+const fmtDist=d=>d<1000?Math.round(d)+' m':(d/1000).toFixed(1).replace('.',',')+' km';
+async function geoAllowed(){
+  try{const r=await navigator.permissions.query({name:'geolocation'});if(r.state==='granted')return true;if(r.state==='denied')return false}catch(e){}
+  try{return localStorage.getItem('mt-geo')==='1'}catch(e){return false}
+}
+let geoBusy=false,geoLast=0;
+async function geoCheck(manual){
+  const g=S.cfg.gym;if(!g||!geoOk()||geoBusy)return;
+  const today=dkey(Date.now());
+  if(!manual){if(gymDays().includes(today)||Date.now()-geoLast<10*60e3||document.hidden)return;if(!(await geoAllowed()))return}
+  geoBusy=true;geoLast=Date.now();
+  try{const p=await geoPos(manual),d=geoDist(g,p),acc=Math.min(p.acc,150);
+    if(d-acc<=(g.r||200)){if(!gymDays().includes(today)){S.gymIn=gymDays().concat(today).slice(-400);S.mod=Date.now();save()}geoArrived()}
+    else if(manual)toast('Você está a '+fmtDist(d)+' da academia salva.',3500);
+  }catch(e){if(manual)toast(e&&e.code===1?'A localização está bloqueada pro app. Libere nas configurações do celular.':'Não deu pra pegar a localização agora. Tente de novo.',4000)}
+  geoBusy=false;
+}
+function geoArrived(){
+  const i=hojeCur!=null&&hojeDate===dkey(Date.now())?hojeCur:new Date().getDay(),d=S.days[i];
+  if(X||trainedToday()||$('ov').classList.contains('on')||!d||!d.ex.length||d.t0){toast('Check-in na academia feito',2500);return}
+  tab='hoje';open=null;render();window.scrollTo(0,0);
+  sheet(`<h2>Chegou na academia</h2><div class="sub">Check-in feito. Hoje é <b>${esc(d.name||'treino')}</b>. Bora começar?</div><div class="row" style="margin-top:14px"><button id="cn" class="sec">Agora não</button><button id="gyGo" class="pri">Começar treino</button></div>`);
+  $('gyGo').onclick=()=>{closeSheet();todayStart()};
+}
+function gymSheet(setup){
+  if(!geoOk()){sheet('<h2>Check-in na academia</h2><div class="sub">Este celular não deixa o app usar a localização.</div><div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>');return}
+  const g=S.cfg.gym,info=`<div class="sub" style="margin-bottom:12px">Quando você abrir o app dentro da academia, ele faz o check-in sozinho e pergunta se quer começar o treino de hoje.<br><br>A localização só é usada com o app aberto. O local da academia fica só na sua conta: <b>ninguém vê, nem seus amigos</b>.</div>`;
+  if(!g||setup){
+    sheet(`<h2>${setup?'Mudar de academia':'Check-in na academia'}</h2>${info}<label>Nome da academia (opcional)<input id="gyN" maxlength="40" placeholder="Ex.: Academia do bairro"></label>
+    <div class="hist" style="margin:10px 0">Faça isso <b>dentro da academia</b>: o app salva o lugar onde você está agora. O celular vai pedir permissão de localização.</div>
+    <div class="row" style="margin-top:6px"><button id="cn" class="sec">Cancelar</button><button id="gyS" class="pri">Estou na academia: salvar</button></div>`);
+    $('gyS').onclick=async()=>{const b=$('gyS');b.disabled=true;b.textContent='Pegando a localização…';
+      try{const p=await geoPos(true);
+        if(p.acc>300){toast('O sinal de localização está fraco ('+fmtDist(p.acc)+'). Vá pra perto da porta ou de uma janela e tente de novo.',5000);b.disabled=false;b.textContent='Estou na academia: salvar';return}
+        const r4=x=>Math.round(x*1e4)/1e4;
+        S.cfg.gym={lat:r4(p.lat),lng:r4(p.lng),r:200,name:($('gyN').value||'').trim().slice(0,40)};
+        const t=dkey(Date.now());if(!gymDays().includes(t))S.gymIn=gymDays().concat(t).slice(-400);
+        try{localStorage.setItem('mt-geo','1')}catch(e){}geoLast=Date.now();
+        S.mod=Date.now();save();closeSheet();toast('Academia salva. Check-in de hoje feito!',3000);render();
+      }catch(e){b.disabled=false;b.textContent='Estou na academia: salvar';toast(e&&e.code===1?'Você não deixou o app usar a localização. Dá pra liberar nas configurações do celular.':'Não deu pra pegar a localização agora. Tente de novo.',4500)}};
+    return;
+  }
+  const n=gymMonth(),tot=gymDays().length;
+  sheet(`<h2>Check-in na academia</h2>${info}
+  <div class="card" style="margin:0 0 12px;padding:12px"><b>${esc(g.name||'Minha academia')}</b><div class="sub">${n} ${n===1?'check-in':'check-ins'} este mês · ${tot} no total</div></div>
+  <div class="sub">Distância pra contar como "na academia"</div>
+  <div class="seg" style="margin:6px 0 12px">${[100,200,300].map(r=>`<button data-gr="${r}" class="${(g.r||200)===r?'on':''}">${r} m</button>`).join('')}</div>
+  <button class="setl" id="gyC"><span>Fazer check-in agora</span><small>›</small></button>
+  <button class="setl" id="gyM"><span>Mudei de academia</span><small>salvar onde estou agora ›</small></button>
+  <button class="setl del" id="gyX"><span>Desligar e apagar o local</span><small>›</small></button>
+  <div class="row" style="margin-top:12px"><button id="cn" class="sec">Fechar</button></div>`);
+  $('sheet').querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>{S.cfg.gym=Object.assign({},S.cfg.gym,{r:+b.dataset.gr});S.mod=Date.now();save();gymSheet()});
+  $('gyC').onclick=()=>{closeSheet();geoCheck(true)};
+  $('gyM').onclick=()=>gymSheet(true);
+  $('gyX').onclick=()=>confirmSheet('Desligar o check-in e apagar o local da academia?',()=>{S.cfg.gym=null;try{localStorage.removeItem('mt-geo')}catch(e){}S.mod=Date.now();save();closeSheet();toast('Check-in desligado. O local foi apagado.',3000);render()},'Desligar');
+}
 function seasonSheet(){
   const cur=seasonPref(),auto=mtAutoSeason(new Date());
   const opt=[['auto','Automático',SEASONS[auto]?SEASONS[auto][1]:'var(--acc)'],['none','Sem tema','#24467f'],...Object.keys(SEASONS).map(k=>[k,SEASONS[k][0],SEASONS[k][1]])];
@@ -3455,7 +3522,7 @@ function settingsSheet(){
   const H=t=>`<div class="sub" style="margin:18px 0 2px;font-weight:700;letter-spacing:.06em;font-size:12px">${t}</div>`,L=(k,a,b,c='')=>`<button class="setl ${c}" data-s="${k}"><span>${a}</span><small>${b} ›</small></button>`;
   sheet(`<h2>Configurações</h2>
   ${H('PERFIL')}${L('me','Meu perfil','como os amigos me veem')}${L('nick','Meu nome',esc(S.cfg.nick||'Atleta'))}${L('song','Música do treino',spOk(S.cfg.song)?'definida':'escolher')}${pushOK()?L('push','Notificações',localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'?'ligadas':'desligadas'):''}${pushOK()?L('ntypes','Tipos de aviso',(S.cfg.noff||[]).length?(6-(S.cfg.noff||[]).length)+' de 6 ligados':'todos ligados'):''}${pushOK()?L('hab','Lembretes do dia',S.cfg.hab&&(S.cfg.hab.w||S.cfg.hab.c)?[S.cfg.hab.w?'água':'',S.cfg.hab.c?'creatina':''].filter(Boolean).join(' e '):'água e creatina'):''}
-  ${H('TREINO')}${L('mode','Modo de treino',S.cfg.mode==='opt'?'Otimizar tempo':'Padrão')}${S.cfg.mode==='opt'?L('tempo','Tempo do treino',S.cfg.target+' min'):''}${L('foco','Meu foco',esc(S.cfg.foco||'definir'))}${L('up','Subir carga automático',S.cfg.autoUp?'+'+fmtKg(S.cfg.upKg)+' kg':'desligado')}${L('wu','Aquecimento sugerido',S.cfg.wu===false?'desligado':'ligado')}${L('tpl','Modelos prontos e ficha','ABC, ABCD, foto da ficha')}${SMP?L('ai','Montar treino com IA',''):''}${S.prevDays&&S.cfg.aiAt&&Date.now()-S.cfg.aiAt<3*DAY?L('aiundo','Voltar pro treino anterior',''):''}
+  ${H('TREINO')}${L('mode','Modo de treino',S.cfg.mode==='opt'?'Otimizar tempo':'Padrão')}${S.cfg.mode==='opt'?L('tempo','Tempo do treino',S.cfg.target+' min'):''}${L('foco','Meu foco',esc(S.cfg.foco||'definir'))}${L('up','Subir carga automático',S.cfg.autoUp?'+'+fmtKg(S.cfg.upKg)+' kg':'desligado')}${L('wu','Aquecimento sugerido',S.cfg.wu===false?'desligado':'ligado')}${L('gym','Check-in na academia',S.cfg.gym?'ligado · '+gymMonth()+' este mês':'desligado')}${L('tpl','Modelos prontos e ficha','ABC, ABCD, foto da ficha')}${SMP?L('ai','Montar treino com IA',''):''}${S.prevDays&&S.cfg.aiAt&&Date.now()-S.cfg.aiAt<3*DAY?L('aiundo','Voltar pro treino anterior',''):''}
   ${H('APARÊNCIA')}<div class="seg" style="margin:8px 0 4px">${[['dark','Azul-marinho'],['light','Claro'],['auto','Automático']].map(o=>`<button data-th="${o[0]}" class="${t===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>${L('season','Tema de época',(SEASONS[seasonNow()]||['Sem tema'])[0])}${L('niver','Meu aniversário',S.cfg.niver?S.cfg.niver.split('-').reverse().join('/'):'colocar (só dia e mês)')}
   ${H('PRIVACIDADE')}${L('priv','O que meus amigos veem','')}${L('saude','Dados de saúde',saudeOk()?'autorizado':'não autorizado')}${L('idade','Idade e boneco',(SEXOS.find(o=>o[0]===((confMine()||{}).sexo))||['',''])[1])}${L('pol','Política de Privacidade','')}
   ${H('DADOS E CONTA')}${L('bk','Backups do treino','')}${L('sz','Tamanho dos dados',stKB()+' KB de 1.024 KB',stBytes>=ST_WARN?'del':'')}${L('exp','Baixar meus dados','arquivo JSON')}${L('reset','Desmarcar séries da semana','')}${L('out','Sair da conta','','del')}${L('delacc','Excluir conta e dados','','del')}
@@ -3467,7 +3534,7 @@ function settingsSheet(){
     if(k==='priv')return privSheet();if(k==='saude')return saudeSheet();if(k==='idade')return perfilConfSheet();
     if(k==='pol'){window.open(POL_URL,'_blank','noopener');return}if(k==='exp'){closeSheet();return exportData()}if(k==='delacc')return deleteSheet();
     if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
-    else if(k==='me')friendSheet(me);else if(k==='push'){if(localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'){pushOff().then(()=>{settingsSheet();toast('Notificações desligadas')})}else{pushSub(true).then(ok=>{localStorage.setItem('mt-push',(ok)?'1':'0');settingsSheet();toast(ok?'Notificações ativadas 🔔':(Notification.permission==='denied'?'Bloqueadas no celular. Libere em Configurações > Apps > Meu Treino > Notificações.':'Não deu pra ativar agora'))})}}else if(k==='mode')modeSheet();else if(k==='wu'){S.cfg.wu=S.cfg.wu===false?true:false;save();settingsSheet();toast(S.cfg.wu?'Aquecimento ligado':'Aquecimento desligado')}else if(k==='bk')backupsSheet();else if(k==='sz')toast(`Seu treino, histórico e dieta ocupam ${stKB()} KB na nuvem. O limite é 1.024 KB. ${stBytes>=ST_WARN?'Está perto: avise o Jean.':'Está tranquilo.'}`,5000);else if(k==='season')seasonSheet();else if(k==='niver')niverSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
+    else if(k==='me')friendSheet(me);else if(k==='push'){if(localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'){pushOff().then(()=>{settingsSheet();toast('Notificações desligadas')})}else{pushSub(true).then(ok=>{localStorage.setItem('mt-push',(ok)?'1':'0');settingsSheet();toast(ok?'Notificações ativadas 🔔':(Notification.permission==='denied'?'Bloqueadas no celular. Libere em Configurações > Apps > Meu Treino > Notificações.':'Não deu pra ativar agora'))})}}else if(k==='mode')modeSheet();else if(k==='wu'){S.cfg.wu=S.cfg.wu===false?true:false;save();settingsSheet();toast(S.cfg.wu?'Aquecimento ligado':'Aquecimento desligado')}else if(k==='bk')backupsSheet();else if(k==='sz')toast(`Seu treino, histórico e dieta ocupam ${stKB()} KB na nuvem. O limite é 1.024 KB. ${stBytes>=ST_WARN?'Está perto: avise o Jean.':'Está tranquilo.'}`,5000);else if(k==='season')seasonSheet();else if(k==='niver')niverSheet();else if(k==='gym')gymSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
     else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();else if(k==='hab')habSheet();else if(k==='ntypes')ntypeSheet();else if(k==='tpl')tplSheet();else if(k==='aiundo')aiUndo();
     else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
 }
@@ -3693,6 +3760,7 @@ function mergeState(L,Rm){
   const newer=(A.mod||0)>(B.mod||0)?A:B,older=newer===A?B:A;
   out.cfg=Object.assign({},older.cfg||{},newer.cfg||{});out.cfg.code=(B.cfg&&B.cfg.code)||(A.cfg&&A.cfg.code);out.cfg.nickOk=!!((A.cfg||{}).nickOk||(B.cfg||{}).nickOk);
   out.log=unionBy(A.log,B.log,x=>x.d).sort((a,b)=>a.d-b.d);
+  out.gymIn=[...new Set([...(Array.isArray(A.gymIn)?A.gymIn:[]),...(Array.isArray(B.gymIn)?B.gymIn:[])])].sort().slice(-400);
   out.hist={};new Set([...Object.keys(A.hist||{}),...Object.keys(B.hist||{})]).forEach(k=>{out.hist[k]=unionBy((A.hist||{})[k],(B.hist||{})[k],x=>x.d).sort((a,b)=>a.d-b.d)});
   out.body=unionBy(A.body,B.body,x=>x.d).sort((a,b)=>a.d-b.d);
   out.plans=unionBy(A.plans,B.plans,x=>x.date,(o,n)=>(n.at||0)>(o.at||0)?n:o);
@@ -3769,6 +3837,7 @@ async function backupsSheet(){
   await confLoad();
   if(!confOk())await confFlow();
   if(!S.cfg.nickOk)nameSheet();
+  setTimeout(()=>geoCheck(false),3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>geoCheck(false),1500)});
   setTimeout(maybeTut,1500);
 })();
 }
