@@ -439,7 +439,7 @@ h1#hello{font-size:30px;margin-top:2px;letter-spacing:-.01em}
 .set:active,.chip:active,.days button:active,.tabs button:active,.pri:active,.sec:active{transform:scale(.95)}
 .fchip{border:0;box-shadow:var(--sh);border-radius:16px;padding:8px 14px}
 .sheet{border-radius:26px 26px 0 0;box-shadow:0 -10px 40px #0003}
-.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:var(--line);margin:-6px auto 12px}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--mut);opacity:.5;margin:-6px auto 14px}.sheet{touch-action:pan-y;overscroll-behavior:contain}
 .ov{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .pri{box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 35%,transparent)}
 /* barra de baixo estilo app */
@@ -1018,8 +1018,23 @@ $('tstop').onclick=()=>{clearInterval(tInt);restNotify(0);$('timer').classList.r
 /* ===== folhas ===== */
 let sheetParent=null;
 function closeSheet(){$('ov').classList.remove('on');const p=sheetParent;sheetParent=null;if(p)p()}
-function sheet(h){$('sheet').innerHTML=h;$('ov').classList.add('on');const c=$('cn');if(c)c.onclick=closeSheet}
+function sheet(h){const sh=$('sheet');sh.style.transform='';$('ov').style.background='';sh.innerHTML=h;$('ov').classList.add('on');const c=$('cn');if(c)c.onclick=closeSheet}
 $('ov').onclick=e=>{if(e.target.id==='ov')closeSheet()};
+/* arrastar a folha pra baixo pra fechar: segue o dedo (sem animação); passou de ~1/4 ou foi rápido, fecha; senão volta pro lugar */
+(function(){const sh=$('sheet'),ov=$('ov');let y0=0,x0=0,t0=0,dy=0,on=false,ok=false;
+  const noDrag=el=>el.closest('input,textarea,select,[contenteditable],.nodrag');
+  const hScroll=el=>{for(let n=el;n&&n!==sh;n=n.parentElement){if(n.scrollWidth>n.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(n).overflowX))return true}return false};
+  const locked=()=>ov.dataset.lock==='1'; /* folhas que não podem fechar (ex.: escolher o apelido) */
+  sh.addEventListener('touchstart',e=>{if(e.touches.length!==1||locked())return;const t=e.touches[0],top=t.clientY-sh.getBoundingClientRect().top<48;
+    ok=top||(sh.scrollTop<=0&&!noDrag(e.target)&&!hScroll(e.target));y0=t.clientY;x0=t.clientX;t0=Date.now();dy=0;on=false},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(!ok)return;const t=e.touches[0],d=t.clientY-y0,dx=Math.abs(t.clientX-x0);
+    if(!on){if(d>8&&d>dx*1.5&&sh.scrollTop<=0)on=true;else{if(Math.abs(d)>8||dx>8)ok=false;return}}
+    dy=Math.max(0,d);sh.style.transform='translateY('+dy+'px)';ov.style.background='rgba(5,12,26,'+Math.max(.15,.8*(1-dy/(sh.offsetHeight||1)))+')';if(e.cancelable)e.preventDefault()},{passive:false});
+  const end=()=>{if(!on){ok=false;return}on=false;ok=false;const fast=dy>60&&dy/Math.max(1,Date.now()-t0)>.6;
+    if(dy>Math.min(160,(sh.offsetHeight||400)*.25)||fast){closeSheet();setTimeout(()=>{sh.style.transform='';ov.style.background=''},0)}else{sh.style.transform='';ov.style.background=''}
+    const stop=ev=>{ev.stopPropagation();ev.preventDefault()};sh.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>sh.removeEventListener('click',stop,{capture:true}),350)};
+  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
+})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 const LBK=0.45359237,LBP=[45,35,25,10,5,2.5],LBBAR=[['0','Sem barra'],['10','Barra 10 kg'],['20','Barra 20 kg'],['45lb','Barra 45 lb']];
 function lbSheet(x){
@@ -1188,7 +1203,10 @@ const NEWS28=[
 const NEWS29=[
   [null,'Peso em cada série','Agora o peso fica só na série. Toque na série, coloque o peso e as reps. Na próxima série o peso já vem igual ao da anterior: é só aumentar ou diminuir se mudou.']
 ];
-const TUT_V=29;
+const NEWS30=[
+  [null,'Fechar arrastando','As janelas que sobem de baixo agora fecham arrastando pra baixo, pelo tracinho de cima. Não precisa mais tocar fora.']
+];
+const TUT_V=30;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -1214,7 +1232,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N29=NEWS29,N28=NEWS28.concat(N29),N27=NEWS27.concat(N28),N26=NEWS26.concat(N27),N25=NEWS25.concat(N26),N24=NEWS24.concat(N25),N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=28?NEWS29:lv>=27?N28:lv>=26?N27:lv>=25?N26:lv>=24?N25:lv>=23?N24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N30=NEWS30,N29=NEWS29.concat(N30),N28=NEWS28.concat(N29),N27=NEWS27.concat(N28),N26=NEWS26.concat(N27),N25=NEWS25.concat(N26),N24=NEWS24.concat(N25),N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=29?NEWS30:lv>=28?N29:lv>=27?N28:lv>=26?N27:lv>=25?N26:lv>=24?N25:lv>=23?N24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos (boneco com partes) ===== */
 const MGROUPS=[['peito','Peito'],['ombro','Ombro'],['costas','Costas'],['biceps','Bíceps'],['triceps','Tríceps'],['ante','Antebraço'],['abd','Abdômen'],['glut','Glúteo'],['quad','Quadríceps'],['post','Posterior de coxa'],['coxa','Coxa interna/externa'],['pant','Panturrilha']];
@@ -3610,11 +3628,11 @@ function nameSheet(){
   <form id="nmf"><input name="n" maxlength="30" autocomplete="nickname" placeholder="Seu nome ou apelido" value="${esc(S.cfg.nick||'')}" style="font-size:20px;text-align:center">
   <div id="nmerr" class="warn" style="text-align:center;min-height:20px"></div>
   <button class="pri" type="submit" style="width:100%;min-height:54px;border-radius:14px;font:700 20px 'Barlow Condensed'">Continuar</button></form>`);
-  $('ov').onclick=null;
+  $('ov').onclick=null;$('ov').dataset.lock='1';
   const f=$('nmf');setTimeout(()=>{try{f.elements.n.focus();f.elements.n.select()}catch(e){}},80);
   f.onsubmit=ev=>{ev.preventDefault();const v=f.elements.n.value.trim().replace(/\s+/g,' ');
     if(v.length<2){$('nmerr').textContent='Coloca pelo menos 2 letras';return}
-    S.cfg.nick=v.slice(0,30);S.cfg.nickOk=1;$('ov').onclick=e=>{if(e.target.id==='ov')closeSheet()};closeSheet();change();toast('Prazer, '+S.cfg.nick+'! 💪');setTimeout(welcome,500)};
+    S.cfg.nick=v.slice(0,30);S.cfg.nickOk=1;$('ov').onclick=e=>{if(e.target.id==='ov')closeSheet()};$('ov').dataset.lock='';closeSheet();change();toast('Prazer, '+S.cfg.nick+'! 💪');setTimeout(welcome,500)};
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!S.cfg.nickOk&&$('nmf'))e.stopImmediatePropagation()},true);
 
@@ -3873,7 +3891,7 @@ async function confSave(p){
 }
 const IDADES=[['18+','18 anos ou mais'],['12-17','Entre 12 e 17 anos'],['-12','Menos de 12 anos']];
 const SEXOS=[['m','Masculino'],['f','Feminino'],['n','Prefiro não informar']];
-const lockSheet=on=>{$('ov').onclick=on?null:(e=>{if(e.target.id==='ov')closeSheet()})};
+const lockSheet=on=>{$('ov').onclick=on?null:(e=>{if(e.target.id==='ov')closeSheet()});$('ov').dataset.lock=on?'1':''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cfq')&&$('ov').classList.contains('on'))e.stopImmediatePropagation()},true);
 /* perguntas de uma vez só: política, idade, saúde e boneco. Fica salvo na conta (data/users/uid/conf) */
 function confFlow(){
