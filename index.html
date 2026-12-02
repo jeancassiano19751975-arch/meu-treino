@@ -806,6 +806,9 @@ const workS=e=>Math.max(10,Math.round(repN(e.reps)*S.cfg.spr));
 const dkg=(e,d)=>Math.round(e.kg*Math.pow(1-e.dropPct/100,d)*2)/2;
 const doneN=e=>e.done.filter(Boolean).length;
 /* peso de cada série: e.dk[s] guarda o peso usado na série s (se não tiver, vale o peso do exercício) */
+/* peso que a série já vem: o da última série marcada antes dela; na primeira, o da 1ª série da última vez */
+const defKg=(e,s)=>{for(let j=s-1;j>=0;j--)if(e.done[j])return setKg(e,j);const H=S.hist[e.id],L=H&&H.length?H[H.length-1]:null;if(L&&Array.isArray(L.ks)&&typeof L.ks[0]==='number')return L.ks[0];return e.kg};
+const setKgTo=(e,s,v)=>{v=Math.max(0,Math.round(v*100)/100);(e.dk=Array.isArray(e.dk)?e.dk:[])[s]=v;if(s===0||!e.done.some((r,j)=>r&&j<s))e.kg=v};
 const setKg=(e,s)=>Array.isArray(e.dk)&&typeof e.dk[s]==='number'?e.dk[s]:e.kg;
 const exVol=e=>e.done.reduce((a,r,s)=>a+(r?setKg(e,s)*r:0),0);
 const doneKs=e=>e.done.map((r,s)=>r?setKg(e,s):null).filter(v=>v!=null);
@@ -956,11 +959,11 @@ function renderTreino(){
     const isSel=sel&&sel.id===e.id;
     const rest=lk?'sem descanso, vai direto pro próximo':P?`<span class="restx">descanso ${fmtT(P.rest)}</span>`:'descanso '+fmtT(e.rest);
     return `<article class="ex ${open===e.id?'open':''} ${all?'done':''} ${lk?'lk':''} ${lk2?'lk2':''}">
-    <button class="exh" data-a="toggle" data-i="${i}" aria-expanded="${open===e.id}"><div style="flex:1"><div class="n">${esc(e.name)}</div><div class="meta">${e.sets} × ${esc(e.reps)} · ${rest}</div>${tags?'<div>'+tags+'</div>':''}</div><div class="kg">${fmtKg(e.kg)}<small> kg</small></div></button>
-    ${lastHTML(e)}${S.hist[e.id]&&S.hist[e.id].length>1?`<button class="evob" data-a="chart" data-i="${i}">${ic('chart',14,'il')} Ver evolução</button>`:''}<div class="sets">${Array.from({length:e.sets},(_,s)=>`<button class="set ${e.done[s]?'ok':''} ${isSel&&sel.s===s?'sel':''}" data-a="set" data-i="${i}" data-s="${s}" aria-label="Série ${s+1}">${s+1}${e.done[s]?'<small>'+e.done[s]+' rep</small>'+(kgVar(e)?'<small>'+fmtKg(setKg(e,s))+' kg</small>':''):''}</button>`).join('')}</div>
-    ${isSel?`<div class="chips"><span>Série ${sel.s+1}: quantas reps você fez?</span><div class="repst"><button class="chip" data-a="repd" data-i="${i}" data-v="-1" aria-label="Menos uma">−</button><b>${e.done[sel.s]||t}</b><button class="chip" data-a="repd" data-i="${i}" data-v="1" aria-label="Mais uma">+</button><button class="chip on" data-a="rep" data-i="${i}" data-n="${e.done[sel.s]||t}">OK</button></div>${repChips(e.done[sel.s]||t,e.done[sel.s],`data-a="rep" data-i="${i}"`)}${VOZ?`<button class="chip" data-a="vozrep" data-i="${i}">${ic('mic',14,'il')} Falar</button>`:''}<button class="chip del" data-a="unset" data-i="${i}">Desmarcar</button><span style="width:100%;margin-top:6px">Peso da série ${sel.s+1}:</span><div class="repst"><button class="chip" data-a="skg" data-i="${i}" data-v="-2.5">−2,5</button><button class="chip" data-a="skg" data-i="${i}" data-v="-1">−1</button><b>${fmtKg(setKg(e,sel.s))} kg</b><button class="chip" data-a="skg" data-i="${i}" data-v="1">+1</button><button class="chip" data-a="skg" data-i="${i}" data-v="2.5">+2,5</button></div></div>`:''}
+    <button class="exh" data-a="toggle" data-i="${i}" aria-expanded="${open===e.id}"><div style="flex:1"><div class="n">${esc(e.name)}</div><div class="meta">${e.sets} × ${esc(e.reps)} · ${rest}</div>${tags?'<div>'+tags+'</div>':''}</div></button>
+    ${lastHTML(e)}${S.hist[e.id]&&S.hist[e.id].length>1?`<button class="evob" data-a="chart" data-i="${i}">${ic('chart',14,'il')} Ver evolução</button>`:''}<div class="sets">${Array.from({length:e.sets},(_,s)=>`<button class="set ${e.done[s]?'ok':''} ${isSel&&sel.s===s?'sel':''}" data-a="set" data-i="${i}" data-s="${s}" aria-label="Série ${s+1}">${s+1}${e.done[s]?'<small>'+e.done[s]+' rep</small>'+(setKg(e,s)>0?'<small>'+fmtKg(setKg(e,s))+' kg</small>':''):''}</button>`).join('')}</div>
+    ${isSel?`<div class="chips"><span>Série ${sel.s+1}: peso</span><div class="repst"><button class="chip" data-a="skg" data-i="${i}" data-v="-2.5">−2,5</button><button class="chip" data-a="skg" data-i="${i}" data-v="-1">−1</button><b>${fmtKg(setKg(e,sel.s))} kg</b><button class="chip" data-a="skg" data-i="${i}" data-v="1">+1</button><button class="chip" data-a="skg" data-i="${i}" data-v="2.5">+2,5</button></div><button class="chip" data-a="lb" data-i="${i}">libras → kg</button>${VOZ?`<button class="chip" data-a="vozkg" data-i="${i}">${ic('mic',14,'il')} Falar o peso</button>`:''}<span style="width:100%;margin-top:6px">Quantas reps você fez?</span><div class="repst"><button class="chip" data-a="repd" data-i="${i}" data-v="-1" aria-label="Menos uma">−</button><b>${e.done[sel.s]||t}</b><button class="chip" data-a="repd" data-i="${i}" data-v="1" aria-label="Mais uma">+</button><button class="chip on" data-a="rep" data-i="${i}" data-n="${e.done[sel.s]||t}">OK</button></div>${repChips(e.done[sel.s]||t,e.done[sel.s],`data-a="rep" data-i="${i}"`)}${VOZ?`<button class="chip" data-a="vozrep" data-i="${i}">${ic('mic',14,'il')} Falar</button>`:''}<button class="chip del" data-a="unset" data-i="${i}">Desmarcar</button></div>`:''}
     <div class="body">
-      <div class="adj"><button data-a="kg" data-i="${i}" data-v="-2.5">−2,5</button><button data-a="kg" data-i="${i}" data-v="-1">−1</button><button class="v lbv" data-a="lb" data-i="${i}">${fmtKg(e.kg)} kg<small>libras → kg</small></button><button data-a="kg" data-i="${i}" data-v="1">+1</button><button data-a="kg" data-i="${i}" data-v="2.5">+2,5</button></div>${VOZ?`<button class="ghost vozb" data-a="vozkg" data-i="${i}">${ic('mic',16,'il')} Falar a carga</button>`:''}
+
       ${e.drop?`<div class="note">Drop-set na última série: ${[0,...Array.from({length:e.drop},(_,k)=>k+1)].map(k=>fmtKg(dkg(e,k))+' kg').join(' → ')}</div>`:''}
       ${e.note?`<div class="note">${esc(e.note)}</div>`:''}
       ${(S.hist[e.id]||[]).length>=2?chart((S.hist[e.id]||[]).slice(-12).map(x=>x.kg)):''}
@@ -1037,7 +1040,7 @@ function lbSheet(x){
     q.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{st.sides=+b.dataset.sd;draw()});
     q.querySelectorAll('[data-bar]').forEach(b=>b.onclick=()=>{st.bar=b.dataset.bar;draw()});
     $('lbc').onclick=()=>{st.p=[];draw()};
-    $('lbok').onclick=()=>{x.kg=tot().kg;x.lb={p:st.p,bar:st.bar,sides:st.sides};closeSheet();change();toast('Peso: '+fmtKg(x.kg)+' kg')};
+    $('lbok').onclick=()=>{const v=tot().kg;if(sel&&sel.id===x.id&&x.done[sel.s])setKgTo(x,sel.s,v);else x.kg=v;x.lb={p:st.p,bar:st.bar,sides:st.sides};closeSheet();change();toast('Peso: '+fmtKg(v)+' kg')};
   };
   draw();
 }
@@ -1182,7 +1185,10 @@ const NEWS27=[
 const NEWS28=[
   [null,'Contador de calorias mais fácil','Agora é só colocar o que comeu e o horário: não precisa escolher café, almoço ou janta. A lista fica em ordem de horário e, tocando numa comida, dá pra editar o nome, o horário, a quantidade e as calorias.']
 ];
-const TUT_V=28;
+const NEWS29=[
+  [null,'Peso em cada série','Agora o peso fica só na série. Toque na série, coloque o peso e as reps. Na próxima série o peso já vem igual ao da anterior: é só aumentar ou diminuir se mudou.']
+];
+const TUT_V=29;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -1208,7 +1214,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N28=NEWS28,N27=NEWS27.concat(N28),N26=NEWS26.concat(N27),N25=NEWS25.concat(N26),N24=NEWS24.concat(N25),N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=27?NEWS28:lv>=26?N27:lv>=25?N26:lv>=24?N25:lv>=23?N24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N29=NEWS29,N28=NEWS28.concat(N29),N27=NEWS27.concat(N28),N26=NEWS26.concat(N27),N25=NEWS25.concat(N26),N24=NEWS24.concat(N25),N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=28?NEWS29:lv>=27?N28:lv>=26?N27:lv>=25?N26:lv>=24?N25:lv>=23?N24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos (boneco com partes) ===== */
 const MGROUPS=[['peito','Peito'],['ombro','Ombro'],['costas','Costas'],['biceps','Bíceps'],['triceps','Tríceps'],['ante','Antebraço'],['abd','Abdômen'],['glut','Glúteo'],['quad','Quadríceps'],['post','Posterior de coxa'],['coxa','Coxa interna/externa'],['pant','Panturrilha']];
@@ -2535,17 +2541,17 @@ $('main').onclick=e=>{
   if(a==='toggle'){open=open===x.id?null:x.id;render()}
   else if(a==='set'){const s=+b.dataset.s;
     if(!x.done[s]&&!S.days[cur].t0&&wuNeed()){wuSheet(()=>{const q=document.querySelector('[data-a="set"][data-i="'+i+'"][data-s="'+s+'"]');if(q)q.click()});return}
-    if(!x.done[s]){const H=S.hist[x.id],L=H&&H.length?H[H.length-1]:null,lr=L&&Array.isArray(L.reps)?+L.reps[s]:0;x.done[s]=lr>0&&lr<100?lr:tgt(x);(x.dk=Array.isArray(x.dk)?x.dk:[])[s]=x.kg;sel={id:x.id,s};if(!S.days[cur].t0)S.days[cur].t0=Date.now();
+    if(!x.done[s]){const H=S.hist[x.id],L=H&&H.length?H[H.length-1]:null,lr=L&&Array.isArray(L.reps)?+L.reps[s]:0;x.done[s]=lr>0&&lr<100?lr:tgt(x);(x.dk=Array.isArray(x.dk)?x.dk:[])[s]=defKg(x,s);sel={id:x.id,s};if(!S.days[cur].t0)S.days[cur].t0=Date.now();
       const lk=x.link&&i<list.length-1,last=s===x.sets-1&&x.drop;if(!lk&&!last&&x.rest&&S.cfg.mode==='std')startTimer(x.rest);
       if(last)toast('Agora o drop: '+Array.from({length:x.drop},(_,k)=>fmtKg(dkg(x,k+1))+' kg').join(' → '),3500)}
     else sel=sel&&sel.id===x.id&&sel.s===s?null:{id:x.id,s};
     change()}
   else if(a==='rep'){x.done[sel.s]=+b.dataset.n;sel=null;change()}
-  else if(a==='skg'){if(!sel||sel.id!==x.id)return;const k=(x.dk=Array.isArray(x.dk)?x.dk:[]);k[sel.s]=Math.max(0,Math.round((setKg(x,sel.s)+parseFloat(b.dataset.v))*100)/100);change()}
+  else if(a==='skg'){if(!sel||sel.id!==x.id)return;setKgTo(x,sel.s,setKg(x,sel.s)+parseFloat(b.dataset.v));change()}
   else if(a==='repd'){x.done[sel.s]=Math.max(1,Math.min(99,(+x.done[sel.s]||tgt(x))+(+b.dataset.v)));change()}
   else if(a==='unset'){const ss=sel.s,old=x.done[ss],xid=x.id;x.done[ss]=null;sel=null;change();undoBar('Série '+(ss+1)+' desmarcada',()=>{const f=exFind(xid);if(f&&!f.e.done[ss]){f.e.done[ss]=old;change()}})}
   else if(a==='lb')lbSheet(x);
-  else if(a==='vozkg'){const xid=x.id;vozNum('Fale a carga. Ex.: "vinte e dois e meio"',v=>{const f=exFind(xid);if(!f)return;if(v<0||v>600)return toast('Não entendi a carga');const old=f.e.kg;f.e.kg=Math.round(v*100)/100;change();undoBar('Carga: '+fmtKg(f.e.kg)+' kg',()=>{const g=exFind(xid);if(g){g.e.kg=old;change()}})})}
+  else if(a==='vozkg'){const xid=x.id;vozNum('Fale a carga. Ex.: "vinte e dois e meio"',v=>{const f=exFind(xid);if(!f)return;if(v<0||v>600)return toast('Não entendi a carga');const ss=sel&&sel.id===xid?sel.s:null;const oldK=f.e.kg,oldS=ss!=null?setKg(f.e,ss):null;if(ss!=null&&f.e.done[ss])setKgTo(f.e,ss,v);else f.e.kg=Math.round(v*100)/100;change();undoBar('Peso: '+fmtKg(v)+' kg',()=>{const g=exFind(xid);if(g){g.e.kg=oldK;if(ss!=null)(g.e.dk=g.e.dk||[])[ss]=oldS;change()}})})}
   else if(a==='vozrep'){const xid=x.id,ss=sel.s;vozNum('Fale quantas repetições',v=>{const f=exFind(xid);if(!f)return;v=Math.round(v);if(v<1||v>99)return toast('Não entendi as repetições');f.e.done[ss]=v;sel=null;change()})}
   else if(a==='chart')exChartSheet(x.id,x.name);
   else if(a==='kg'){x.kg=Math.max(0,Math.round((x.kg+parseFloat(b.dataset.v))*100)/100);change()}
