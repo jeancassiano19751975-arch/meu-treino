@@ -8,7 +8,7 @@ FIM = "  setTimeout(maybeTut,1500);\n})();\n}\n</script>"
 GANCHO = ("window.__t={get S(){return S},set S(v){S=v},mergeState,render,renderCorpo,"
           "setTab:v=>{tab=v},setSub:v=>{corpoSub=v},setOpen:v=>{open=v},setMe:v=>{me=v},"
           "sheet,closeSheet,lockSheet,foodSheet,fEdit,fDay,dobGord,previsao,blkOn,msgHTML,"
-          "setKg,exVol,logWorkout,labFlag,ideiaSheet};\n")
+          "setKg,exVol,logWorkout,labFlag,ideiaSheet,wlProcess};\n")
 
 
 @pytest.fixture(scope="session")

@@ -165,3 +165,19 @@ def test_mandar_ideia_nao_perde_o_texto_ao_escolher_tema(app):
     assert app.input_value("#idT") == "Queria ver o volume do mês"
     assert app.evaluate("document.querySelector('[data-it=Treino]').classList.contains('on')")
     assert app.erros == []
+
+
+def test_link_da_semana_troca_so_os_dias_do_link(app):
+    r = app.evaluate("""(()=>{const S=__t.S;S.days[1]={name:'Meu treino de segunda',ex:[{id:'x',name:'Supino',sets:3,reps:'10',kg:40,rest:60,note:'',done:[],dk:[],link:false,drop:0,dropPct:20}]};
+      const w={n:'Flexibilidade',w:{'3':{n:'Espacates',e:[['Borboleta sentada',2,'40 s',0,15]]},'6':{n:'Leve',e:[['Gato e vaca',2,'10',0,15],['Cobra',2,'20 s',0,15]]}}};
+      const b=btoa(unescape(encodeURIComponent(JSON.stringify(w)))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+      localStorage.setItem('mt-wl',JSON.stringify({w:b,n:'Jean',at:Date.now()}));__t.wlProcess();return document.getElementById('sheet').innerText})()""")
+    assert "Usar na minha semana" in r and "Quarta" in r and "Sábado" in r
+    app.click("#wwOk", force=True)
+    app.click("#cy", force=True)
+    d = app.evaluate("__t.S.days.map(x=>x.name)")
+    assert d[3] == "Espacates" and d[6] == "Leve"
+    assert d[1] == "Meu treino de segunda"          # dia fora do link não muda
+    assert app.evaluate("__t.S.prevDays[1].name") == "Meu treino de segunda"  # dá pra voltar
+    assert app.evaluate("localStorage.getItem('mt-wl')") is None
+    assert app.erros == []

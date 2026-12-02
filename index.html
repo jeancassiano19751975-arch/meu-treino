@@ -2328,6 +2328,7 @@ function wShare(di){const d=S.days[di];if(!d||!d.ex.length)return toast('Esse di
   $('wsCp').onclick=()=>{try{navigator.clipboard.writeText(url).then(()=>toast('Link copiado'),()=>toast('Não deu pra copiar'))}catch(e){}}}
 function wlProcess(){let o=null;try{o=JSON.parse(localStorage.getItem('mt-wl')||'null')}catch(e){}if(!o)return;
   let w=null;try{w=JSON.parse(ub64u(o.w))}catch(e){}
+  if(w&&w.w&&typeof w.w==='object'&&Date.now()-(+o.at||0)<=30*DAY)return wlWeek(w,o);
   if(!w||!Array.isArray(w.e)||!w.e.length||Date.now()-(+o.at||0)>30*DAY){localStorage.removeItem('mt-wl');return}
   const W={n:String(w.n||'Treino').slice(0,40),ex:w.e.slice(0,20).map(x=>({name:String(x[0]||'Exercício').slice(0,60),sets:Math.max(1,Math.min(10,+x[1]||3)),reps:String(x[2]||'10').slice(0,10),kg:Math.max(0,Math.min(600,+x[3]||0)),rest:Math.max(15,Math.min(600,+x[4]||90))}))};
   const from=String(o.n||'').slice(0,30)||'um amigo';
@@ -2337,6 +2338,23 @@ function wlProcess(){let o=null;try{o=JSON.parse(localStorage.getItem('mt-wl')||
   $('wlN').onclick=()=>{done();closeSheet()};
   $('wlT').onclick=()=>{done();closeSheet();useFriendWorkout(W,from,{lbl:'de '+from})};
   $('wlC').onclick=()=>{done();daySheet('Copiar "'+W.n+'" para qual dia?',-1,dd=>confirmSheet('Substituir o treino de '+DNF[dd]+'?',()=>{keepLocalBackup(S,'antes de copiar treino do link');S.days[dd]={name:W.n,ex:W.ex.map(e=>mk(e.name,e.sets,e.reps,tplKg(e.name)||e.kg,e.rest))};cur=dd;tab='treino';change();toast('Treino copiado para '+DNF[dd])},'Substituir'))}}
+/* link com a SEMANA inteira: {n, w:{"3":{n,e:[...]},"4":...}} (0=domingo). Troca só os dias que vêm no link. */
+function wlWeek(w,o){
+  const from=String(o.n||'').slice(0,30)||'um amigo',D={};
+  Object.keys(w.w).forEach(k=>{const i=+k,d=w.w[k];if(!(i>=0&&i<=6)||!d||!Array.isArray(d.e)||!d.e.length)return;
+    D[i]={name:String(d.n||'Treino').slice(0,50),ex:d.e.slice(0,20).map(x=>({name:String(x[0]||'Exercício').slice(0,60),sets:Math.max(1,Math.min(10,+x[1]||3)),reps:String(x[2]||'10').slice(0,10),kg:Math.max(0,Math.min(600,+x[3]||0)),rest:Math.max(15,Math.min(600,+x[4]||90))}))}});
+  const dias=[1,2,3,4,5,6,0].filter(i=>D[i]);const done=()=>localStorage.removeItem('mt-wl');
+  if(!dias.length){done();return}
+  sheet(`<h2>${esc(String(w.n||'Treino da semana').slice(0,50))}</h2><div class="sub" style="margin-bottom:8px">Mandado por ${esc(from)} · ${dias.length} ${dias.length===1?'dia':'dias'}</div>
+  <div style="max-height:46vh;overflow:auto;margin-bottom:12px">${dias.map(i=>`<div class="fday"><b>${DNF[i]} · ${esc(D[i].name)}</b><ul>${D[i].ex.map(e=>`<li>${esc(e.name)} — ${e.sets}×${esc(e.reps)}${e.kg?' · '+fmtKg(e.kg)+' kg':''}</li>`).join('')}</ul></div>`).join('')}</div>
+  <div class="hist" style="margin-bottom:10px">Troca só ${dias.map(i=>DNF[i]).join(', ')}. Os outros dias da sua semana continuam iguais.</div>
+  <button class="pri" id="wwOk" style="width:100%">Usar na minha semana</button><button class="ghost" id="wwN" style="width:100%;margin-top:6px">Agora não</button>`);
+  $('wwN').onclick=()=>{done();closeSheet()};
+  $('wwOk').onclick=()=>confirmSheet(`Trocar o treino de ${dias.map(i=>DNF[i]).join(', ')}? Seu treino de agora fica guardado em Configurações › Voltar pro treino anterior por 3 dias.`,()=>{
+    done();keepLocalBackup(S,'antes do treino da semana do link');S.prevDays=JSON.parse(JSON.stringify(S.days));S.cfg.aiAt=Date.now();
+    dias.forEach(i=>{S.days[i]={name:D[i].name,ex:D[i].ex.map(e=>mk(e.name,e.sets,e.reps,e.kg||tplKg(e.name)||0,e.rest))}});
+    S.dmod=Date.now();cur=dias[0];tab='treino';change();window.scrollTo(0,0);toast('Pronto! Treino colocado em '+dias.length+' dias.',3500)},'Trocar');
+}
 function useFriendWorkout(w,from,o){
   o=o||{};const lbl=o.lbl||('do '+from);
   const t=new Date().getDay(),today=dkey(Date.now()),had=S.tmpDay&&S.tmpDay.date===today;
