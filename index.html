@@ -3779,6 +3779,27 @@ function gymSheet(setup){
   $('gyM').onclick=()=>gymSheet(true);
   $('gyX').onclick=()=>confirmSheet('Desligar o check-in e apagar o local da academia?',()=>{S.cfg.gym=null;try{localStorage.removeItem('mt-geo')}catch(e){}S.mod=Date.now();save();closeSheet();toast('Check-in desligado. O local foi apagado.',3000);render()},'Desligar');
 }
+/* ===== BRINCADEIRA TEMPORÁRIA com o Leo (tirar depois: apagar este bloco e a chamada brincLeo()) ===== */
+function brincLeo(){
+  if(me!=='mA8iWlkdFkTlnmek9W2AV83z7tr1'||document.getElementById('mkl'))return;
+  const st=document.createElement('style');st.id='mklcss';st.textContent=`
+#mkl{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#3b1240ee,#0c0618f2);display:flex!important;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mkl b{font:900 clamp(52px,17vw,120px)/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.02em;background:linear-gradient(90deg,#ff7ac6,#ffd36e,#7ad7ff,#ff7ac6);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mkIn .9s cubic-bezier(.2,1.6,.4,1) both,mkCor 3s linear infinite,mkPul 1.6s ease-in-out .9s infinite;text-shadow:0 0 40px #ff7ac655}
+#mkl small{margin-top:22px;color:#fff9;font:600 15px system-ui;animation:mkFd .6s .5s both}
+#mkl i{position:absolute;bottom:-60px;font-style:normal;font-size:34px;animation:mkUp linear infinite}
+@keyframes mkIn{0%{transform:scale(.1) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes mkCor{to{background-position:300% 0}}
+@keyframes mkPul{50%{transform:scale(1.07) rotate(-2deg)}}
+@keyframes mkFd{from{opacity:0}}
+@keyframes mkUp{to{transform:translateY(-120vh) rotate(25deg)}}
+@media (prefers-reduced-motion:reduce){#mkl b,#mkl small{animation:none}#mkl i{display:none}}`;
+  document.head.appendChild(st);
+  const o=document.createElement('div');o.id='mkl';o.setAttribute('role','dialog');o.setAttribute('aria-label','Mikaelle');
+  o.innerHTML='<b>Mikaelle</b><small id="mkt">pode fechar em 5</small>'+Array.from({length:16},(_,k)=>`<i style="left:${Math.round(Math.random()*92)}%;animation-duration:${(4+Math.random()*4).toFixed(1)}s;animation-delay:${(Math.random()*4).toFixed(1)}s">${['✨','👀','💫','😏'][k%4]}</i>`).join('');
+  let falta=5;const tm=setInterval(()=>{falta--;const t=document.getElementById('mkt');if(!t){clearInterval(tm);return}if(falta>0)t.textContent='pode fechar em '+falta;else{t.textContent='toque pra fechar';clearInterval(tm)}},1000);
+  o.onclick=()=>{if(falta>0)return;o.remove();st.remove()};
+  document.body.appendChild(o);
+}
 function seasonSheet(){
   const cur=seasonPref(),auto=mtAutoSeason(new Date());
   const opt=[['auto','Automático',SEASONS[auto]?SEASONS[auto][1]:'var(--acc)'],['none','Sem tema','#24467f'],...Object.keys(SEASONS).map(k=>[k,SEASONS[k][0],SEASONS[k][1]])];
@@ -4148,7 +4169,7 @@ async function backupsSheet(){
   await confLoad();
   if(!confOk())await confFlow();
   if(!S.cfg.nickOk)nameSheet();
-  setTimeout(()=>geoCheck(false),3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>geoCheck(false),1500)});
+  setTimeout(()=>geoCheck(false),3000);brincLeo();document.addEventListener('visibilitychange',()=>{if(!document.hidden)brincLeo()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>geoCheck(false),1500)});
   setTimeout(maybeTut,1500);
 })();
 }
