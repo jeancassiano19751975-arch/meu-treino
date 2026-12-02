@@ -266,7 +266,7 @@ html[data-dk] .dmv{background:linear-gradient(180deg,#0c1a33 0%,#132650 60%,#1f3
 .kca.on{border-color:var(--acc);background:var(--acc2)}
 .kcres{border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:4px}.kcbig{text-align:center;background:var(--acc2);border-radius:12px;padding:10px}.kcbig b{display:block;font:800 34px/1.1 'Barlow Condensed';color:var(--acc)}.kcbig small{display:block;color:var(--mut);font-size:12.5px}.kcmac{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}.kcmac b{display:block;font:800 22px 'Barlow Condensed'}.kcmac small{color:var(--mut);font-size:12px}
 .fmac{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.fmac small{color:var(--mut);font-size:12px}.fmac b{display:block;font-size:15px}.fmac b span{color:var(--mut);font-weight:500;font-size:12px}
-.fmeal{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.fit{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14.5px}.fit>span:first-child{flex:1;min-width:0}.fdel{width:30px;min-height:30px;height:30px;border-radius:50%;padding:0;background:transparent;border:1px solid var(--line);color:var(--mut);font-size:18px;line-height:1}
+.fmeal{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.fit{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14.5px}.fit>span:first-child{flex:1;min-width:0}.fitb{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;background:none;border:0;padding:4px 0;margin:0;min-height:0;color:inherit;font:inherit;text-align:left;border-radius:0}.ftm{flex:0 0 auto;font-size:13px;color:var(--acc);font-variant-numeric:tabular-nums}.fdel{width:30px;min-height:30px;height:30px;border-radius:50%;padding:0;background:transparent;border:1px solid var(--line);color:var(--mut);font-size:18px;line-height:1}
 .tag.mg{background:var(--acc2);color:var(--ink)}
 .mdl{width:16px;height:19px;vertical-align:-4px;margin-right:2px}
 .heatw{overflow-x:auto;padding-bottom:4px}.heat{display:grid;grid-template-columns:repeat(53,11px);gap:2px;width:max-content}.heat div{display:grid;grid-template-rows:repeat(7,11px);gap:2px}.heat i,.heatl i{width:11px;height:11px;border-radius:2px;display:block}.heatm{display:grid;grid-template-columns:repeat(53,11px);gap:2px;width:max-content;font-size:10px;color:var(--mut);margin-bottom:2px;white-space:nowrap}.heatm span{overflow:visible}
@@ -1179,7 +1179,10 @@ const NEWS27=[
   ['[data-t="corpo"]','Tudo de saúde num lugar só','Toque em Corpo.',1],
   ['.cseg','Saúde','Dieta, bioimpedância e medidas agora ficam dentro de Saúde, junto com exame de sangue, pressão, dobras e testes. Em Geral fica o resumo que cruza tudo.']
 ];
-const TUT_V=27;
+const NEWS28=[
+  [null,'Contador de calorias mais fácil','Agora é só colocar o que comeu e o horário: não precisa escolher café, almoço ou janta. A lista fica em ordem de horário e, tocando numa comida, dá pra editar o nome, o horário, a quantidade e as calorias.']
+];
+const TUT_V=28;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -1205,7 +1208,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N27=NEWS27,N26=NEWS26.concat(N27),N25=NEWS25.concat(N26),N24=NEWS24.concat(N25),N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=26?NEWS27:lv>=25?N26:lv>=24?N25:lv>=23?N24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N28=NEWS28,N27=NEWS27.concat(N28),N26=NEWS26.concat(N27),N25=NEWS25.concat(N26),N24=NEWS24.concat(N25),N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=27?NEWS28:lv>=26?N27:lv>=25?N26:lv>=24?N25:lv>=23?N24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos (boneco com partes) ===== */
 const MGROUPS=[['peito','Peito'],['ombro','Ombro'],['costas','Costas'],['biceps','Bíceps'],['triceps','Tríceps'],['ante','Antebraço'],['abd','Abdômen'],['glut','Glúteo'],['quad','Quadríceps'],['post','Posterior de coxa'],['coxa','Coxa interna/externa'],['pant','Panturrilha']];
@@ -1709,6 +1712,9 @@ const FOODS=[
 
 const FUN={g:'gramas / ml',un:'unidade',fatia:'fatia',colher:'colher de sopa',colherc:'colher de chá',concha:'concha',escum:'escumadeira',copo:'copo (200 ml)',xicara:'xícara',pote:'pote',file:'filé',bife:'bife',scoop:'scoop',lata:'lata',punhado:'punhado',tigela:'tigela',folha:'folha',prato:'prato',bola:'bola',pedaco:'pedaço',pegador:'pegador',quadradinho:'quadradinho',barra:'barra',porcao:'porção',metade:'metade'};
 const FMEAL=[['cafe','Café'],['almoco','Almoço'],['lanche','Lanche'],['janta','Janta'],['ceia','Ceia']];
+const hmNow=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+/* horário do item: o que a pessoa escolheu (h) ou, nos itens antigos, a hora em que foi colocado */
+const fT=x=>/^\d{2}:\d{2}$/.test(x.h||'')?x.h:(x.at?new Date(x.at).toTimeString().slice(0,5):'');
 const fMealNow=()=>{const h=new Date().getHours();return h<10?'cafe':h<15?'almoco':h<18?'lanche':h<22?'janta':'ceia'};
 const FPL={colher:'colheres de sopa',colherc:'colheres de chá',copo:'copos (200 ml)',pao:'pães',file:'filés',porcao:'porções',metade:'metades',pedaco:'pedaços',prato:'pratos'};
 function fUnit(u,n){if(u==='g')return 'g';if(n>1)return FPL[u]||(FUN[u]||u)+'s';return FUN[u]||u}
@@ -1731,14 +1737,15 @@ function foodCard(){const k=dkey(Date.now()),L=fDay(k),T=fSum(L),M=fMeta();
   <div style="margin-top:6px"><b style="font:800 30px/1.1 'Barlow Condensed'">${nfmt(Math.round(T.kcal))}</b>${M?` <span class="hist">de ${nfmt(M.kcal)} kcal</span>`:' <span class="hist">kcal</span>'}</div>
   ${M?bar(T.kcal,M.kcal)+`<div class="hist" style="margin-top:4px">${left>=0?`Faltam <b>${nfmt(left)} kcal</b> pra bater a meta`:`Passou <b>${nfmt(-left)} kcal</b> da meta`}${M.src==='dieta'?' (meta da sua dieta)':''}</div>`:`<button class="ghost" id="fmeta" style="width:auto;padding:0;margin-top:4px">Definir minha meta na calculadora ›</button>`}
   <div class="fmac">${[['Proteína',T.p,M&&M.prot],['Carbo',T.c,M&&M.carb],['Gordura',T.f,M&&M.fat]].map(([n,v,m])=>`<div><small>${n}</small><b>${Math.round(v)}${m?`<span>/${Math.round(m)}</span>`:''} g</b>${bar(v,m)}</div>`).join('')}</div>
-  ${FMEAL.map(([mk,mn])=>{const it=L.filter(x=>x.m===mk);if(!it.length)return '';const t=fSum(it);return `<div class="fmeal"><div class="row"><b style="flex:1">${mn}</b><small class="hist">${nfmt(Math.round(t.kcal))} kcal</small></div>${it.map(x=>`<div class="fit"><span>${esc(x.n)} <small class="hist">· ${esc(x.q||'')}</small></span><span>${nfmt(Math.round(x.kcal))}</span><button class="fdel" data-fdel="${esc(x.id)}" aria-label="Tirar ${esc(x.n)}">×</button></div>`).join('')}</div>`}).join('')}
+  ${L.length?`<div class="fmeal">${L.slice().sort((a,b)=>fT(a).localeCompare(fT(b))).map(x=>`<div class="fit"><button class="fitb" data-fed="${esc(x.id)}" aria-label="Editar ${esc(x.n)}"><b class="ftm">${fT(x)}</b><span>${esc(x.n)}${x.q?` <small class="hist">· ${esc(x.q)}</small>`:''}</span></button><span>${nfmt(Math.round(x.kcal))}</span><button class="fdel" data-fdel="${esc(x.id)}" aria-label="Tirar ${esc(x.n)}">×</button></div>`).join('')}<div class="hist" style="margin-top:4px">Toque numa comida pra editar.</div></div>`:''}
   <button class="pri" id="fadd" style="width:100%;margin-top:10px">+ Adicionar comida</button>
   <div class="hist" style="margin-top:6px">Valores aproximados. Use como guia, não como conta exata.</div></div>`;
   return h}
-function foodBind(){const k=dkey(Date.now());const a=$('fadd');if(a)a.onclick=()=>foodSheet();const m=$('fmeta');if(m)m.onclick=kcalSheet;
+function foodBind(){const k=dkey(Date.now());const a=$('fadd');if(a)a.onclick=()=>foodSheet();
+  $('main').querySelectorAll('[data-fed]').forEach(b=>b.onclick=()=>fEdit(b.dataset.fed));const m=$('fmeta');if(m)m.onclick=kcalSheet;
   $('main').querySelectorAll('[data-fdel]').forEach(b=>b.onclick=()=>{const L=fDay(k),i=L.findIndex(x=>x.id===b.dataset.fdel);if(i<0)return;const rm=L[i],nl=L.slice();nl.splice(i,1);fPut(k,nl);undoBar(rm.n+' tirado',()=>{const L2=fDay(k);if(!L2.some(x=>x.id===rm.id))fPut(k,L2.concat([rm]))})})}
-function foodSheet(meal){let M=meal||fMealNow(),q='',list=[];
-  sheet(`<h2>Adicionar comida</h2><div class="opts" id="fms" style="margin-bottom:8px">${FMEAL.map(([k,n])=>`<button type="button" data-fm="${k}" class="${M===k?'on':''}">${n}</button>`).join('')}</div>
+function foodSheet(hr){let M=/^\d{2}:\d{2}$/.test(hr||'')?hr:hmNow(),q='',list=[];
+  sheet(`<h2>Adicionar comida</h2><label class="sub" style="display:flex;align-items:center;gap:10px;margin-bottom:8px">Horário<input id="fhr" type="time" value="${M}" style="flex:0 0 auto;width:auto"></label>
   <input id="fq" placeholder="O que você comeu? Ex.: arroz, ovo, banana" autocomplete="off">
   <div id="fres" style="margin-top:8px"></div><div class="row" style="margin-top:12px"><button id="cn" class="sec">Fechar</button></div>`);
   const res=()=>{const R=q.length>=2?fSearch(q):[];list=q.length>=2?R:fRecent();
@@ -1751,7 +1758,7 @@ function foodSheet(meal){let M=meal||fMealNow(),q='',list=[];
       fQty([base.n,(+base.kcal||0)/g*100,(+base.p||0)/g*100,(+base.c||0)/g*100,(+base.f||0)/g*100,{porcao:g}],M,true)});
     if($('fcu'))$('fcu').onclick=()=>fCustom(q,M);if($('fia'))$('fia').onclick=()=>fAi(q,M)};
   const inp=$('fq');inp.oninput=()=>{q=inp.value.trim();res()};res();
-  $('fms').querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{M=b.dataset.fm;$('fms').querySelectorAll('[data-fm]').forEach(x=>x.classList.toggle('on',x===b))});
+  $('fhr').onchange=$('fhr').oninput=()=>{if(/^\d{2}:\d{2}$/.test($('fhr').value))M=$('fhr').value};
   setTimeout(()=>inp.focus(),50)}
 function fQty(F,M,cu){const units=Object.assign({},F[5]||{},{g:1});const keys=Object.keys(units).sort((a,b)=>a==='g'?1:b==='g'?-1:0);let u=keys[0],n=u==='g'?100:1;
   const calc=()=>{const g=n*units[u];return {g,kcal:F[1]*g/100,p:F[2]*g/100,c:F[3]*g/100,f:F[4]*g/100}};
@@ -1763,15 +1770,33 @@ function fQty(F,M,cu){const units=Object.assign({},F[5]||{},{g:1});const keys=Ob
     $('fn').oninput=upd;$('fu').onchange=()=>{const old=u;upd();if(old!==u){n=u==='g'?100:1;$('fn').value=String(n);upd()}};
     $('fb').onclick=()=>foodSheet(M);
     $('fok').onclick=()=>{upd();if(!(n>0))return toast('Coloque a quantidade');const r2=calc(),k=dkey(Date.now());
-      const it={id:uid(),n:F[0],q:String(n).replace('.',',')+' '+fUnit(u,n),g:Math.round(r2.g),kcal:Math.round(r2.kcal),p:Math.round(r2.p*10)/10,c:Math.round(r2.c*10)/10,f:Math.round(r2.f*10)/10,m:M,at:Date.now()};
+      const it={id:uid(),n:F[0],q:String(n).replace('.',',')+' '+fUnit(u,n),g:Math.round(r2.g),kcal:Math.round(r2.kcal),p:Math.round(r2.p*10)/10,c:Math.round(r2.c*10)/10,f:Math.round(r2.f*10)/10,h:M,at:Date.now()};
       if(cu)it.cu=1;fPut(k,fDay(k).concat([it]));closeSheet();toast(F[0]+': '+it.kcal+' kcal')}};draw()}
+/* editar uma comida já colocada: nome, horário, quantidade e valores */
+function fEdit(id){const k=dkey(Date.now()),L=fDay(k),x=L.find(y=>y.id===id);if(!x)return;const b0={g:+x.g||0,kcal:+x.kcal||0,p:+x.p||0,c:+x.c||0,f:+x.f||0};const hasG=!x.ng&&b0.g>0;const cv=v=>String(v).replace('.',',');
+  sheet(`<h2>Editar comida</h2>
+  <label>Comida<input id="fe1" value="${esc(x.n)}" maxlength="50"></label>
+  <div class="row" style="gap:8px"><label style="flex:1.3">Horário<input id="fe2" type="time" value="${fT(x)||hmNow()}"></label><label style="flex:1.7">Quantidade<input id="fe3" value="${esc(x.q||'')}" maxlength="30"></label></div>
+  ${hasG?`<label>Gramas <small class="hist">(as calorias acompanham)</small><input id="feg" inputmode="decimal" value="${cv(b0.g)}"></label>`:''}
+  <div class="row" style="gap:8px"><label style="flex:1">Calorias<input id="fek" inputmode="decimal" value="${Math.round(b0.kcal)}"></label><label style="flex:1">Proteína (g)<input id="fep" inputmode="decimal" value="${cv(b0.p)}"></label></div>
+  <div class="row" style="gap:8px"><label style="flex:1">Carbo (g)<input id="fec" inputmode="decimal" value="${cv(b0.c)}"></label><label style="flex:1">Gordura (g)<input id="fef" inputmode="decimal" value="${cv(b0.f)}"></label></div>
+  <div class="row" style="margin-top:12px"><button id="fex" class="sec del">Tirar</button><button id="feok" class="pri">Salvar</button></div>`);
+  const num=i=>{const v=parseFloat(String($(i).value).replace(',','.'));return isFinite(v)?v:null};
+  if(hasG)$('feg').oninput=()=>{const g=num('feg');if(!(g>0))return;const r=g/b0.g;$('fek').value=Math.round(b0.kcal*r);$('fep').value=cv(Math.round(b0.p*r*10)/10);$('fec').value=cv(Math.round(b0.c*r*10)/10);$('fef').value=cv(Math.round(b0.f*r*10)/10);
+    $('fe3').value=String(g).replace('.',',')+' g'};
+  $('feok').onclick=()=>{const n=$('fe1').value.trim().slice(0,50),kc=num('fek'),h=$('fe2').value;if(!n)return toast('Coloque o nome');if(kc==null||kc<0||kc>=5000)return toast('Confira as calorias');
+    const nx=Object.assign({},x,{n,h:/^\d{2}:\d{2}$/.test(h)?h:fT(x),q:$('fe3').value.trim().slice(0,30),kcal:Math.round(kc),p:Math.max(0,num('fep')||0),c:Math.max(0,num('fec')||0),f:Math.max(0,num('fef')||0)});
+    if(hasG){const g=num('feg');if(g>0)nx.g=Math.round(g)}
+    const L2=fDay(k).map(y=>y.id===id?nx:y);fPut(k,L2);closeSheet();toast('Comida atualizada')};
+  $('fex').onclick=()=>{closeSheet();const L2=fDay(k),i=L2.findIndex(y=>y.id===id);if(i<0)return;const rm=L2[i],nl=L2.slice();nl.splice(i,1);fPut(k,nl);undoBar(rm.n+' tirado',()=>{const L3=fDay(k);if(!L3.some(y=>y.id===rm.id))fPut(k,L3.concat([rm]))})};
+}
 function fCustom(name,M){sheet(`<h2>Colocar na mão</h2><div class="sub" style="margin-bottom:10px">Olhe no rótulo ou na embalagem. Fica salva pra próxima vez.</div>
   <label>Comida<input id="cn1" value="${esc(name)}" maxlength="50"></label><label>Porção (ex.: 1 unidade, 30 g)<input id="cn2" value="1 porção" maxlength="30"></label>
   <div class="row" style="gap:8px"><label style="flex:1">Calorias<input id="cn3" inputmode="numeric"></label><label style="flex:1">Proteína (g)<input id="cn4" inputmode="decimal" placeholder="opcional"></label></div>
   <div class="row" style="margin-top:12px"><button id="cnb" class="sec">Voltar</button><button id="cnok" class="pri">Adicionar</button></div>`);
   $('cnb').onclick=()=>foodSheet(M);
   $('cnok').onclick=()=>{const n=$('cn1').value.trim().slice(0,50),kc=parseFloat($('cn3').value.replace(',','.')),p=parseFloat(String($('cn4').value).replace(',','.'))||0;if(!n)return toast('Coloque o nome');if(!(kc>=0&&kc<5000))return toast('Coloque as calorias');
-    const k=dkey(Date.now());fPut(k,fDay(k).concat([{id:uid(),n,q:$('cn2').value.trim().slice(0,30),g:100,kcal:Math.round(kc),p,c:0,f:0,m:M,at:Date.now(),cu:1}]));closeSheet();toast(n+': '+Math.round(kc)+' kcal')}}
+    const k=dkey(Date.now());fPut(k,fDay(k).concat([{id:uid(),n,q:$('cn2').value.trim().slice(0,30),g:100,ng:1,kcal:Math.round(kc),p,c:0,f:0,h:M,at:Date.now(),cu:1}]));closeSheet();toast(n+': '+Math.round(kc)+' kcal')}}
 async function fAi(txt,M){if(!aiAllowed())return;const ac=new AbortController();
   sheet(`<h2>Calculando…</h2><div class="sub">A IA está estimando as calorias de "${esc(txt)}".</div><div class="row" style="margin-top:16px"><button id="aiX" class="sec">Cancelar</button></div>`);$('aiX').onclick=()=>{ac.abort();closeSheet()};
   const pr=`Estime a composição nutricional de: "${txt}" (comida comum no Brasil). Se a pessoa não disse a quantidade, use uma porção típica e diga qual. Responda só JSON: {"nome":"nome curto","porcao":"ex.: 1 unidade (90 g)","gramas":90,"kcal":250,"prot":10,"carb":30,"gord":9}. Se não for comida, responda {"error":"não é comida"}.`;
