@@ -3256,7 +3256,7 @@ function gSubMsgs(){
     gBadge();G.retry=0;
   },()=>{if(G.mid!==id)return;try{G.unsub&&G.unsub()}catch(e){}G.unsub=null;G.mid=null;G.retry=(G.retry||0)+1;if(G.retry<=8)setTimeout(()=>{if(S.cfg.g===id)gSubMsgs()},Math.min(30000,1500*G.retry))});
 }
-function gSeen(){const g=gCur();if(!g)return;const t=Math.max(0,...G.msgs.map(m=>+m.at||0));if(t>(S.cfg.gseen[g.id]||0)){S.cfg.gseen[g.id]=t;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}gBadge()}
+function gSeen(){const g=gCur();if(!g)return;const t=Math.max(0,...G.msgs.map(m=>+m.at||0));if(t>(S.cfg.gseen[g.id]||0)){S.cfg.gseen[g.id]=t;save()}gBadge()}
 function gBadge(){const g=gCur(),n=tab!=='guilda'?(g?G.msgs.filter(m=>m.by!==me&&(+m.at||0)>(S.cfg.gseen[g.id]||0)).length:0)+G.list.filter(x=>(!g||x.id!==g.id)&&gUnread(x.id)).length:0;window.__gb=n;galBdg()}
 const okImg=v=>typeof v==='string'&&v.length<300000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
 const RX=['💪','🔥','👏'];
@@ -4066,6 +4066,8 @@ function mergeState(L,Rm){
   out.days=w.days;if(w.tmpDay)out.tmpDay=w.tmpDay;else delete out.tmpDay;out.dmod=Math.max(da,db_);if(w.prevDays)out.prevDays=w.prevDays;else delete out.prevDays;
   const newer=(A.mod||0)>(B.mod||0)?A:B,older=newer===A?B:A;
   out.cfg=Object.assign({},older.cfg||{},newer.cfg||{});out.cfg.code=(B.cfg&&B.cfg.code)||(A.cfg&&A.cfg.code);out.cfg.nickOk=!!((A.cfg||{}).nickOk||(B.cfg||{}).nickOk);
+  /* mensagens lidas da guilda: por guilda vale a leitura mais recente (uma marcação velha nunca apaga uma nova) */
+  {const ga=(A.cfg||{}).gseen||{},gb=(B.cfg||{}).gseen||{},gs={};new Set([...Object.keys(ga),...Object.keys(gb)]).forEach(k=>{gs[k]=Math.max(+ga[k]||0,+gb[k]||0)});out.cfg.gseen=gs}
   out.log=unionBy(A.log,B.log,x=>x.d).sort((a,b)=>a.d-b.d);
   out.gymIn=[...new Set([...(Array.isArray(A.gymIn)?A.gymIn:[]),...(Array.isArray(B.gymIn)?B.gymIn:[])])].sort().slice(-400);
   out.hist={};new Set([...Object.keys(A.hist||{}),...Object.keys(B.hist||{})]).forEach(k=>{out.hist[k]=unionBy((A.hist||{})[k],(B.hist||{})[k],x=>x.d).sort((a,b)=>a.d-b.d)});
