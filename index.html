@@ -280,7 +280,7 @@ body.dmopen{overflow:hidden}
 .lastv{font-size:13px;color:var(--mut);margin:2px 0 10px}.lastv b{color:var(--ink)}.lastv em{font-style:normal;color:var(--ok);font-weight:600}
 .mcard{display:flex;align-items:center;gap:12px}.mcard small{display:block;font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--acc)}.mcard b{display:block;font:800 24px/1.15 "Barlow Condensed"}.mcard span{font-size:13px;color:var(--mut)}
 .pvbox{margin-top:12px;background:var(--acc2);border:1.5px solid var(--acc);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;text-align:left}.pvbox b{display:block;font-size:16px;margin-bottom:4px}.pvbox small{display:block;margin-top:6px;color:var(--mut);font-size:13px}
-.cseg button{font-size:14px;padding-left:4px;padding-right:4px}.cseg{gap:2px}.cseg button{font-size:13px;padding-left:2px;padding-right:2px;min-width:0}
+.cseg button{font-size:14px;padding-left:4px;padding-right:4px;min-width:0}.sseg{gap:2px;margin-top:0}.sseg button{flex:1 1 auto;font-size:13px;padding:0 7px;min-height:36px;white-space:nowrap}
 .wdots{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;text-align:center}.wdots i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 3px}.wdots small{font-size:11px;color:var(--mut)}
 .meal ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.45}.meal li span{color:var(--mut)}.meal.ok ul,.meal.ok b{opacity:.6}.row .mchk{flex:0 0 auto!important;width:auto;min-height:42px;padding:0 14px;border-radius:12px;font-size:14px}
 .bstat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.bstat div{background:var(--acc2);border-radius:14px;padding:10px 12px}.bstat small{display:block;font-size:12px;color:var(--mut)}
@@ -1051,7 +1051,7 @@ const TUT=[
   ['#days','Dias da semana','Escolha o dia pra ver e editar o treino dele.'],
   ['[data-t="corpo"]','Aba Corpo','Toque em Corpo pra ver.',1],
   ['.body2','Músculos da semana','Os músculos que você treinou na semana ficam vermelhos.'],
-  ['.cseg','Dieta e bioimpedância','Aqui você coloca a dieta da nutri e seus exames: pelo PDF, foto do papel ou digitando. A IA lê pra você.'],
+  ['.cseg','Saúde','Em Saúde ficam a dieta da nutri, a bioimpedância, as medidas e os exames. Dá pra colocar pelo PDF, foto do papel ou digitando: a IA lê pra você.'],
   ['[data-t="amigos"]','Amigos','Toque em Amigos.',1],
   ['#main .card','Treine com a galera','Avise o horário que vai, adicione amigos pelo código e crie desafios.'],
   ['#cfgBtn','Configurações','Modo de treino (Padrão ou Otimizar tempo), perfil, aquecimento, tema, IA e backups.'],
@@ -1095,7 +1095,7 @@ const NEWS6=[
 const NEWS7=[
   [null,'Novidades','O app ficou mais simples. Veja rapidinho o que mudou.'],
   ['[data-t="corpo"]','Aba Corpo','Músculos, Dieta e Exames ficam dentro de Corpo. Toque em Corpo.',1],
-  ['.cseg','Tudo num lugar só','Músculos, Dieta e Exames ficam aqui em cima. A Evolução fica no seu perfil (bolinha lá em cima).'],
+  ['.cseg','Tudo num lugar só','Músculos, Fotos e Saúde (dieta, exames e medidas) ficam aqui em cima. A Evolução fica no seu perfil (bolinha lá em cima).'],
   ['#sync','Salvo na nuvem','Esse ícone mostra se seu treino já foi salvo. Toque nele pra saber mais.'],
   [null,'Séries mais rápidas','Ao marcar uma série, as repetições já vêm da última vez. Ajuste com − e + e toque em OK.'],
   [null,'Pontualidade','Avise o horário com 2h de antecedência e comece até 20 min antes ou depois pra ganhar +5 pts. O app te lembra 30 min antes.']
@@ -1175,7 +1175,11 @@ const NEWS26=[
   ['[data-t="corpo"]','Aba Saúde','Nova aba dentro de Corpo. Toque em Corpo.',1],
   ['.cseg','Saúde','Exame de sangue (a IA lê o PDF), pressão, dobras cutâneas, testes físicos e peso do dia a dia com média de 7 dias. O app avisa se você treinou perto do exame, compara a dieta com seus exames, prevê quando chega na meta e monta um relatório pra nutri. Não substitui médico.']
 ];
-const TUT_V=26;
+const NEWS27=[
+  ['[data-t="corpo"]','Tudo de saúde num lugar só','Toque em Corpo.',1],
+  ['.cseg','Saúde','Dieta, bioimpedância e medidas agora ficam dentro de Saúde, junto com exame de sangue, pressão, dobras e testes. Em Geral fica o resumo que cruza tudo.']
+];
+const TUT_V=27;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -1201,7 +1205,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N26=NEWS26,N25=NEWS25.concat(N26),N24=NEWS24.concat(N25),N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=25?NEWS26:lv>=24?N25:lv>=23?N24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N27=NEWS27,N26=NEWS26.concat(N27),N25=NEWS25.concat(N26),N24=NEWS24.concat(N25),N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=26?NEWS27:lv>=25?N26:lv>=24?N25:lv>=23?N24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos (boneco com partes) ===== */
 const MGROUPS=[['peito','Peito'],['ombro','Ombro'],['costas','Costas'],['biceps','Bíceps'],['triceps','Tríceps'],['ante','Antebraço'],['abd','Abdômen'],['glut','Glúteo'],['quad','Quadríceps'],['post','Posterior de coxa'],['coxa','Coxa interna/externa'],['pant','Panturrilha']];
@@ -1461,13 +1465,17 @@ async function ftCompare(a,b){const A=FT.list.find(y=>y.id===a),B=FT.list.find(y
   <div class="row" style="margin-top:12px"><button id="cn" class="pri">Fechar</button></div>`);
   $('cn').onclick=()=>{FT.sel=[];closeSheet();renderCorpo()};
   ftBig(o.id).then(u=>{if(u&&$('fc1'))$('fc1').src=u});ftBig(n.id).then(u=>{if(u&&$('fc2'))$('fc2').src=u})}
+const SAUDE_SUB=['saude','diet','bio','med'];let saudeLast='saude';
 function renderCorpo(){
-  const seg=`<div class="seg cseg" style="margin:4px 0 14px">${[['mus','Músculos'],['foto','Fotos'],['diet','Dieta'],['bio','Exames'],['saude','Saúde']].map(o=>`<button data-cs="${o[0]}" class="${corpoSub===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
-  if((corpoSub==='diet'||corpoSub==='bio'||corpoSub==='foto'||corpoSub==='saude')&&!saudeOk())lockedHealth(seg);
+  const inS=SAUDE_SUB.includes(corpoSub);if(inS)saudeLast=corpoSub;
+  let seg=`<div class="seg cseg" style="margin:4px 0 ${inS?'8px':'14px'}">${[['mus','Músculos'],['foto','Fotos'],['saude','Saúde']].map(o=>`<button data-cs="${o[0]==='saude'?saudeLast:o[0]}" class="${(o[0]==='saude'?inS:corpoSub===o[0])?'on':''}">${o[1]}</button>`).join('')}</div>`;
+  if(inS&&saudeOk())seg+=`<div class="seg cseg sseg" style="margin:0 0 14px">${[['saude','Geral'],['diet','Dieta'],['bio','Bioimpedância'],['med','Medidas']].map(o=>`<button data-cs="${o[0]}" class="${corpoSub===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
+  if((inS||corpoSub==='foto')&&!saudeOk())lockedHealth(seg);
   else if(corpoSub==='saude')renderSaude(seg);
+  else if(corpoSub==='med')renderMed(seg);
   else if(corpoSub==='foto')renderFotos(seg);
   else if(corpoSub==='diet')renderDiet(seg);else if(corpoSub==='bio')renderBio(seg);else renderMus(seg);
-  if((corpoSub==='diet'||corpoSub==='bio'||corpoSub==='saude')&&saudeOk())$('main').insertAdjacentHTML('beforeend','<div class="hist" style="margin:14px 2px 0;text-align:center">O app não substitui médico ou nutricionista.</div>');
+  if(inS&&saudeOk())$('main').insertAdjacentHTML('beforeend','<div class="hist" style="margin:14px 2px 0;text-align:center">O app não substitui médico ou nutricionista.</div>');
   $('main').querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{corpoSub=b.dataset.cs;renderCorpo();window.scrollTo(0,0)});
 }
 
@@ -1813,8 +1821,8 @@ let bioK='gord';
 function renderBio(seg){
   const L=S.bio||[];
   if(!L.length){$('main').innerHTML=seg+`<div class="card" style="text-align:center;padding:26px 18px">${bigIc('chart')}<h3 style="margin:6px 0">Seus exames de bioimpedância</h3><div class="sub">Importe o PDF, tire foto do resultado ou preencha na mão. O app mostra sua evolução a cada exame.</div>
-    <button class="pri" data-nsrc="bio" style="width:100%;margin-top:14px">Colocar exame</button></div>`+medidasHTML();
-    $('main').querySelector('[data-nsrc]').onclick=()=>nutriSrc('bio');medidasBind();return}
+    <button class="pri" data-nsrc="bio" style="width:100%;margin-top:14px">Colocar exame</button></div>`;
+    $('main').querySelector('[data-nsrc]').onclick=()=>nutriSrc('bio');return}
   const a=L[L.length-1],b=L.length>1?L[L.length-2]:null;
   const cell=([k,l,u,dir])=>{if(a[k]==null)return '';let dl='';if(b&&b[k]!=null){const d=Math.round((a[k]-b[k])*10)/10;if(d){const good=dir===0?null:(d>0)===(dir>0);dl=`<em style="color:${good==null?'var(--mut)':good?'var(--ok)':'#e5535f'}">${d>0?'+':''}${nfmt(d)}</em>`}}
     return `<div><small>${l}</small><b>${nfmt(a[k])}<span>${u}</span></b>${dl}</div>`};
@@ -1823,12 +1831,12 @@ function renderBio(seg){
     ${b?`<div class="hist" style="margin-top:2px">Comparado com ${new Date(b.d).toLocaleDateString('pt-BR')}</div>`:''}<div class="bstat">${BIOF.map(cell).join('')}</div></div>
   ${avail.length?`<div class="card"><h3>Evolução</h3><div class="opts" style="margin:8px 0">${avail.map(([k,l])=>`<button data-bk="${k}" class="${k===bioK?'on':''}">${l}</button>`).join('')}</div>${chart(L.filter(x=>x[bioK]!=null).map(x=>x[bioK]))}</div>`:''}
   <div class="card"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Exames</h3><button class="pri" data-nsrc="bio" style="flex:0 0 auto;width:auto;padding:0 16px">+ Novo</button></div>
-    ${L.slice().reverse().map(x=>`<button class="setl" data-bx="${x.id}"><span>${new Date(x.d).toLocaleDateString('pt-BR')}<br><small style="color:var(--mut)">${[x.peso!=null?nfmt(x.peso)+' kg':'',x.gord!=null?nfmt(x.gord)+'% gordura':'',x.musc!=null?nfmt(x.musc)+' kg músculo':''].filter(Boolean).join(' · ')}${bioTreinou(x)?' · <b style="color:#e5535f">treinou perto</b>':''}</small></span><small>›</small></button>`).join('')}</div>`+medidasHTML();
+    ${L.slice().reverse().map(x=>`<button class="setl" data-bx="${x.id}"><span>${new Date(x.d).toLocaleDateString('pt-BR')}<br><small style="color:var(--mut)">${[x.peso!=null?nfmt(x.peso)+' kg':'',x.gord!=null?nfmt(x.gord)+'% gordura':'',x.musc!=null?nfmt(x.musc)+' kg músculo':''].filter(Boolean).join(' · ')}${bioTreinou(x)?' · <b style="color:#e5535f">treinou perto</b>':''}</small></span><small>›</small></button>`).join('')}</div>`;
   const q=$('main');q.querySelectorAll('[data-nsrc]').forEach(x=>x.onclick=()=>nutriSrc('bio'));
   q.querySelectorAll('[data-bx]').forEach(x=>x.onclick=()=>bioEdit(JSON.parse(JSON.stringify(S.bio.find(y=>y.id===x.dataset.bx)))));
   q.querySelectorAll('[data-bk]').forEach(x=>x.onclick=()=>{bioK=x.dataset.bk;renderCorpo()});
-  medidasBind();
 }
+function renderMed(seg){$('main').innerHTML=seg+medidasHTML().replace('style="margin-top:16px"','');medidasBind()}
 
 /* ===== aba Saúde (Corpo › Saúde) =====
    Tudo é dado de saúde: fica só no treino privado (S.sd), atrás do consentimento de saúde, nunca no perfil.
