@@ -26,7 +26,7 @@ service cloud.firestore {
     match /reports/{id} {
       allow create: if signed() && request.resource.data.by == me()
         && request.resource.data.keys().hasOnly(['k', 'by', 'who', 'where', 'gid', 'mid', 'txt', 'why', 'obs', 'errs', 'v', 'at'])
-        && request.resource.data.k in ['abuso', 'bug']
+        && request.resource.data.k in ['abuso', 'bug', 'ideia']
         && (!('txt' in request.resource.data) || request.resource.data.txt.size() <= 800)
         && (!('obs' in request.resource.data) || request.resource.data.obs.size() <= 500)
         && (!('errs' in request.resource.data) || request.resource.data.errs.size() <= 9000);

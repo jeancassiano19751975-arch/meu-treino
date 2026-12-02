@@ -1227,7 +1227,10 @@ const NEWS30=[
 const NEWS31=[
   [null,'App mais seguro','Agora dá pra denunciar e bloquear: toque numa mensagem do mural, no ⋯ da conversa ou no perfil da pessoa. Em Configurações › Ajuda tem "Relatar um problema", que manda direto pro Jean. E o app abre bem mais rápido, até sem internet.']
 ];
-const TUT_V=31;
+const NEWS32=[
+  ['#cfgBtn','Tem uma ideia?','Em Configurações › Ajuda › Mandar uma ideia você manda sugestões direto pro Jean. Toda ideia é lida.']
+];
+const TUT_V=32;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -1253,7 +1256,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N31=NEWS31,N30=NEWS30.concat(N31),N29=NEWS29.concat(N30),N28=NEWS28.concat(N29),N27=NEWS27.concat(N28),N26=NEWS26.concat(N27),N25=NEWS25.concat(N26),N24=NEWS24.concat(N25),N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=30?NEWS31:lv>=29?N30:lv>=28?N29:lv>=27?N28:lv>=26?N27:lv>=25?N26:lv>=24?N25:lv>=23?N24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N32=NEWS32,N31=NEWS31.concat(N32),N30=NEWS30.concat(N31),N29=NEWS29.concat(N30),N28=NEWS28.concat(N29),N27=NEWS27.concat(N28),N26=NEWS26.concat(N27),N25=NEWS25.concat(N26),N24=NEWS24.concat(N25),N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=31?NEWS32:lv>=30?N31:lv>=29?N30:lv>=28?N29:lv>=27?N28:lv>=26?N27:lv>=25?N26:lv>=24?N25:lv>=23?N24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos (boneco com partes) ===== */
 const MGROUPS=[['peito','Peito'],['ombro','Ombro'],['costas','Costas'],['biceps','Bíceps'],['triceps','Tríceps'],['ante','Antebraço'],['abd','Abdômen'],['glut','Glúteo'],['quad','Quadríceps'],['post','Posterior de coxa'],['coxa','Coxa interna/externa'],['pant','Panturrilha']];
@@ -3854,6 +3857,19 @@ function reportSheet(o){
         closeSheet();toast('Denúncia enviada. Obrigado por ajudar a manter o app seguro.',3500);if(blk)setTimeout(()=>blockUser(o.who,o.nick),400)}
       catch(e){errLog('denuncia',e);$('rpOk').disabled=false;toast('Não deu pra enviar agora. Confira a internet ou mande pra '+CONTATO,4500)}}};
   draw()}
+/* ideias da galera: chegam pro Jean em reports/ com k:'ideia' */
+const IDEIA_TEMA=['Treino','Galera e guilda','Saúde e dieta','Visual','Outra coisa'];
+function ideiaSheet(){let tema='';const draw=()=>{const t=$('idT')?$('idT').value:'';
+  sheet(`<h2>Mandar uma ideia</h2><div class="sub">O que ia deixar o app melhor pra você? Toda ideia é lida.</div>
+  <div class="opts" style="margin:10px 0">${IDEIA_TEMA.map(o=>`<button data-it="${esc(o)}" class="${o===tema?'on':''}">${o}</button>`).join('')}</div>
+  <textarea id="idT" maxlength="800" rows="5" style="width:100%" placeholder="Ex.: queria ver quanto peso levantei no mês todo"></textarea>
+  <div class="row" style="margin-top:12px"><button id="cn" class="sec">Cancelar</button><button id="idOk" class="pri">Enviar ideia</button></div>`);
+  $('idT').value=t;
+  $('sheet').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{tema=b.dataset.it;draw()});
+  $('idOk').onclick=async()=>{const x=$('idT').value.trim();if(x.length<5)return toast('Conta um pouquinho mais da ideia');if(!db||!me)return toast('Entre na sua conta ou mande pra '+CONTATO,4000);$('idOk').disabled=true;
+    try{await db.collection('reports').add({k:'ideia',by:me,txt:x.slice(0,800),why:tema||'',v:window.MT_V||'',at:Date.now()});closeSheet();toast('Ideia enviada! Valeu demais 💡',3000)}
+    catch(e){errLog('ideia',e);$('idOk').disabled=false;toast('Não deu pra enviar agora. Mande pra '+CONTATO,4500)}}};
+  draw()}
 function bugSheet(){sheet(`<h2>Relatar um problema</h2><div class="sub">Conta o que aconteceu: o que você tocou e o que apareceu.</div>
   <textarea id="bgT" maxlength="800" rows="4" style="width:100%;margin-top:8px" placeholder="Ex.: marquei a série e ela sumiu"></textarea>
   <label style="display:flex;gap:10px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="bgE" checked style="width:22px;height:22px;flex:none"><span>Mandar junto os últimos erros técnicos do app (${ERRS.length}). Não vai treino, dieta nem mensagens.</span></label>
@@ -3915,7 +3931,7 @@ function settingsSheet(){
   ${H('APARÊNCIA')}<div class="seg" style="margin:8px 0 4px">${[['dark','Azul-marinho'],['light','Claro'],['auto','Automático']].map(o=>`<button data-th="${o[0]}" class="${t===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>${L('season','Tema de época',(SEASONS[seasonNow()]||['Sem tema'])[0])}${L('niver','Meu aniversário',S.cfg.niver?S.cfg.niver.split('-').reverse().join('/'):'colocar (só dia e mês)')}
   ${H('PRIVACIDADE')}${L('priv','O que meus amigos veem','')}${L('saude','Dados de saúde',saudeOk()?'autorizado':'não autorizado')}${L('idade','Idade e boneco',(SEXOS.find(o=>o[0]===((confMine()||{}).sexo))||['',''])[1])}${L('blk','Pessoas bloqueadas',Object.values(S.cfg.blk||{}).filter(v=>v&&v.on).length||'ninguém')}${L('pol','Política de Privacidade e Termos','')}
   ${H('DADOS E CONTA')}${L('bk','Backups do treino','')}${L('sz','Tamanho dos dados',stKB()+' KB de 1.024 KB',stBytes>=ST_WARN?'del':'')}${L('exp','Baixar meus dados','arquivo JSON')}${L('reset','Desmarcar séries da semana','')}${L('out','Sair da conta','','del')}${L('delacc','Excluir conta e dados','','del')}
-  ${H('AJUDA')}${L('bug','Relatar um problema','manda direto pro Jean')}
+  ${H('AJUDA')}${L('ideia','Mandar uma ideia','sugestões pro app')}${L('bug','Relatar um problema','manda direto pro Jean')}
   <div class="hist" style="margin-top:12px;text-align:center">Dúvidas ou pedidos sobre seus dados: <a href="mailto:${CONTATO}" style="color:inherit">${CONTATO}</a></div>
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
   $('sheet').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);settingsSheet()});
@@ -3924,7 +3940,7 @@ function settingsSheet(){
     if(k==='priv')return privSheet();if(k==='saude')return saudeSheet();if(k==='idade')return perfilConfSheet();
     if(k==='pol'){window.open(POL_URL,'_blank','noopener');return}if(k==='exp'){closeSheet();return exportData()}if(k==='delacc')return deleteSheet();
     if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
-    else if(k==='me')friendSheet(me);else if(k==='push'){if(localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'){pushOff().then(()=>{settingsSheet();toast('Notificações desligadas')})}else{pushSub(true).then(ok=>{localStorage.setItem('mt-push',(ok)?'1':'0');settingsSheet();toast(ok?'Notificações ativadas 🔔':(Notification.permission==='denied'?'Bloqueadas no celular. Libere em Configurações > Apps > Meu Treino > Notificações.':'Não deu pra ativar agora'))})}}else if(k==='mode')modeSheet();else if(k==='wu'){S.cfg.wu=S.cfg.wu===false?true:false;save();settingsSheet();toast(S.cfg.wu?'Aquecimento ligado':'Aquecimento desligado')}else if(k==='bk')backupsSheet();else if(k==='sz')toast(`Seu treino, histórico e dieta ocupam ${stKB()} KB na nuvem. O limite é 1.024 KB. ${stBytes>=ST_WARN?'Está perto: avise o Jean.':'Está tranquilo.'}`,5000);else if(k==='season')seasonSheet();else if(k==='niver')niverSheet();else if(k==='blk')blkSheet();else if(k==='bug')bugSheet();else if(k==='gym')gymSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
+    else if(k==='me')friendSheet(me);else if(k==='push'){if(localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'){pushOff().then(()=>{settingsSheet();toast('Notificações desligadas')})}else{pushSub(true).then(ok=>{localStorage.setItem('mt-push',(ok)?'1':'0');settingsSheet();toast(ok?'Notificações ativadas 🔔':(Notification.permission==='denied'?'Bloqueadas no celular. Libere em Configurações > Apps > Meu Treino > Notificações.':'Não deu pra ativar agora'))})}}else if(k==='mode')modeSheet();else if(k==='wu'){S.cfg.wu=S.cfg.wu===false?true:false;save();settingsSheet();toast(S.cfg.wu?'Aquecimento ligado':'Aquecimento desligado')}else if(k==='bk')backupsSheet();else if(k==='sz')toast(`Seu treino, histórico e dieta ocupam ${stKB()} KB na nuvem. O limite é 1.024 KB. ${stBytes>=ST_WARN?'Está perto: avise o Jean.':'Está tranquilo.'}`,5000);else if(k==='season')seasonSheet();else if(k==='niver')niverSheet();else if(k==='blk')blkSheet();else if(k==='bug')bugSheet();else if(k==='ideia')ideiaSheet();else if(k==='gym')gymSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
     else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();else if(k==='hab')habSheet();else if(k==='ntypes')ntypeSheet();else if(k==='tpl')tplSheet();else if(k==='aiundo')aiUndo();
     else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
 }

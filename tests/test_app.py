@@ -156,3 +156,12 @@ def test_bloqueio_esconde_mensagem(app):
     assert r[0] is True and r[1] is False
     assert "escondida" in r[2]
     assert r[3] is True
+
+
+def test_mandar_ideia_nao_perde_o_texto_ao_escolher_tema(app):
+    app.evaluate("__t.ideiaSheet()")
+    app.fill("#idT", "Queria ver o volume do mês")
+    app.click('[data-it="Treino"]', force=True)
+    assert app.input_value("#idT") == "Queria ver o volume do mês"
+    assert app.evaluate("document.querySelector('[data-it=Treino]').classList.contains('on')")
+    assert app.erros == []
