@@ -1,0 +1,158 @@
+"""Testes do Meu Treino. Rodam sozinhos no GitHub a cada atualização (Actions › Testes).
+Regra de ouro: nenhum teste aqui pode aceitar perda de dados."""
+import os, re, subprocess
+import pytest
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+INDEX = open(os.path.join(RAIZ, "index.html"), encoding="utf-8").read()
+
+
+# ---------- arquivos ----------
+
+def test_scripts_sem_erro_de_sintaxe(tmp_path):
+    for i, js in enumerate(re.findall(r"<script>(.*?)</script>", INDEX, re.S)):
+        f = tmp_path / f"s{i}.js"
+        f.write_text(js, encoding="utf-8")
+        r = subprocess.run(["node", "--check", str(f)], capture_output=True, text=True)
+        assert r.returncode == 0, f"script {i} com erro:\n{r.stderr[:800]}"
+
+
+def test_sw_guarda_arquivos_que_existem():
+    sw = open(os.path.join(RAIZ, "sw.js"), encoding="utf-8").read()
+    shell = re.search(r"const SHELL=\[(.*?)\];", sw).group(1)
+    for f in re.findall(r"'\./([^']*)'", shell):
+        if f:
+            assert os.path.exists(os.path.join(RAIZ, f)), f"o sw.js manda guardar {f}, mas o arquivo não existe"
+
+
+def test_versao_do_sw_sobe_quando_o_app_muda():
+    """Se o index.html mudou no último envio, o sw.js também tem que mudar (senão a galera fica com a versão velha)."""
+    r = subprocess.run(["git", "diff", "--name-only", "HEAD~1", "HEAD"], cwd=RAIZ, capture_output=True, text=True)
+    if r.returncode != 0:
+        pytest.skip("sem histórico do git aqui")
+    mudou = set(r.stdout.split())
+    if mudou & {"index.html", "app.js"}:
+        assert "sw.js" in mudou, "index.html/app.js mudou mas a versão (V) do sw.js não subiu"
+
+
+def test_fontes_estao_dentro_do_app():
+    assert "fonts.googleapis.com" not in INDEX, "fonte do Google de novo: trava a abertura com internet ruim"
+
+
+@pytest.mark.parametrize("arq", ["firestore.rules", "firestore-etapa2.rules"])
+def test_regras_bem_formadas(arq):
+    s = open(os.path.join(RAIZ, arq), encoding="utf-8").read()
+    assert s.startswith("rules_version"), arq
+    assert s.count("{") == s.count("}"), f"{arq}: chaves desbalanceadas"
+    assert "match /reports/{id}" in s
+
+
+# ---------- app aberto ----------
+
+def test_abre_sem_erro_e_sem_buscar_fonte_de_fora(app):
+    app.wait_for_timeout(800)
+    assert app.erros == [], app.erros
+    assert not [u for u in app.externos if "fonts.g" in u]
+
+
+def test_junta_dados_sem_perder_nada(app):
+    r = app.evaluate("""(()=>{const T=__t,base=JSON.parse(JSON.stringify(T.S)),A=JSON.parse(JSON.stringify(base)),B=JSON.parse(JSON.stringify(base));
+      A.log=[{d:1,vol:1},{d:2,vol:2}];B.log=[{d:2,vol:2},{d:3,vol:3}];
+      A.hist={x:[{d:1,kg:10}]};B.hist={x:[{d:2,kg:12}],y:[{d:3,kg:5}]};
+      A.body=[{d:1,peso:80}];B.body=[{d:2,peso:79}];
+      A.bio=[{id:'a',d:1,at:1},{id:'z',d:5,at:1}];B.bio=[{id:'b',d:2,at:1}];B.bioDel=['z'];
+      A.sd={lab:[{id:'l1',d:1,at:1,itens:[]}],dob:[],pa:[{id:'p1',d:1,at:1}],fis:[]};B.sd={lab:[{id:'l2',d:2,at:1,itens:[]}],dob:[],pa:[{id:'p1',d:1,at:1},{id:'p2',d:2,at:1}],fis:[]};B.sdDel=['p1'];
+      A.cfg.gseen={g:500};B.cfg.gseen={g:100,h:9};A.mod=1;B.mod=2;
+      A.cfg.blk={u1:{on:true,at:5}};B.cfg.blk={u1:{on:false,at:2},u2:{on:true,at:1}};
+      const M=T.mergeState(A,B),N=T.mergeState(B,A);
+      const r=M=>({log:M.log.map(x=>x.d),hist:Object.keys(M.hist).sort().map(k=>k+M.hist[k].length),body:M.body.length,bio:M.bio.map(x=>x.id).sort(),
+        lab:M.sd.lab.map(x=>x.id).sort(),pa:M.sd.pa.map(x=>x.id),gseen:M.cfg.gseen,blk:[M.cfg.blk.u1.on,M.cfg.blk.u2.on]});
+      return [r(M),r(N)]})()""")
+    for m in r:
+        assert m["log"] == [1, 2, 3]
+        assert m["hist"] == ["x2", "y1"]
+        assert m["body"] == 2
+        assert m["bio"] == ["a", "b"]           # 'z' foi apagado de propósito
+        assert m["lab"] == ["l1", "l2"]
+        assert m["pa"] == ["p2"]                # 'p1' foi apagado de propósito
+        assert m["gseen"] == {"g": 500, "h": 9}  # leitura mais recente vence
+        assert m["blk"] == [True, True]         # bloqueio mais recente vence
+
+
+def test_peso_por_serie_vem_da_serie_anterior(app):
+    app.evaluate("""(()=>{const S=__t.S,d=new Date().getDay();S.cfg.wu=false;S.cfg.mode='std';
+      S.days[d]={name:'Teste',ex:[{id:'e1',name:'Supino reto',sets:3,reps:'10',kg:30,rest:0,note:'',done:[],dk:[],link:false,drop:0,dropPct:20}]};
+      __t.setTab('hoje');__t.setOpen('e1');__t.render()})()""")
+    ex = "__t.S.days[new Date().getDay()].ex[0]"
+    app.click(force=True,selector='[data-a="set"][data-s="0"]')
+    app.click(force=True,selector='[data-a="skg"][data-v="2.5"]')
+    app.click(force=True,selector='[data-a="rep"]')
+    app.click(force=True,selector='[data-a="set"][data-s="1"]')
+    assert app.evaluate(ex + ".dk") == [32.5, 32.5]
+    app.click(force=True,selector='[data-a="skg"][data-v="2.5"]')
+    assert app.evaluate(ex + ".dk") == [32.5, 35]
+    assert app.evaluate(f"__t.exVol({ex})") == 32.5 * 10 + 35 * 10
+    assert app.erros == []
+
+
+def test_contador_de_calorias_com_horario_e_edicao(app):
+    app.evaluate("__t.S.food={};__t.setTab('corpo');__t.setSub('diet');__t.render()")
+    app.evaluate("__t.foodSheet()")
+    app.fill("#fhr", "12:30"); app.dispatch_event("#fhr", "change")
+    app.fill("#fq", "arroz"); app.wait_for_timeout(150)
+    app.click('#fres [data-fr="0"]', force=True); app.click("#fok", force=True)
+    k = app.evaluate("Object.keys(__t.S.food)[0]")
+    it = app.evaluate(f"__t.fDay('{k}')[0]")
+    assert it["h"] == "12:30" and it["kcal"] > 0
+    app.evaluate(f"__t.fEdit('{it['id']}')")
+    g = float(app.input_value("#feg").replace(",", "."))
+    app.fill("#feg", str(g * 2).replace(".", ",")); app.dispatch_event("#feg", "input")
+    app.fill("#fe2", "13:10"); app.click("#feok", force=True)
+    novo = app.evaluate(f"__t.fDay('{k}')[0]")
+    assert novo["h"] == "13:10" and abs(novo["kcal"] - it["kcal"] * 2) <= 1
+    assert app.erros == []
+
+
+def _arrasta(app, x, y0, y1):
+    cdp = app.context.new_cdp_session(app)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y0}]})
+    for i in range(1, 11):
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y0 + (y1 - y0) * i / 10}]})
+        app.wait_for_timeout(25)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    app.wait_for_timeout(150)
+
+
+def test_janela_fecha_arrastando_e_obrigatoria_nao(app):
+    aberta = lambda: app.evaluate("document.getElementById('ov').classList.contains('on')")
+    app.evaluate("""__t.sheet('<h2>Teste</h2><div style="height:260px"></div>')""")
+    top = app.evaluate("document.getElementById('sheet').getBoundingClientRect().top")
+    _arrasta(app, 195, top + 15, top + 50)
+    assert aberta()
+    _arrasta(app, 195, top + 15, top + 300)
+    assert not aberta()
+    app.evaluate("""__t.sheet('<h2>Travada</h2><div style="height:260px"></div>');__t.lockSheet(true)""")
+    top = app.evaluate("document.getElementById('sheet').getBoundingClientRect().top")
+    _arrasta(app, 195, top + 15, top + 300)
+    assert aberta()
+    app.evaluate("__t.lockSheet(false);__t.closeSheet()")
+
+
+def test_aba_saude_abre_e_calcula(app):
+    r = app.evaluate("""(()=>{const S=__t.S,D=864e5,n=Date.now();
+      S.bio=[{id:'b1',d:n-60*D,gord:22,musc:35,peso:82},{id:'b2',d:n-10*D,gord:20,musc:36,peso:80}];
+      S.sd={lab:[{id:'l',d:n,itens:[{nome:'Glicose',v:101,u:'mg/dL',min:70,max:99}]}],dob:[],pa:[],fis:[],meta:{k:'gord',alvo:15,at:n}};
+      __t.setTab('corpo');__t.setSub('saude');__t.render();
+      return {dob:__t.dobGord(3,'m',30,{peit:10,abd:20,coxa:15}),flag:__t.labFlag({v:101,min:70,max:99}),txt:document.getElementById('main').innerText}})()""")
+    assert r["dob"] == 13.6
+    assert r["flag"] == "alto"
+    assert "Exame de sangue" in r["txt"] and "Meta" in r["txt"]
+    assert app.erros == []
+
+
+def test_bloqueio_esconde_mensagem(app):
+    r = app.evaluate("""(()=>{__t.setMe('eu');const S=__t.S;S.cfg.blk={chato:{on:true,at:1,n:'Chato'}};
+      return [__t.blkOn('chato'),__t.blkOn('amigo'),__t.msgHTML({by:'chato',k:'msg',text:'oi',at:1},false,true),__t.msgHTML({by:'amigo',nick:'Amigo',k:'msg',text:'oi',at:1},false,true).includes('oi')]})()""")
+    assert r[0] is True and r[1] is False
+    assert "escondida" in r[2]
+    assert r[3] is True

@@ -37,8 +37,9 @@ if(a.length===6||g.length===6)localStorage.setItem('mt-inv',JSON.stringify({add:
 if(w&&w.length<6000)localStorage.setItem('mt-wl',JSON.stringify({w:w,n:n,at:Date.now()}));
 if(a||g||w){q.delete('add');q.delete('g');q.delete('w');q.delete('n');var r=q.toString();history.replaceState(history.state,'',location.pathname+(r?'?'+r:''))}}catch(e){}})();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- fontes Barlow dentro do app (licença OFL em fonts/OFL.txt): abrem sem internet e não travam a tela -->
+<link rel="preload" href="fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}</style>
 <style>
 /* VOICE: direto, de academia, sem enfeite
    IDEA: a ficha de treino de papel que fica presa na prancheta, mas viva
@@ -115,7 +116,7 @@ main{max-width:760px;margin:auto;padding:4px max(4vw,16px)}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
 .cl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
 .hist{font-size:13px;color:var(--mut)}
-.empty{text-align:center;color:var(--mut);padding:36px 10px}
+.empty{text-align:center;color:var(--mut);padding:36px 10px}.ldg{display:flex;flex-direction:column;align-items:center;gap:10px}.ldd{display:flex;gap:6px}.ldd i{width:8px;height:8px;border-radius:50%;background:var(--acc);opacity:.35}.ldd i:nth-child(2){opacity:.6}.ldd i:nth-child(3){opacity:.9}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom))}
 .bar div{max-width:760px;margin:auto;display:flex;gap:8px}
 .bar button{flex:1;border-radius:14px;font:700 18px "Barlow Condensed"}
@@ -534,7 +535,7 @@ html[data-dk] .gchips button.on{background:#fff;color:#12264d;border-color:#fff}
 .bb .tx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.35}
 .bb img{display:block;max-width:100%;max-height:340px;border-radius:12px;margin:4px 0 2px;object-fit:cover}
 .bb .tm{font-size:10.5px;opacity:.65;text-align:right;margin-top:2px}
-.crx{display:flex;gap:4px;flex-wrap:wrap;margin:2px 40px 0}
+.crx{display:flex;gap:4px;flex-wrap:wrap;margin:2px 40px 0}.crx .crxt{font-size:12px;padding:0 10px;color:var(--mut)}
 .cm.me+.crx,.crx.me{justify-content:flex-end;margin-right:4px}
 .crx button{min-height:26px;font-size:13px;padding:0 8px;border-radius:999px;background:var(--card);box-shadow:var(--sh);border:1px solid var(--line)}
 .crx button.on{border-color:var(--acc);background:var(--acc2)}
@@ -670,6 +671,23 @@ html[data-dk] .seg button.on{background:#fff;color:#12264d}
 {
 const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],DAY=864e5;
 const uid=()=>Math.random().toString(36).slice(2,9);
+/* ===== registro de erros: últimos 20 erros, no celular e na conta da pessoa (data/users/<uid>/errs) pro Jean ver no console =====
+   Só dados técnicos (onde, mensagem, versão, aparelho). Nunca o treino, a dieta ou mensagens. */
+let ERRS=[];try{ERRS=JSON.parse(localStorage.getItem('mt-errs')||'[]').slice(-20)}catch(e){ERRS=[]}
+let errT=0,errLast='';
+function errLog(w,e){try{
+  const m=String(e&&(e.code?e.code+': ':'')+(e.message||e.reason||e)||'erro').slice(0,200);
+  if(/ResizeObserver|Script error|Load failed|NetworkError when attempting|cancelled|aborted|The user aborted/i.test(m))return;
+  const k=w+'|'+m;if(k===errLast)return;errLast=k;
+  ERRS.push({t:Date.now(),w:String(w).slice(0,40),m,s:String(e&&e.stack||'').split('\n').slice(0,3).join(' | ').slice(0,300),v:(window.MT_V||''),tab:typeof tab==='string'?tab:'',ua:navigator.userAgent.replace(/.*?\(([^)]*)\).*/,'$1').slice(0,80)});
+  ERRS=ERRS.slice(-20);try{localStorage.setItem('mt-errs',JSON.stringify(ERRS))}catch(x){}
+  clearTimeout(errT);errT=setTimeout(()=>{try{if(typeof db!=='undefined'&&db&&me&&!DELETING)db.doc('data/users/'+me+'/errs').set({list:ERRS,at:Date.now()}).catch(e=>errLog('nuvem',e))}catch(x){}},4000);
+}catch(x){}}
+addEventListener('error',ev=>errLog('js',ev.error||ev.message));
+try{caches.keys().then(k=>{window.MT_V=(k.filter(x=>/^mt-v\d+$/.test(x)).sort().pop())||''}).catch(()=>{})}catch(e){}
+addEventListener('unhandledrejection',ev=>errLog('promise',ev.reason));
+/* "carregando" padrão do app: parado (sem animação) e anunciado pro leitor de tela */
+const LOAD=(t='Carregando…')=>`<div class="empty ldg" role="status" aria-live="polite"><span class="ldd" aria-hidden="true"><i></i><i></i><i></i></span>${t}</div>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mk=(name,sets,reps,kg,rest,o={})=>({id:uid(),name,sets,reps,kg,rest,note:'',done:[],link:false,drop:0,dropPct:20,...o});
 const seed=()=>({v:1,days:[
@@ -796,7 +814,7 @@ function save(){
   if(DELETING)return;
   saveLocal(JSON.stringify(S));
   if(!synced)return; /* nunca escreve no servidor antes de ler o que já existe lá */
-  if(ref){clearTimeout(saveT);syncSt('pend');saveT=setTimeout(()=>{const my=++syncN,str=JSON.stringify(S);stBytes=stSize(str);stWarn(false);ref.set({state:str,at:Date.now(),sz:stBytes}).then(()=>{if(my===syncN)syncSt('ok')}).catch(()=>{syncSt('err');stWarn(true)});backupDaily()},800)}
+  if(ref){clearTimeout(saveT);syncSt('pend');saveT=setTimeout(()=>{const my=++syncN,str=JSON.stringify(S);stBytes=stSize(str);stWarn(false);ref.set({state:str,at:Date.now(),sz:stBytes}).then(()=>{if(my===syncN)syncSt('ok')}).catch(e=>{syncSt('err');stWarn(true);errLog('salvar',e)});backupDaily()},800)}
   pushProfile();
 }
 const fmtKg=k=>(Math.round(k*100)/100).toString().replace('.',',');
@@ -1206,7 +1224,10 @@ const NEWS29=[
 const NEWS30=[
   [null,'Fechar arrastando','As janelas que sobem de baixo agora fecham arrastando pra baixo, pelo tracinho de cima. Não precisa mais tocar fora.']
 ];
-const TUT_V=30;
+const NEWS31=[
+  [null,'App mais seguro','Agora dá pra denunciar e bloquear: toque numa mensagem do mural, no ⋯ da conversa ou no perfil da pessoa. Em Configurações › Ajuda tem "Relatar um problema", que manda direto pro Jean. E o app abre bem mais rápido, até sem internet.']
+];
+const TUT_V=31;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -1232,7 +1253,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N30=NEWS30,N29=NEWS29.concat(N30),N28=NEWS28.concat(N29),N27=NEWS27.concat(N28),N26=NEWS26.concat(N27),N25=NEWS25.concat(N26),N24=NEWS24.concat(N25),N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=29?NEWS30:lv>=28?N29:lv>=27?N28:lv>=26?N27:lv>=25?N26:lv>=24?N25:lv>=23?N24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N31=NEWS31,N30=NEWS30.concat(N31),N29=NEWS29.concat(N30),N28=NEWS28.concat(N29),N27=NEWS27.concat(N28),N26=NEWS26.concat(N27),N25=NEWS25.concat(N26),N24=NEWS24.concat(N25),N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=30?NEWS31:lv>=29?N30:lv>=28?N29:lv>=27?N28:lv>=26?N27:lv>=25?N26:lv>=24?N25:lv>=23?N24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos (boneco com partes) ===== */
 const MGROUPS=[['peito','Peito'],['ombro','Ombro'],['costas','Costas'],['biceps','Bíceps'],['triceps','Tríceps'],['ante','Antebraço'],['abd','Abdômen'],['glut','Glúteo'],['quad','Quadríceps'],['post','Posterior de coxa'],['coxa','Coxa interna/externa'],['pant','Panturrilha']];
@@ -1462,7 +1483,7 @@ async function ftLoad(){if(!db||!me)return;try{const q=await db.collection(ftPat
 function thumbOf(dataUrl){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const w=240,h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',.7))};im.onerror=rej;im.src=dataUrl})}
 function renderFotos(seg){
   if(!db||!me||soc==='off'){$('main').innerHTML=seg+'<div class="empty">Entre na sua conta pra guardar fotos de progresso.</div>';return}
-  if(FT.list===null){$('main').innerHTML=seg+'<div class="empty">Carregando…</div>';ftLoad();return}
+  if(FT.list===null){$('main').innerHTML=seg+LOAD('Carregando suas fotos…');ftLoad();return}
   const L=FT.list;
   if(FT.off){$('main').innerHTML=seg+'<div class="empty">As fotos de progresso estão sendo liberadas. Daqui a pouco já dá pra usar.</div>';FT.list=null;return}
   $('main').innerHTML=seg+`<div class="dayhead"><h2>Fotos de progresso</h2></div><div class="sub" style="margin-bottom:10px">Só você vê. Tire sempre no mesmo lugar e com a mesma luz pra comparar melhor. ${L.length>1?'Toque em duas fotos pra comparar lado a lado.':''}</div>
@@ -2194,19 +2215,22 @@ function liveAt(){const n=Date.now(),ok=t=>t&&n-t<3*3600e3;if(X&&ok(X.start))ret
 const isLive=d=>d&&+d.live&&Date.now()-(+d.live)<3*3600e3;
 const DM={list:{},cur:null,msgs:[],unsub:null,lsub:null,pend:null,busy:false};
 const pairOf=u=>[me,u].sort().join('_');
-function dmUnreadOf(u){const d=DM.list[pairOf(u)];return !!(d&&d.last&&d.last.by!==me&&(+d.last.at||0)>(+((d.rd||{})[me])||0))}
-function dmUnread(){return Object.values(DM.list).filter(d=>d.last&&d.last.by!==me&&(+d.last.at||0)>(+((d.rd||{})[me])||0)).length}
+function dmUnreadOf(u){if(blkOn(u))return false;const d=DM.list[pairOf(u)];return !!(d&&d.last&&d.last.by!==me&&(+d.last.at||0)>(+((d.rd||{})[me])||0))}
+function dmUnread(){return Object.values(DM.list).filter(d=>!(Array.isArray(d.u)&&d.u.some(blkOn))&&d.last&&d.last.by!==me&&(+d.last.at||0)>(+((d.rd||{})[me])||0)).length}
 function updBdg(){window.__fb=(window.__pi||0)+dmUnread();galBdg()}
 function galBdg(){const n=(window.__fb||0)+(window.__gb||0);$('bdg').innerHTML=n?`<span class="badge">${n>9?'9+':n}</span>`:''}
 function dmWatch(){if(DM.lsub||!db||!me)return;try{DM.lsub=db.collection('dms').where('u','array-contains',me).onSnapshot(q=>{DM.list={};q.docs.forEach(d=>{if(d.exists)DM.list[d.id]=d.data()});updBdg();if(tab==='amigos'&&!DM.cur)render()},()=>{})}catch(e){}}
 function dmOpen(u){
   if(!db||!me){toast('Entre na sua conta pra conversar');return}
+  if(blkOn(u)){toast('Você bloqueou essa pessoa. Desbloqueie em Configurações › Pessoas bloqueadas.',3500);return}
   const d=fr[u];const n=d?nickOf(d):'Amigo';DM.cur=u;DM.msgs=[];DM.pend=null;
-  const el=$('dm');el.innerHTML=`<div class="dmh"><button class="ghost" id="dmX" aria-label="Voltar">←</button><span class="av">${avIn(d&&d.pic,n)}</span><div style="flex:1;min-width:0"><b>${esc(n)}</b><small id="dmSt">${isLive(d)?'● treinando agora':''}</small></div></div>
-  <div class="dml" id="dmL"><div class="csys" style="margin-top:30px">Carregando…</div></div>
+  const el=$('dm');el.innerHTML=`<div class="dmh"><button class="ghost" id="dmX" aria-label="Voltar">←</button><span class="av">${avIn(d&&d.pic,n)}</span><div style="flex:1;min-width:0"><b>${esc(n)}</b><small id="dmSt">${isLive(d)?'● treinando agora':''}</small></div><button class="ghost" id="dmMore" aria-label="Mais opções" style="flex:0 0 auto;width:auto;font-size:22px;padding:0 10px">⋯</button></div>
+  <div class="dml" id="dmL">${LOAD('Carregando a conversa…')}</div>
   <div class="dmc"><div id="dmPrev"></div><div class="cbar2"><label class="ghost dmic" aria-label="Mandar foto">${ic('camera',22)}<input type="file" accept="image/*" id="dmF" hidden></label><button class="ghost dmic" id="dmW" aria-label="Mandar meu treino de hoje">${ic('dumbbell',22)}</button><input id="dmT" placeholder="Mensagem" maxlength="500" autocomplete="off"><button class="pri dms" id="dmS" aria-label="Enviar">${ic('send',20)}</button></div></div>`;
   el.classList.add('on');document.body.classList.add('dmopen');
   $('dmX').onclick=dmClose;
+  $('dmMore').onclick=()=>{sheet(`<h2>${esc(n)}</h2><button class="setl" id="dmPf"><span>Ver perfil</span><small>›</small></button><button class="setl" id="dmRp"><span>Denunciar</span><small>›</small></button><button class="setl del" id="dmBk"><span>Bloquear</span><small>›</small></button><div class="row" style="margin-top:12px"><button id="cn" class="sec">Fechar</button></div>`);
+    $('dmPf').onclick=()=>{closeSheet();friendSheet(u)};$('dmRp').onclick=()=>reportSheet({who:u,nick:n,where:'chat',txt:(DM.msgs.filter(m=>m.by===u).slice(-1)[0]||{}).text||''});$('dmBk').onclick=()=>blockUser(u,n)};
   $('dmS').onclick=()=>dmSend();$('dmT').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();dmSend()}};
   $('dmW').onclick=()=>{const t=new Date().getDay(),dd=S.days[t];if(!dd.ex.length)return toast('Hoje não tem treino montado');dmSend('Meu treino de hoje: '+dd.name+'\n'+dd.ex.map(e=>'• '+e.name+' — '+e.sets+'×'+e.reps+(e.kg?' · '+fmtKg(e.kg)+' kg':'')).join('\n'),{n:String(dd.name||'Treino').slice(0,40),ex:dd.ex.slice(0,20).map(e=>({name:String(e.name).slice(0,60),sets:+e.sets||3,reps:String(e.reps||'10').slice(0,10),kg:+e.kg||0,rest:+e.rest||90}))})};
   $('dmF').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;try{DM.pend=await compress(f);$('dmPrev').innerHTML=`<div class="dmpv"><img src="${DM.pend}" alt="Foto escolhida"><button class="ghost" id="dmPx" aria-label="Tirar foto">✕</button></div>`;$('dmPx').onclick=()=>{DM.pend=null;$('dmPrev').innerHTML=''}}catch(e){toast('Não deu pra abrir essa foto')}ev.target.value=''};
@@ -2225,7 +2249,7 @@ function dmDraw(){
   const near=box.scrollHeight-box.scrollTop-box.clientHeight<200;box.innerHTML=h;box.querySelectorAll('.wuse').forEach(b=>b.onclick=()=>{const m=DM.msgs.find(x=>x.id===b.dataset.w);if(m)useFriendWorkout(m.w,nickOf(fr[DM.cur]||{})||'seu amigo')});if(near||!box.dataset.s){box.scrollTop=box.scrollHeight;box.dataset.s=1}
 }
 function dmRead(){if(!DM.cur)return;const t=Math.max(0,...DM.msgs.map(m=>+m.at||0));if(!t)return;const p=pairOf(DM.cur),d=DM.list[p];if(d&&(+((d.rd||{})[me])||0)>=t)return;
-  db.doc('dms/'+p).set({u:[me,DM.cur].sort(),rd:{[me]:t}},{merge:true}).catch(()=>{})}
+  db.doc('dms/'+p).set({u:[me,DM.cur].sort(),rd:{[me]:t}},{merge:true}).catch(e=>errLog('nuvem',e))}
 async function dmSend(txt,wk){
   if(!DM.cur||DM.busy)return;const inp=$('dmT'),text=String(txt!=null?txt:(inp&&inp.value||'')).trim().slice(0,600),img=DM.pend||'';if(!text&&!img)return;
   DM.busy=true;const at=Date.now(),p=pairOf(DM.cur);
@@ -2241,7 +2265,7 @@ navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{
 function gWk(v){if(!v||typeof v!=='object'||!Array.isArray(v.ex)||!v.ex.length)return null;return {n:String(v.n||'Treino').slice(0,40),by:String(v.by||''),nick:String(v.nick||'Alguém').slice(0,30),at:+v.at||0,ex:v.ex.slice(0,20).map(e=>({name:String(e&&e.name||'Exercício').slice(0,60),sets:Math.max(1,Math.min(10,+(e&&e.sets)||3)),reps:String(e&&e.reps||'10').slice(0,10),kg:Math.max(0,+(e&&e.kg)||0),rest:+(e&&e.rest)||90}))}}
 /* montar o Treino da Guilda (não mexe no treino pessoal) */
 function gwSave(n,ex){const g=gCur();if(!g)return;const wk={n:String(n||'Treino da Guilda').slice(0,40),ex:ex.slice(0,20).map(e=>({name:String(e.name).slice(0,60),sets:Math.max(1,Math.min(10,+e.sets||3)),reps:String(e.reps||'10').slice(0,10),kg:Math.max(0,+e.kg||0),rest:+e.rest||90})),by:me,nick:String(S.cfg.nick||'Atleta').slice(0,30),at:Date.now()};
-  closeSheet();db.doc('guilds/'+g.id).update({wk}).then(()=>{db.collection('guilds/'+g.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'Novo Treino da Guilda: '+wk.n+'. Quem vai?',img:'',at:Date.now(),k:'msg',r:{}}).catch(()=>{});mtNotify('guild',[],{g:g.id,t:'montou o Treino da Guilda: '+wk.n});toast('Treino da Guilda salvo 💪')}).catch(()=>toast('Não deu pra salvar. Tenta de novo.'))}
+  closeSheet();db.doc('guilds/'+g.id).update({wk}).then(()=>{db.collection('guilds/'+g.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'Novo Treino da Guilda: '+wk.n+'. Quem vai?',img:'',at:Date.now(),k:'msg',r:{}}).catch(e=>errLog('nuvem',e));mtNotify('guild',[],{g:g.id,t:'montou o Treino da Guilda: '+wk.n});toast('Treino da Guilda salvo 💪')}).catch(()=>toast('Não deu pra salvar. Tenta de novo.'))}
 function gwParse(txt){return String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,20).map(l=>{
   const m=l.match(/^(.*?)[\s—–-]*(\d{1,2})\s*[x×]\s*(\d{1,3}(?:\s*[-–a]\s*\d{1,3})?)(?:\s*[·,-]?\s*(\d+(?:[.,]\d+)?)\s*(kg|lb)?)?\s*$/i);
   if(!m)return {name:l.replace(/[—–-]+$/,'').trim(),sets:3,reps:'10',kg:0};
@@ -2758,7 +2782,7 @@ function checkinHTML(pl){return `<div class="card" style="padding:12px 14px;marg
    :`<div class="ck"><span style="font-weight:600">Hoje vou às</span><input type="time" id="ptime" value="${esc(S.cfg.ptime||'18:00')}"><button class="pri" data-a="plan">Avisar amigos</button></div><div class="hist" style="margin-top:6px">Vale +5 pts se avisar com 2h de antecedência e começar até 20 min antes ou depois.</div>`}</div>`}
 function renderAmigos(){
   let h='';
-  if(soc==='loading'){h='<div class="empty">Conectando…</div>'}
+  if(soc==='loading'){h=LOAD('Conectando…')}
   else if(soc==='off'){h='<div class="empty">Faça login pra ter seu código e adicionar amigos.</div>'}
   else{
     if(soc==='ro')h+=`<div class="card warn" style="margin-top:12px">Não consegui salvar seu perfil. Verifique a internet e abra o app de novo.</div>`;
@@ -2857,7 +2881,7 @@ async function invProcess(){let iv=null;try{iv=JSON.parse(localStorage.getItem('
   <div class="row"><button id="ivN" class="sec">Agora não</button><button id="ivY" class="pri">${iv.g?'Entrar':'Adicionar'}</button></div>`);
   $('ivN').onclick=()=>{localStorage.removeItem('mt-inv');closeSheet()};
   $('ivY').onclick=async()=>{localStorage.removeItem('mt-inv');closeSheet();if(iv.g)await gJoinCode(iv.g);if(iv.add)await sendReq(iv.add);tab=iv.g?'guilda':'amigos';render()}}
-function galSeg(){const gn=G.list.reduce((a,x)=>a+(x.id!==S.cfg.g&&gUnread(x.id)?1:0),0)+(tab!=='guilda'&&gCur()?G.msgs.filter(m=>m.by!==me&&(+m.at||0)>(S.cfg.gseen[gCur().id]||0)).length:0),fn=(window.__fb||0);
+function galSeg(){const gn=G.list.reduce((a,x)=>a+(x.id!==S.cfg.g&&gUnread(x.id)?1:0),0)+(tab!=='guilda'&&gCur()?G.msgs.filter(m=>m.by!==me&&!blkOn(m.by)&&(+m.at||0)>(S.cfg.gseen[gCur().id]||0)).length:0),fn=(window.__fb||0);
   return `<div class="seg galseg" role="tablist">${[['amigos','Amigos',tab==='guilda'?fn:0],['guilda','Guilda',tab==='amigos'?gn:0]].map(o=>`<button role="tab" aria-selected="${tab===o[0]}" data-gal="${o[0]}" class="${tab===o[0]?'on':''}">${o[1]}${o[2]?` <span class="gcount">${o[2]>9?'9+':o[2]}</span>`:''}</button>`).join('')}</div>`}
 function galSegBind(){$('main').querySelectorAll('[data-gal]').forEach(b=>b.onclick=()=>{if(tab===b.dataset.gal)return;tab=b.dataset.gal;render();window.scrollTo(0,0)})}
 function friendSheet(u){
@@ -2868,8 +2892,9 @@ function friendSheet(u){
   ${spOk(s.song)?`<div class="sub" style="margin-top:8px">${ic('music',15,'il')} Música do treino</div>${spEmbed(s.song,152)}${spLink(s.song)}`:''}
   ${Array.isArray(s.prs)&&s.prs.length?`<div class="sub" style="margin:8px 0 4px">Recordes: ${s.prs.map(p=>esc(p.name)+' '+fmtKg(+p.kg||0)+' kg').join(' · ')}</div>`:''}
   ${order.filter(i=>days[i]&&Array.isArray(days[i].ex)&&days[i].ex.length).map(i=>`<div class="fday"><b>${DN[i]} · ${esc(days[i].name)}</b><ul>${days[i].ex.map(e=>`<li>${esc(e.name)} — ${+e.sets||0}×${esc(e.reps)} · ${fmtKg(+e.kg||0)} kg${e.link?' · bi-set':''}${+e.drop?' · drop':''}</li>`).join('')}</ul>${self?'':`<button class="sec" style="width:100%" data-c="${i}">Copiar esse treino pra mim</button>`}</div>`).join('')||'<div class="hist">Ainda sem treino montado.</div>'}
-  <div class="row" style="margin-top:12px"><button id="cn">Fechar</button>${self?'<button class="sec" id="msong">Trocar música</button>':'<button class="del sec" id="unf">Desfazer amizade</button>'}</div>`);
+  <div class="row" style="margin-top:12px"><button id="cn">Fechar</button>${self?'<button class="sec" id="msong">Trocar música</button>':'<button class="del sec" id="unf">Desfazer amizade</button>'}</div>${self?'':'<div class="row" style="margin-top:8px"><button class="ghost" id="frRep">Denunciar</button><button class="ghost del" id="frBlk">Bloquear</button></div>'}`);
   if(self){$('msong').onclick=songSheet;return}
+  $('frRep').onclick=()=>reportSheet({who:u,nick:n,where:'perfil'});$('frBlk').onclick=()=>blockUser(u,n);
   $('sheet').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const src=days[+b.dataset.c];
     daySheet('Copiar "'+String(src.name).slice(0,40)+'" para qual dia seu?',-1,dd=>confirmSheet('Substituir o treino de '+DN[dd]+'?',()=>{
       S.days[dd]={name:String(src.name||'Treino').slice(0,60),ex:src.ex.slice(0,30).map(e=>mk(String(e.name||'Exercício').slice(0,60),Math.min(12,Math.max(1,parseInt(e.sets)||3)),String(e.reps||'12').slice(0,10),Math.max(0,+e.kg||0),Math.max(0,parseInt(e.rest)||60),{link:!!e.link,drop:Math.min(3,Math.max(0,parseInt(e.drop)||0)),dropPct:Math.min(50,Math.max(5,parseInt(e.dropPct)||20))}))};
@@ -2880,7 +2905,7 @@ const SRC={};let frLast='',incLast='';
 function socRecalc(){
   const U={},at=d=>+((d.data()||{}).at)||0;
   Object.values(SRC).forEach(m=>Object.values(m).forEach(d=>{if(!U[d.id]||at(d)>at(U[d.id]))U[d.id]=d}));
-  const L=Object.values(U),has=(d,k)=>{const a=(d.data()||{})[k];return Array.isArray(a)&&a.includes(me)};
+  const L=Object.values(U).filter(d=>!blkOn(d.id)),has=(d,k)=>{const a=(d.data()||{})[k];return Array.isArray(a)&&a.includes(me)};
   inc=L.filter(d=>has(d,'out'));
   const nf={};let ch=false;
   L.filter(d=>has(d,'friends')).forEach(d=>{nf[d.id]=d.data();
@@ -3233,7 +3258,7 @@ function showAch(a){
 }
 
 /* ===== guilda ===== */
-const G={list:[],msgs:[],mid:null,unsub:null,sub:'mural',pend:null,busy:false,lw:{},last:{}};
+const G={ready:false,mok:false,list:[],msgs:[],mid:null,unsub:null,sub:'mural',pend:null,busy:false,lw:{},last:{}};
 const GMAX=10;
 /* cor e emblema da guilda (lista fixa, qualquer membro escolhe) */
 const GCOR=['#c8102e','#e8590c','#e8b931','#2b9348','#0f9d9a','#1f6fd1','#6741d9','#c2255c','#495057'];
@@ -3252,34 +3277,34 @@ function gWatchAll(){const ids=G.list.map(g=>g.id);
   ids.forEach(id=>{if(G.lw[id])return;try{G.lw[id]=db.collection('guilds/'+id+'/msgs').orderBy('at','desc').limit(1).onSnapshot(s=>{const d=s.docs[0];G.last[id]=d&&d.exists?d.data():null;gBadge();const c=$('gchips');if(c&&tab==='guilda')c.innerHTML=gChips();if(G.pick)gPickUnread()},()=>{try{G.lw[id]&&G.lw[id]()}catch(e){}delete G.lw[id];setTimeout(()=>{if(G.list.some(x=>x.id===id))gWatchAll()},4000)})}catch(e){}})}
 /* abriu pela notificação da guilda: vai direto pra guilda que tem mensagem nova */
 function gPickUnread(){const L=G.list.filter(x=>gUnread(x.id)).sort((a,b)=>(+G.last[b.id].at||0)-(+G.last[a.id].at||0));if(!L.length)return;G.pick=false;if(S.cfg.g!==L[0].id){S.cfg.g=L[0].id;G.sub='mural';gSubMsgs();save();if(tab==='guilda')render()}}
-function gUnread(id){const m=G.last[id];return !!(m&&m.by!==me&&(+m.at||0)>((S.cfg.gseen||{})[id]||0))}
+function gUnread(id){const m=G.last[id];return !!(m&&m.by!==me&&!blkOn(m.by)&&(+m.at||0)>((S.cfg.gseen||{})[id]||0))}
 function gChips(){const g=gCur();return G.list.map(x=>`<button data-a="gpick" data-g="${esc(x.id)}" class="${g&&x.id===g.id?'on':''}" aria-pressed="${g&&x.id===g.id}"${x.cor?` style="border-color:${x.cor};${g&&x.id===g.id?'background:'+x.cor+';color:#fff':''}"`:''}>${x.em?x.em+' ':''}${esc(x.name)}${g&&x.id!==g.id&&gUnread(x.id)?'<span class="gdot" aria-label="mensagens novas"></span>':''}</button>`).join('')+(G.list.length<GMAX?'<button class="gplus" data-a="gsub" data-v="nova">+ Guilda</button>':'')}
 const gCur=()=>G.list.find(g=>g.id===S.cfg.g)||null;
 function gMembers(){const o=new Set();G.list.forEach(g=>(g.members||[]).forEach(u=>{if(typeof u==='string'&&u!==me)o.add(u)}));return [...o]}
 function gInit(){
   if(!db||!me)return;
   db.collection('guilds').where('members','array-contains',me).onSnapshot(s=>{
-    G.list=s.docs.filter(d=>d.exists).map(d=>{const v=d.data();return {id:d.id,name:String(v.name||'Guilda').slice(0,40),code:String(v.code||''),by:v.by,members:Array.isArray(v.members)?v.members.filter(x=>typeof x==='string').slice(0,40):[],at:v.at,cor:GCOR.includes(v.cor)?v.cor:'',em:GEM.includes(v.em)?v.em:'',wk:gWk(v.wk),wkj:v.wkj&&typeof v.wkj==='object'?v.wkj:{}}});
+    G.ready=true;G.list=s.docs.filter(d=>d.exists).map(d=>{const v=d.data();return {id:d.id,name:String(v.name||'Guilda').slice(0,40),code:String(v.code||''),by:v.by,members:Array.isArray(v.members)?v.members.filter(x=>typeof x==='string').slice(0,40):[],at:v.at,cor:GCOR.includes(v.cor)?v.cor:'',em:GEM.includes(v.em)?v.em:'',wk:gWk(v.wk),wkj:v.wkj&&typeof v.wkj==='object'?v.wkj:{}}});
     if(G.list.length&&!S.stat.gd){S.stat.gd=1;checkAch();save()}
     if(!gCur())S.cfg.g=G.list[0]?G.list[0].id:null;
     gSubMsgs();gWatchAll();gCodePush();watchMembers();gLeagueStat();checkProofs(true);pushProfile();
     if(tab==='guilda')render();else renderFeed();
-  },()=>{});
+  },()=>{G.ready=true;if(tab==='guilda')render()});
 }
 function gSubMsgs(){
-  const id=S.cfg.g;if(G.mid===id)return;if(G.unsub)try{G.unsub()}catch(e){}G.unsub=null;G.mid=id;G.msgs=[];if(!id)return;
+  const id=S.cfg.g;if(G.mid===id)return;if(G.unsub)try{G.unsub()}catch(e){}G.unsub=null;G.mid=id;G.msgs=[];G.mok=!id;if(!id)return;
   G.unsub=db.collection('guilds/'+id+'/msgs').orderBy('at','desc').limit(60).onSnapshot(s=>{
-    G.msgs=s.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()}));checkProofs();
+    G.mok=true;G.msgs=s.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()}));checkProofs();
     if(tab==='guilda'&&G.sub==='mural'&&$('gList')){const mine=G.msgs[0]&&G.msgs[0].by===me&&Date.now()-(+G.msgs[0].at||0)<8000;$('gList').innerHTML=chatHTML();gSeen();chatStick(mine)}
     gBadge();G.retry=0;
-  },()=>{if(G.mid!==id)return;try{G.unsub&&G.unsub()}catch(e){}G.unsub=null;G.mid=null;G.retry=(G.retry||0)+1;if(G.retry<=8)setTimeout(()=>{if(S.cfg.g===id)gSubMsgs()},Math.min(30000,1500*G.retry))});
+  },()=>{if(G.mid!==id)return;try{G.unsub&&G.unsub()}catch(e){}G.unsub=null;G.mid=null;G.retry=(G.retry||0)+1;if(G.retry<=8)setTimeout(()=>{if(S.cfg.g===id)gSubMsgs()},Math.min(30000,1500*G.retry));else{G.mok=true;if(tab==='guilda')render()}});
 }
 function gSeen(){const g=gCur();if(!g)return;const t=Math.max(0,...G.msgs.map(m=>+m.at||0));if(t>(S.cfg.gseen[g.id]||0)){S.cfg.gseen[g.id]=t;save()}gBadge()}
-function gBadge(){const g=gCur(),n=tab!=='guilda'?(g?G.msgs.filter(m=>m.by!==me&&(+m.at||0)>(S.cfg.gseen[g.id]||0)).length:0)+G.list.filter(x=>(!g||x.id!==g.id)&&gUnread(x.id)).length:0;window.__gb=n;galBdg()}
+function gBadge(){const g=gCur(),n=tab!=='guilda'?(g?G.msgs.filter(m=>m.by!==me&&!blkOn(m.by)&&(+m.at||0)>(S.cfg.gseen[g.id]||0)).length:0)+G.list.filter(x=>(!g||x.id!==g.id)&&gUnread(x.id)).length:0;window.__gb=n;galBdg()}
 const okImg=v=>typeof v==='string'&&v.length<300000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
 const RX=['💪','🔥','👏'];
 function chatHTML(){
-  const L=G.msgs.slice().reverse();if(!L.length)return '<div class="csys" style="margin-top:30px">Ainda sem mensagens. Manda a primeira!</div>';
+  const L=G.msgs.slice().reverse();if(!L.length)return G.mok?'<div class="csys" style="margin-top:30px">Ainda sem mensagens. Manda a primeira!</div>':LOAD('Carregando o mural…');
   let h='',pd='',pb='',pt=0;
   L.forEach((m,i)=>{const t=+m.at||0,dk=dkey(t);
     if(dk!==pd){h+=`<div class="cday">${dk===dkey(Date.now())?'Hoje':dk===dkey(Date.now()-DAY)?'Ontem':esc(new Date(t).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'}))}</div>`;pd=dk;pb=''}
@@ -3289,6 +3314,7 @@ function chatHTML(){
 }
 function chatStick(force){const near=innerHeight+scrollY>=document.documentElement.scrollHeight-220;if(force||near)requestAnimationFrame(()=>window.scrollTo(0,document.documentElement.scrollHeight))}
 function msgHTML(m,cont,last){
+  if(cont!==undefined&&blkOn(m.by))return m.k==='msg'?'<div class="csys">Mensagem escondida (você bloqueou essa pessoa)</div>':'';
   if(cont!==undefined&&m.k!=='proof'){
     const nk=String(m.nick||'Atleta').slice(0,30),t=+m.at||0,img=okImg(m.img)?m.img:'',R=m.r&&typeof m.r==='object'?m.r:{},mine=m.by===me;
     const hm=new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -3296,7 +3322,7 @@ function msgHTML(m,cont,last){
     const cnt=RX.map(e=>[e,Object.values(R).filter(v=>v===e).length]).filter(x=>x[1]);
     const open=G.rxOpen===m.id;
     return `<div class="cm ${mine?'me':''} ${cont?'':'gap'}">${mine?'':`<span class="av ${last?'':'hide'}">${avIn(((fr[m.by]||ext[m.by]||{}).pic),nk)}</span>`}<div class="bb" data-a="grxo" data-m="${esc(m.id)}">${!mine&&!cont?`<div class="cn">${esc(nk)}</div>`:''}${img?`<img src="${img}" alt="Foto de ${esc(nk)}" loading="lazy">`:''}${m.text?`<div class="tx">${esc(String(m.text).slice(0,500))}</div>`:''}${spEmbed(spParse(m.text),80)}<div class="tm">${esc(hm)}</div></div></div>
-    ${open?`<div class="crx pick ${mine?'me':''}">${RX.map(e=>`<button data-a="grx" data-m="${esc(m.id)}" data-e="${e}" class="${R[me]===e?'on':''}" aria-label="Reagir ${e}">${e}</button>`).join('')}</div>`:cnt.length?`<div class="crx ${mine?'me':''}">${cnt.map(x=>`<button data-a="grx" data-m="${esc(m.id)}" data-e="${x[0]}" class="${R[me]===x[0]?'on':''}">${x[0]} ${x[1]}</button>`).join('')}</div>`:''}`;
+    ${open?`<div class="crx pick ${mine?'me':''}">${RX.map(e=>`<button data-a="grx" data-m="${esc(m.id)}" data-e="${e}" class="${R[me]===e?'on':''}" aria-label="Reagir ${e}">${e}</button>`).join('')}${mine?'':`<button data-a="grep" data-m="${esc(m.id)}" class="crxt">Denunciar</button><button data-a="gblk" data-m="${esc(m.id)}" class="crxt">Bloquear</button>`}</div>`:cnt.length?`<div class="crx ${mine?'me':''}">${cnt.map(x=>`<button data-a="grx" data-m="${esc(m.id)}" data-e="${x[0]}" class="${R[me]===x[0]?'on':''}">${x[0]} ${x[1]}</button>`).join('')}</div>`:''}`;
   }
   if(cont!==undefined&&m.k==='proof')return '<div class="cproof">'+msgHTML(m).replace(/^<div class="msg"[^>]*>/,'').replace(/<\/div>$/,'')+'</div>';
   const nk=String(m.nick||'Atleta').slice(0,30),sys=m.k==='sys',t=+m.at||0,img=okImg(m.img)?m.img:'',R=m.r&&typeof m.r==='object'?m.r:{};
@@ -3328,7 +3354,8 @@ function gLeagueStat(){let mx=S.stat.lg||0;G.list.forEach(g=>{const L=league(g);
   if(ch){checkAch();save()}}
 function renderGuild(){
   let h='';
-  if(soc==='loading')h='<div class="empty">Conectando…</div>';
+  if(soc==='loading')h=LOAD('Conectando…');
+  else if(soc==='on'&&!G.ready)h=LOAD('Carregando suas guildas…');
   else if(soc!=='on')h='<div class="empty">'+(soc==='ro'?'Não consegui conectar. Verifique a internet e abra o app de novo.':'Faça login pra criar ou entrar numa guilda.')+'</div>';
   else if(!G.list.length||G.sub==='nova'){
     h=`${G.list.length?'<button class="ghost" data-a="gsub" data-v="mural">‹ Voltar pra guilda</button>':''}
@@ -3387,20 +3414,20 @@ async function gSend(){
   G.busy=false;
 }
 async function gPrune(id){try{const q=await db.collection('guilds/'+id+'/msgs').where('at','<',Date.now()-45*DAY).limit(10).get();for(const d of q.docs)await db.doc('guilds/'+id+'/msgs/'+d.id).delete()}catch(e){}}
-function gAuto(text){if(!db||!me||soc!=='on')return;G.list.forEach(g=>{db.collection('guilds/'+g.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:String(text).slice(0,300),img:'',at:Date.now(),k:'sys',r:{}}).catch(()=>{})})}
+function gAuto(text){if(!db||!me||soc!=='on')return;G.list.forEach(g=>{db.collection('guilds/'+g.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:String(text).slice(0,300),img:'',at:Date.now(),k:'sys',r:{}}).catch(e=>errLog('nuvem',e))})}
 async function gCode(){for(let t=0;t<6;t++){let c='';for(let k=0;k<6;k++)c+=SAFE[Math.floor(Math.random()*SAFE.length)];
   try{const d=await db.doc('gcodes/'+c).get();if(d.exists)continue}catch(e){}
   try{const q=await db.collection('guilds').where('code','==',c).limit(1).get();if(!q.empty)continue}catch(e){}
   return c}return null}
 /* código da guilda -> id (pra entrar sem precisar listar todas as guildas) */
 const GCP={};
-async function gCodePush(){for(const g of G.list){if(!g.code||GCP[g.id])continue;GCP[g.id]=1;try{const r=db.doc('gcodes/'+g.code),d=await r.get();if(!d.exists)await r.set({gid:g.id,at:Date.now()})}catch(e){}}}
+async function gCodePush(){for(const g of G.list){if(!g.code||GCP[g.id])continue;GCP[g.id]=1;try{const r=db.doc('gcodes/'+g.code),d=await r.get();if(!d.exists)await r.set({gid:g.id,at:Date.now()})}catch(e){errLog('gcode',e)}}}
 async function gJoinCode(raw){const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){toast('O código tem 6 letras/números');return}
     try{const d=await gFind(code);if(!d){toast('Nenhuma guilda com esse código');return}
       const v=d.data(),mem=Array.isArray(v.members)?v.members:[];
       if(!mem.includes(me)&&G.list.length>=GMAX){toast('Você já está em '+GMAX+' guildas. Saia de uma pra entrar nessa.',3500);return}
       if(!mem.includes(me)){if(mem.length>=40){toast('Essa guilda tá lotada');return}await db.doc('guilds/'+d.id).update({members:[...mem,me]});
-        db.collection('guilds/'+d.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'entrou na guilda',img:'',at:Date.now(),k:'sys',r:{}}).catch(()=>{})}
+        db.collection('guilds/'+d.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'entrou na guilda',img:'',at:Date.now(),k:'sys',r:{}}).catch(e=>errLog('nuvem',e))}
       S.cfg.g=d.id;G.sub='mural';G.retry=0;gSubMsgs();save();toast('Bem-vindo à '+String(v.name||'guilda').slice(0,40));return true}catch(e){toast('Não deu pra entrar agora')}}
 async function gFind(code){let id=null;
   try{const d=await db.doc('gcodes/'+code).get();if(d.exists&&typeof d.data().gid==='string')id=d.data().gid}catch(e){}
@@ -3417,7 +3444,7 @@ async function gAction(a,b){
   if(a==='gsub'){G.sub=b.dataset.v;render()}
   if(a==='gprof'){friendSheet(b.dataset.u);return}
   if(a==='gwset'){gwSheet();return}
-  if(a==='gwgo'){const g=gCur();if(!g||!g.wk)return;useFriendWorkout(g.wk,'Guilda',{lbl:'da guilda '+g.name,g:g.id,name:g.wk.n,done:async()=>{try{await db.doc('guilds/'+g.id).update({['wkj.'+me]:dkey(Date.now())});await db.collection('guilds/'+g.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'Vou fazer o Treino da Guilda hoje!',img:'',at:Date.now(),k:'msg',r:{}})}catch(e){}}})}
+  if(a==='gwgo'){const g=gCur();if(!g||!g.wk)return;useFriendWorkout(g.wk,'Guilda',{lbl:'da guilda '+g.name,g:g.id,name:g.wk.n,done:async()=>{try{await db.doc('guilds/'+g.id).update({['wkj.'+me]:dkey(Date.now())});await db.collection('guilds/'+g.id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'Vou fazer o Treino da Guilda hoje!',img:'',at:Date.now(),k:'msg',r:{}})}catch(e){errLog('guilda-vou',e);toast('Não deu pra avisar a guilda agora. Confira a internet.',3000)}}})}
   else if(a==='gpick'){if(b.dataset.g===S.cfg.g)return;S.cfg.g=b.dataset.g;G.sub='mural';gSubMsgs();save();render()}
   else if(a==='gsend')gSend();
   else if(a==='gunpic'){G.pend=null;$('gprev').innerHTML=''}
@@ -3425,15 +3452,17 @@ async function gAction(a,b){
   else if(a==='gnew'){const n=($('gname').value||'').trim().slice(0,40);if(!n){toast('Dá um nome pra guilda');return}
     if(G.list.length>=GMAX){toast('Você já está em '+GMAX+' guildas. Saia de uma pra criar outra.',3500);return}
     try{const code=await gCode();if(!code)throw 0;const id=uid()+uid();await db.doc('guilds/'+id).set({name:n,code,by:me,members:[me],at:Date.now()});GCP[id]=1;db.doc('gcodes/'+code).set({gid:id,at:Date.now()}).catch(()=>{GCP[id]=0});S.cfg.g=id;G.sub='mural';G.retry=0;G.mid=null;gSubMsgs();save();
-      db.collection('guilds/'+id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'criou a guilda '+n,img:'',at:Date.now(),k:'sys',r:{}}).catch(()=>{});toast('Guilda criada! Código: '+code,3500)}catch(e){toast('Não deu pra criar agora')}}
+      db.collection('guilds/'+id+'/msgs').add({by:me,nick:S.cfg.nick||'Atleta',text:'criou a guilda '+n,img:'',at:Date.now(),k:'sys',r:{}}).catch(e=>errLog('nuvem',e));toast('Guilda criada! Código: '+code,3500)}catch(e){toast('Não deu pra criar agora')}}
   else if(a==='gjoin')gJoinCode(($('gjoin').value||''));
   else if(a==='ginv')inviteShare(gCur());
   else if(a==='gstyle')gStyleSheet();
   else if(a==='gleave'){const g=gCur();confirmSheet('Sair da guilda '+g.name+'?',async()=>{try{const d=await db.doc('guilds/'+g.id).get();const mem=(d.exists&&Array.isArray(d.data().members)?d.data().members:[]).filter(x=>x!==me);
       await db.doc('guilds/'+g.id).update({members:mem});S.cfg.g=null;G.mid=null;save();toast('Você saiu da guilda')}catch(e){toast('Não deu agora')}},'Sair')}
   else if(a==='grxo'){G.rxOpen=G.rxOpen===b.dataset.m?null:b.dataset.m;if($('gList'))$('gList').innerHTML=chatHTML()}
+  else if(a==='grep'||a==='gblk'){G.rxOpen=null;const g=gCur(),m=G.msgs.find(x=>x.id===b.dataset.m);if(!g||!m)return;if($('gList'))$('gList').innerHTML=chatHTML();
+    if(a==='grep')reportSheet({who:m.by,nick:m.nick,where:'guilda',gid:g.id,mid:m.id,txt:m.text||(m.img?'[foto]':'')});else blockUser(m.by,m.nick)}
   else if(a==='grx'){G.rxOpen=null;const g=gCur(),m=G.msgs.find(x=>x.id===b.dataset.m);if(!g||!m)return;const cur=m.r&&m.r[me];
-    try{await db.doc('guilds/'+g.id+'/msgs/'+m.id).update({r:{[me]:cur===b.dataset.e?'':b.dataset.e}})}catch(e){}}
+    try{await db.doc('guilds/'+g.id+'/msgs/'+m.id).update({r:{[me]:cur===b.dataset.e?'':b.dataset.e}})}catch(e){errLog('reagir',e);toast('Não deu pra reagir agora. Confira a internet.',3000)}}
   else if(a==='gok'){const g=gCur(),m=G.msgs.find(x=>x.id===b.dataset.m);if(!g||!m||m.by===me)return;const cur=m.ok&&m.ok[me]===true;
     try{await db.doc('guilds/'+g.id+'/msgs/'+m.id).update({ok:{[me]:!cur}});if(!cur)toast('Você confirmou a prova 👊')}catch(e){toast('Não deu pra confirmar')}}
   else if(a==='gadd'){const u=b.dataset.u,d=memberData(u);S.soc.out=[...new Set([...S.soc.out,u])];S.soc.outN[u]=d?d.nick:'Amigo';change();toast('Solicitação enviada')}
@@ -3797,6 +3826,41 @@ function gymSheet(setup){
   $('gyM').onclick=()=>gymSheet(true);
   $('gyX').onclick=()=>confirmSheet('Desligar o check-in e apagar o local da academia?',()=>{S.cfg.gym=null;try{localStorage.removeItem('mt-geo')}catch(e){}S.mod=Date.now();save();closeSheet();toast('Check-in desligado. O local foi apagado.',3000);render()},'Desligar');
 }
+/* ===== bloquear e denunciar =====
+   Bloquear: some da sua lista, as mensagens dessa pessoa ficam escondidas pra você e a amizade é desfeita.
+   Denunciar: guarda um registro em reports/ (só o Jean lê no console), com uma cópia da mensagem. */
+const blkOn=u=>!!(u&&u!==me&&S.cfg.blk&&S.cfg.blk[u]&&S.cfg.blk[u].on);
+function blockUser(u,nick,after){if(!u||u===me)return;
+  confirmSheet('Bloquear '+String(nick||'essa pessoa').slice(0,30)+'? Você deixa de ver as mensagens dela no chat e na guilda, e a amizade é desfeita.',()=>{
+    S.cfg.blk=Object.assign({},S.cfg.blk,{[u]:{on:true,at:Date.now(),n:String(nick||'').slice(0,30)}});
+    S.soc.friends=S.soc.friends.filter(x=>x!==u);S.soc.out=S.soc.out.filter(x=>x!==u);delete fr[u];
+    if(DM.cur===u)dmClose();S.mod=Date.now();change();toast('Bloqueado. Dá pra desfazer em Configurações › Pessoas bloqueadas.',4000);if(after)after()},'Bloquear')}
+function unblockUser(u){if(!S.cfg.blk||!S.cfg.blk[u])return;S.cfg.blk=Object.assign({},S.cfg.blk,{[u]:Object.assign({},S.cfg.blk[u],{on:false,at:Date.now()})});S.mod=Date.now();change()}
+function blkSheet(){const L=Object.entries(S.cfg.blk||{}).filter(([,v])=>v&&v.on);
+  sheet(`<h2>Pessoas bloqueadas</h2>${L.length?L.map(([u,v])=>`<div class="pr"><div><b style="font:600 15px system-ui">${esc(v.n||'Atleta')}</b><div class="hist" style="margin:0">desde ${new Date(v.at).toLocaleDateString('pt-BR')}</div></div><button class="sec" data-ub="${esc(u)}" style="flex:0 0 auto;width:auto;padding:0 14px">Desbloquear</button></div>`).join(''):'<div class="hist">Ninguém bloqueado.</div>'}
+  <div class="hist" style="margin-top:10px">Desbloquear não refaz a amizade: se quiser, adicione de novo pelo código.</div><div class="row" style="margin-top:12px"><button id="cn" class="sec">Fechar</button></div>`);
+  $('sheet').querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>{unblockUser(b.dataset.ub);blkSheet()})}
+const REP_WHY=['Ofensa ou assédio','Conteúdo sexual ou violento','Spam ou golpe','Expôs dados de alguém','Outro motivo'];
+function reportSheet(o){
+  let why='';const draw=()=>{sheet(`<h2>Denunciar</h2><div class="sub">${o.who?'Sobre '+esc(o.nick||'essa pessoa')+'. ':''}A denúncia vai só pro responsável pelo app, que analisa e pode suspender a conta. A pessoa não fica sabendo quem denunciou.</div>
+    ${o.txt?`<div class="hist" style="margin:8px 0;padding:8px 10px;border-left:3px solid var(--line)">"${esc(String(o.txt).slice(0,200))}"</div>`:''}
+    <div class="opts" style="margin:10px 0">${REP_WHY.map(w=>`<button data-w="${esc(w)}" class="${w===why?'on':''}">${w}</button>`).join('')}</div>
+    <label class="sub">Quer contar mais? (opcional)<textarea id="rpObs" maxlength="500" rows="3" style="width:100%;margin-top:4px"></textarea></label>
+    ${o.who?`<label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="rpBlk" style="width:22px;height:22px;flex:none"><span>Bloquear também</span></label>`:''}
+    <div class="row" style="margin-top:12px"><button id="cn" class="sec">Cancelar</button><button id="rpOk" class="pri" ${why?'':'disabled'}>Enviar denúncia</button></div>`);
+    $('sheet').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const ob=$('rpObs').value;why=b.dataset.w;draw();$('rpObs').value=ob});
+    $('rpOk').onclick=async()=>{if(!db||!me)return toast('Entre na sua conta pra denunciar');const blk=$('rpBlk')&&$('rpBlk').checked;$('rpOk').disabled=true;
+      try{await db.collection('reports').add({k:'abuso',by:me,who:String(o.who||'').slice(0,128),where:String(o.where||'').slice(0,20),gid:String(o.gid||'').slice(0,128),mid:String(o.mid||'').slice(0,128),txt:String(o.txt||'').slice(0,500),why,obs:$('rpObs').value.trim().slice(0,500),at:Date.now()});
+        closeSheet();toast('Denúncia enviada. Obrigado por ajudar a manter o app seguro.',3500);if(blk)setTimeout(()=>blockUser(o.who,o.nick),400)}
+      catch(e){errLog('denuncia',e);$('rpOk').disabled=false;toast('Não deu pra enviar agora. Confira a internet ou mande pra '+CONTATO,4500)}}};
+  draw()}
+function bugSheet(){sheet(`<h2>Relatar um problema</h2><div class="sub">Conta o que aconteceu: o que você tocou e o que apareceu.</div>
+  <textarea id="bgT" maxlength="800" rows="4" style="width:100%;margin-top:8px" placeholder="Ex.: marquei a série e ela sumiu"></textarea>
+  <label style="display:flex;gap:10px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="bgE" checked style="width:22px;height:22px;flex:none"><span>Mandar junto os últimos erros técnicos do app (${ERRS.length}). Não vai treino, dieta nem mensagens.</span></label>
+  <div class="row" style="margin-top:12px"><button id="cn" class="sec">Cancelar</button><button id="bgOk" class="pri">Enviar</button></div>`);
+  $('bgOk').onclick=async()=>{const t=$('bgT').value.trim();if(t.length<5)return toast('Escreve um pouquinho do que aconteceu');if(!db||!me)return toast('Entre na sua conta ou mande pra '+CONTATO,4000);
+    try{await db.collection('reports').add({k:'bug',by:me,txt:t.slice(0,800),errs:$('bgE').checked?JSON.stringify(ERRS).slice(0,9000):'',v:window.MT_V||'',at:Date.now()});closeSheet();toast('Recebido! Obrigado.',3000)}
+    catch(e){errLog('bug',e);toast('Não deu pra enviar agora. Mande pra '+CONTATO,4500)}}}
 function seasonSheet(){
   const cur=seasonPref(),auto=mtAutoSeason(new Date());
   const opt=[['auto','Automático',SEASONS[auto]?SEASONS[auto][1]:'var(--acc)'],['none','Sem tema','#24467f'],...Object.keys(SEASONS).map(k=>[k,SEASONS[k][0],SEASONS[k][1]])];
@@ -3849,8 +3913,9 @@ function settingsSheet(){
   ${H('PERFIL')}${L('me','Meu perfil','como os amigos me veem')}${L('nick','Meu nome',esc(S.cfg.nick||'Atleta'))}${L('song','Música do treino',spOk(S.cfg.song)?'definida':'escolher')}${pushOK()?L('push','Notificações',localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'?'ligadas':'desligadas'):''}${pushOK()?L('ntypes','Tipos de aviso',(S.cfg.noff||[]).length?(6-(S.cfg.noff||[]).length)+' de 6 ligados':'todos ligados'):''}${pushOK()?L('hab','Lembretes do dia',S.cfg.hab&&(S.cfg.hab.w||S.cfg.hab.c)?[S.cfg.hab.w?'água':'',S.cfg.hab.c?'creatina':''].filter(Boolean).join(' e '):'água e creatina'):''}
   ${H('TREINO')}${L('mode','Modo de treino',S.cfg.mode==='opt'?'Otimizar tempo':'Padrão')}${S.cfg.mode==='opt'?L('tempo','Tempo do treino',S.cfg.target+' min'):''}${L('foco','Meu foco',esc(S.cfg.foco||'definir'))}${L('up','Subir carga automático',S.cfg.autoUp?'+'+fmtKg(S.cfg.upKg)+' kg':'desligado')}${L('wu','Aquecimento sugerido',S.cfg.wu===false?'desligado':'ligado')}${L('gym','Check-in na academia',S.cfg.gym?'ligado · '+gymMonth()+' este mês':'desligado')}${L('tpl','Modelos prontos e ficha','ABC, ABCD, foto da ficha')}${SMP?L('ai','Montar treino com IA',''):''}${S.prevDays&&S.cfg.aiAt&&Date.now()-S.cfg.aiAt<3*DAY?L('aiundo','Voltar pro treino anterior',''):''}
   ${H('APARÊNCIA')}<div class="seg" style="margin:8px 0 4px">${[['dark','Azul-marinho'],['light','Claro'],['auto','Automático']].map(o=>`<button data-th="${o[0]}" class="${t===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>${L('season','Tema de época',(SEASONS[seasonNow()]||['Sem tema'])[0])}${L('niver','Meu aniversário',S.cfg.niver?S.cfg.niver.split('-').reverse().join('/'):'colocar (só dia e mês)')}
-  ${H('PRIVACIDADE')}${L('priv','O que meus amigos veem','')}${L('saude','Dados de saúde',saudeOk()?'autorizado':'não autorizado')}${L('idade','Idade e boneco',(SEXOS.find(o=>o[0]===((confMine()||{}).sexo))||['',''])[1])}${L('pol','Política de Privacidade','')}
+  ${H('PRIVACIDADE')}${L('priv','O que meus amigos veem','')}${L('saude','Dados de saúde',saudeOk()?'autorizado':'não autorizado')}${L('idade','Idade e boneco',(SEXOS.find(o=>o[0]===((confMine()||{}).sexo))||['',''])[1])}${L('blk','Pessoas bloqueadas',Object.values(S.cfg.blk||{}).filter(v=>v&&v.on).length||'ninguém')}${L('pol','Política de Privacidade e Termos','')}
   ${H('DADOS E CONTA')}${L('bk','Backups do treino','')}${L('sz','Tamanho dos dados',stKB()+' KB de 1.024 KB',stBytes>=ST_WARN?'del':'')}${L('exp','Baixar meus dados','arquivo JSON')}${L('reset','Desmarcar séries da semana','')}${L('out','Sair da conta','','del')}${L('delacc','Excluir conta e dados','','del')}
+  ${H('AJUDA')}${L('bug','Relatar um problema','manda direto pro Jean')}
   <div class="hist" style="margin-top:12px;text-align:center">Dúvidas ou pedidos sobre seus dados: <a href="mailto:${CONTATO}" style="color:inherit">${CONTATO}</a></div>
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
   $('sheet').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);settingsSheet()});
@@ -3859,14 +3924,14 @@ function settingsSheet(){
     if(k==='priv')return privSheet();if(k==='saude')return saudeSheet();if(k==='idade')return perfilConfSheet();
     if(k==='pol'){window.open(POL_URL,'_blank','noopener');return}if(k==='exp'){closeSheet();return exportData()}if(k==='delacc')return deleteSheet();
     if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
-    else if(k==='me')friendSheet(me);else if(k==='push'){if(localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'){pushOff().then(()=>{settingsSheet();toast('Notificações desligadas')})}else{pushSub(true).then(ok=>{localStorage.setItem('mt-push',(ok)?'1':'0');settingsSheet();toast(ok?'Notificações ativadas 🔔':(Notification.permission==='denied'?'Bloqueadas no celular. Libere em Configurações > Apps > Meu Treino > Notificações.':'Não deu pra ativar agora'))})}}else if(k==='mode')modeSheet();else if(k==='wu'){S.cfg.wu=S.cfg.wu===false?true:false;save();settingsSheet();toast(S.cfg.wu?'Aquecimento ligado':'Aquecimento desligado')}else if(k==='bk')backupsSheet();else if(k==='sz')toast(`Seu treino, histórico e dieta ocupam ${stKB()} KB na nuvem. O limite é 1.024 KB. ${stBytes>=ST_WARN?'Está perto: avise o Jean.':'Está tranquilo.'}`,5000);else if(k==='season')seasonSheet();else if(k==='niver')niverSheet();else if(k==='gym')gymSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
+    else if(k==='me')friendSheet(me);else if(k==='push'){if(localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'){pushOff().then(()=>{settingsSheet();toast('Notificações desligadas')})}else{pushSub(true).then(ok=>{localStorage.setItem('mt-push',(ok)?'1':'0');settingsSheet();toast(ok?'Notificações ativadas 🔔':(Notification.permission==='denied'?'Bloqueadas no celular. Libere em Configurações > Apps > Meu Treino > Notificações.':'Não deu pra ativar agora'))})}}else if(k==='mode')modeSheet();else if(k==='wu'){S.cfg.wu=S.cfg.wu===false?true:false;save();settingsSheet();toast(S.cfg.wu?'Aquecimento ligado':'Aquecimento desligado')}else if(k==='bk')backupsSheet();else if(k==='sz')toast(`Seu treino, histórico e dieta ocupam ${stKB()} KB na nuvem. O limite é 1.024 KB. ${stBytes>=ST_WARN?'Está perto: avise o Jean.':'Está tranquilo.'}`,5000);else if(k==='season')seasonSheet();else if(k==='niver')niverSheet();else if(k==='blk')blkSheet();else if(k==='bug')bugSheet();else if(k==='gym')gymSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
     else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();else if(k==='hab')habSheet();else if(k==='ntypes')ntypeSheet();else if(k==='tpl')tplSheet();else if(k==='aiundo')aiUndo();
     else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
 }
 $('cfgBtn').onclick=settingsSheet;
 $('meAv').onclick=()=>{if(tab==='perfil')return;tab='perfil';render();window.scrollTo(0,0)};
 /* ===== privacidade, consentimentos e conta (LGPD) ===== */
-const POL_V=1,CONTATO='meutreino.app@gmail.com',POL_URL='./privacidade.html';
+const POL_V=2,CONTATO='meutreino.app@gmail.com',POL_URL='./privacidade.html';
 let CONF=null,DELETING=false;
 try{CONF=JSON.parse(localStorage.getItem('mt-conf')||'null')}catch(e){CONF=null}
 const confMine=()=>CONF&&(!me||CONF.uid===me)?CONF:null;
@@ -3907,7 +3972,7 @@ function confFlow(){
     const draw=()=>{const s=steps[k];lockSheet(true);
       if(s==='pol'){
         sheet(head('Antes de continuar')+`<div class="sub" style="margin-bottom:10px">${c.pol?'A nossa Política de Privacidade mudou. ':''}Resumo do que o app faz com seus dados:</div>
-        <ul class="hist" style="margin:0 0 10px 18px;line-height:1.5"><li>Seu treino fica salvo na sua conta (Google Firebase, servidores em São Paulo).</li><li>Amigos e guilda veem só o que você liberar. Dados de saúde nunca aparecem pra eles.</li><li>Quando você usa a IA, o que você manda vai pro Google (Gemini) processar.</li><li>Você pode baixar ou apagar tudo quando quiser, em Configurações.</li><li>O app não substitui médico, nutricionista ou profissional de educação física.</li></ul>
+        <ul class="hist" style="margin:0 0 10px 18px;line-height:1.5"><li>Seu treino fica salvo na sua conta (Google Firebase, servidores em São Paulo).</li><li>Amigos e guilda veem só o que você liberar. Dados de saúde nunca aparecem pra eles.</li><li>Quando você usa a IA, o que você manda vai pro Google (Gemini) processar.</li><li>Você pode baixar ou apagar tudo quando quiser, em Configurações.</li><li>O app não substitui médico, nutricionista ou profissional de educação física.</li><li>Dá pra denunciar e bloquear quem desrespeitar. Denúncias e erros técnicos do app ficam guardados pra manter tudo seguro e funcionando.</li></ul>
         <a href="${POL_URL}" target="_blank" rel="noopener" class="ghost" style="display:block;text-align:center;margin-bottom:10px">Ler a Política de Privacidade e os Termos de Uso</a>
         <label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0 14px"><input type="checkbox" id="cfa" style="width:22px;height:22px;flex:none"><span>Li e aceito a Política de Privacidade e os Termos de Uso</span></label>
         <button class="pri" id="cfn" style="width:100%" disabled>Continuar</button>`);
@@ -4049,7 +4114,8 @@ async function deleteAll(){
   addEventListener('popstate',()=>{armed=false;
     const done=()=>arm();
     if($('tut').classList.contains('on')){endTut();return done()}
-    if($('ov').classList.contains('on')){closeSheet();return done()}
+    if($('ov').classList.contains('on')){if($('ov').dataset.lock!=='1')closeSheet();return done()}
+    if($('ad').classList.contains('on')){$('ad').classList.remove('on');return done()}
     if(DM.cur){dmClose();return done()}
     if(X&&$('pv').classList.contains('on')){$('pvstop').click();return done()}
     if((tab==='hoje'||tab==='treino')&&open!=null){open=null;render();return done()}
@@ -4084,6 +4150,7 @@ function mergeState(L,Rm){
   out.days=w.days;if(w.tmpDay)out.tmpDay=w.tmpDay;else delete out.tmpDay;out.dmod=Math.max(da,db_);if(w.prevDays)out.prevDays=w.prevDays;else delete out.prevDays;
   const newer=(A.mod||0)>(B.mod||0)?A:B,older=newer===A?B:A;
   out.cfg=Object.assign({},older.cfg||{},newer.cfg||{});out.cfg.code=(B.cfg&&B.cfg.code)||(A.cfg&&A.cfg.code);out.cfg.nickOk=!!((A.cfg||{}).nickOk||(B.cfg||{}).nickOk);
+  {const ba=(A.cfg||{}).blk||{},bb=(B.cfg||{}).blk||{},bk={};new Set([...Object.keys(ba),...Object.keys(bb)]).forEach(k=>{const x=ba[k],y=bb[k];bk[k]=x&&y?((+x.at||0)>(+y.at||0)?x:y):(x||y)});out.cfg.blk=bk}
   /* mensagens lidas da guilda: por guilda vale a leitura mais recente (uma marcação velha nunca apaga uma nova) */
   {const ga=(A.cfg||{}).gseen||{},gb=(B.cfg||{}).gseen||{},gs={};new Set([...Object.keys(ga),...Object.keys(gb)]).forEach(k=>{gs[k]=Math.max(+ga[k]||0,+gb[k]||0)});out.cfg.gseen=gs}
   out.log=unionBy(A.log,B.log,x=>x.d).sort((a,b)=>a.d-b.d);
@@ -4127,10 +4194,10 @@ async function backupDaily(){
     const old=ids.slice(0,Math.max(0,ids.length-30)),keep=ids.slice(old.length);
     for(const o of old)await db.doc('data/users/'+me+'/'+o).delete();
     await ix.set({ids:keep,chk,at:Date.now()});
-  }catch(e){}
+  }catch(e){errLog('backup',e)}
 }
 async function backupsSheet(){
-  sheet('<h2>Backups do treino</h2><div class="sub">Carregando…</div>');
+  sheet('<h2>Backups do treino</h2>'+LOAD('Buscando seus backups…'));
   let list=[];
   try{const q=await db.collection('data/users/'+me).get();list=q.docs.filter(d=>/^bk-\d{8}$/.test(d.id)).map(d=>({id:d.id,src:'nuvem',d:d.id.slice(3),state:(d.data()||{}).state})).sort((a,b)=>b.d.localeCompare(a.d))}catch(e){}
   try{JSON.parse(localStorage.getItem('treino-bk')||'[]').forEach((b,i)=>list.push({id:'l'+i,src:'este aparelho',d:dkey(b.at).replace(/-/g,''),state:JSON.stringify(b.state),why:b.why}))}catch(e){}

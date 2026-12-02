@@ -1,0 +1,33 @@
+# Testes do Meu Treino: rodam sozinhos a cada envio pro GitHub.
+# Se algum falhar, o GitHub manda e-mail e aparece um X vermelho no commit.
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # pra conferir se a versão do sw.js subiu junto com o app
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Instalar o robô de testes
+        run: |
+          pip install pytest pytest-playwright
+          python -m playwright install --with-deps chromium
+      - name: Rodar os testes
+        run: python -m pytest tests -q -p no:cacheprovider

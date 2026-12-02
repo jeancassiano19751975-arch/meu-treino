@@ -22,6 +22,16 @@ service cloud.firestore {
       allow get, list: if signed() && (me() == uid || me() in resource.data.see);
       allow write: if signed() && me() == uid;
     }
+    // Denúncias e relatos de problema: qualquer conta logada cria a sua; ninguém lê nem muda pelo app (o Jean vê no console).
+    match /reports/{id} {
+      allow create: if signed() && request.resource.data.by == me()
+        && request.resource.data.keys().hasOnly(['k', 'by', 'who', 'where', 'gid', 'mid', 'txt', 'why', 'obs', 'errs', 'v', 'at'])
+        && request.resource.data.k in ['abuso', 'bug']
+        && (!('txt' in request.resource.data) || request.resource.data.txt.size() <= 800)
+        && (!('obs' in request.resource.data) || request.resource.data.obs.size() <= 500)
+        && (!('errs' in request.resource.data) || request.resource.data.errs.size() <= 9000);
+      allow read, update, delete: if false;
+    }
     // Código de amizade -> uid (pra achar alguém sem listar os perfis)
     // só dá pra pegar um código por vez (get); ninguém lista a coleção
     match /codes/{c} {
