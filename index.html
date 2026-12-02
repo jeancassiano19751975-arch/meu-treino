@@ -280,7 +280,7 @@ body.dmopen{overflow:hidden}
 .lastv{font-size:13px;color:var(--mut);margin:2px 0 10px}.lastv b{color:var(--ink)}.lastv em{font-style:normal;color:var(--ok);font-weight:600}
 .mcard{display:flex;align-items:center;gap:12px}.mcard small{display:block;font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--acc)}.mcard b{display:block;font:800 24px/1.15 "Barlow Condensed"}.mcard span{font-size:13px;color:var(--mut)}
 .pvbox{margin-top:12px;background:var(--acc2);border:1.5px solid var(--acc);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;text-align:left}.pvbox b{display:block;font-size:16px;margin-bottom:4px}.pvbox small{display:block;margin-top:6px;color:var(--mut);font-size:13px}
-.cseg button{font-size:14px;padding-left:4px;padding-right:4px}
+.cseg button{font-size:14px;padding-left:4px;padding-right:4px}.cseg{gap:2px}.cseg button{font-size:13px;padding-left:2px;padding-right:2px;min-width:0}
 .wdots{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;text-align:center}.wdots i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 3px}.wdots small{font-size:11px;color:var(--mut)}
 .meal ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.45}.meal li span{color:var(--mut)}.meal.ok ul,.meal.ok b{opacity:.6}.row .mchk{flex:0 0 auto!important;width:auto;min-height:42px;padding:0 14px;border-radius:12px;font-size:14px}
 .bstat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.bstat div{background:var(--acc2);border-radius:14px;padding:10px 12px}.bstat small{display:block;font-size:12px;color:var(--mut)}
@@ -689,7 +689,7 @@ if(!S||!S.days)S=seed();
 function fix(){
   S.cfg=Object.assign({autoUp:true,upKg:5,upSmall:2.5,upLim:20,mode:'std',target:60,spr:3,swap:120,trans:15,minRest:30,maxRest:120,nick:''},S.cfg||{});
   if(!S.cfg.v2){S.cfg.v2=1;S.cfg.maxRest=120}
-  S.hist=S.hist||{};S.log=S.log||[];S.body=S.body||[];S.soc=Object.assign({friends:[],out:[],declined:[],outN:{},acc:{},chs:[],declCh:[],paid:{}},S.soc||{});S.plans=S.plans||[];S.ach=S.ach||{};S.achP=S.achP||{};S.stat=S.stat||{};S.chHist=S.chHist||[];S.cfg.gseen=S.cfg.gseen||{};S.diet=S.diet||null;S.dietLog=S.dietLog||{};S.food=S.food||{};S.bio=S.bio||[];S.bioDel=S.bioDel||[];
+  S.hist=S.hist||{};S.log=S.log||[];S.body=S.body||[];S.soc=Object.assign({friends:[],out:[],declined:[],outN:{},acc:{},chs:[],declCh:[],paid:{}},S.soc||{});S.plans=S.plans||[];S.ach=S.ach||{};S.achP=S.achP||{};S.stat=S.stat||{};S.chHist=S.chHist||[];S.cfg.gseen=S.cfg.gseen||{};S.diet=S.diet||null;S.dietLog=S.dietLog||{};S.food=S.food||{};S.bio=S.bio||[];S.bioDel=S.bioDel||[];S.sd=S.sd&&typeof S.sd==='object'?S.sd:{};['lab','dob','pa','fis'].forEach(k=>{if(!Array.isArray(S.sd[k]))S.sd[k]=[]});S.sdDel=Array.isArray(S.sdDel)?S.sdDel:[];
   S.days.forEach(d=>d.ex.forEach(e=>{e.link=!!e.link;e.drop=e.drop||0;e.dropPct=e.dropPct||20;e.done=(e.done||[]).map(v=>v===true?tgt(e):v||null);e.dk=Array.isArray(e.dk)?e.dk:[]}));
 }
 const repN=r=>{const m=String(r).match(/\d+/g);if(!m)return 12;return m.map(Number).reduce((a,b)=>a+b,0)/m.length};
@@ -1171,7 +1171,11 @@ const NEWS24=[
 const NEWS25=[
   ['[data-t="hoje"]','Peso em cada série','Agora cada série guarda o próprio peso. Marque a série 1, mude o peso e marque a série 2: o app soma o volume certinho (ex.: 10×30 kg + 8×50 kg). Esqueceu de mudar antes? Toque na série marcada e ajuste em "Peso da série".']
 ];
-const TUT_V=25;
+const NEWS26=[
+  ['[data-t="corpo"]','Aba Saúde','Nova aba dentro de Corpo. Toque em Corpo.',1],
+  ['.cseg','Saúde','Exame de sangue (a IA lê o PDF), pressão, dobras cutâneas, testes físicos e peso do dia a dia com média de 7 dias. O app avisa se você treinou perto do exame, compara a dieta com seus exames, prevê quando chega na meta e monta um relatório pra nutri. Não substitui médico.']
+];
+const TUT_V=26;
 function tutLv(){let l=0;try{l=+localStorage.getItem('mt-tut')||0}catch(e){}return Math.max(l,+S.cfg.tut||0)}
 function tutDone(){return tutLv()>=TUT_V}
 function endTut(){$('tut').classList.remove('on');S.cfg.tut=TUT_V;S.mod=Date.now();try{localStorage.setItem('mt-tut',String(TUT_V))}catch(e){}save()}
@@ -1197,7 +1201,7 @@ function maybeTut(){
   if(tutDone())return;let ok=0;
   const iv=setInterval(()=>{if(tutDone()){clearInterval(iv);return}
     if($('ov').classList.contains('on')||X){ok=0;return}
-    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N25=NEWS25,N24=NEWS24.concat(N25),N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=24?NEWS25:lv>=23?N24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
+    if(++ok<2)return;clearInterval(iv);const lv=tutLv(),N26=NEWS26,N25=NEWS25.concat(N26),N24=NEWS24.concat(N25),N23=NEWS23.concat(N24),N22=NEWS22.concat(N23),N21=NEWS21.concat(N22),N20=NEWS20.concat(N21),N19=NEWS19.concat(N20),N18=NEWS18.concat(N19),N17=NEWS17.concat(N18),N16=NEWS16.concat(N17),N15=NEWS15.concat(N16),N14=NEWS14.concat(N15),N13=NEWS13.concat(N14),N12=NEWS12.concat(N13),N11=NEWS11.concat(N12),N10=NEWS10.concat(N11),N9=NEWS9.slice(1).concat(N10),N8=NEWS8.concat(N9),N7=NEWS7.slice(1).concat(N8),N6=NEWS6.slice(1).concat(N7),N5=NEWS5.slice(1).concat(N6),L=lv>=25?NEWS26:lv>=24?N25:lv>=23?N24:lv>=22?N23:lv>=21?N22:lv>=20?N21:lv>=19?N20:lv>=18?N19:lv>=17?N18:lv>=16?N17:lv>=15?N16:lv>=14?N15:lv>=13?N14:lv>=12?N13:lv>=11?N12:lv>=10?N11:lv>=9?NEWS10.concat(N11):lv>=8?NEWS9.concat(N10):lv>=7?NEWS8.concat(N9):lv>=6?NEWS7.concat(N8):lv>=5?NEWS6.concat(N7):lv>=4?NEWS5.concat(N6):lv>=3?NEWS4.concat(N5):lv>=2?NEWS3.concat(NEWS4.slice(1),N5):lv>=1?NEWS.concat(NEWS3.slice(1),NEWS4.slice(1),N5):TUT.concat(N5);if(tab!=='hoje'){tab='hoje';render()}open=null;render();showTut(0,L)},800);
 }
 /* ===== músculos (boneco com partes) ===== */
 const MGROUPS=[['peito','Peito'],['ombro','Ombro'],['costas','Costas'],['biceps','Bíceps'],['triceps','Tríceps'],['ante','Antebraço'],['abd','Abdômen'],['glut','Glúteo'],['quad','Quadríceps'],['post','Posterior de coxa'],['coxa','Coxa interna/externa'],['pant','Panturrilha']];
@@ -1458,11 +1462,12 @@ async function ftCompare(a,b){const A=FT.list.find(y=>y.id===a),B=FT.list.find(y
   $('cn').onclick=()=>{FT.sel=[];closeSheet();renderCorpo()};
   ftBig(o.id).then(u=>{if(u&&$('fc1'))$('fc1').src=u});ftBig(n.id).then(u=>{if(u&&$('fc2'))$('fc2').src=u})}
 function renderCorpo(){
-  const seg=`<div class="seg cseg" style="margin:4px 0 14px">${[['mus','Músculos'],['foto','Fotos'],['diet','Dieta'],['bio','Exames']].map(o=>`<button data-cs="${o[0]}" class="${corpoSub===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
-  if((corpoSub==='diet'||corpoSub==='bio'||corpoSub==='foto')&&!saudeOk())lockedHealth(seg);
+  const seg=`<div class="seg cseg" style="margin:4px 0 14px">${[['mus','Músculos'],['foto','Fotos'],['diet','Dieta'],['bio','Exames'],['saude','Saúde']].map(o=>`<button data-cs="${o[0]}" class="${corpoSub===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`;
+  if((corpoSub==='diet'||corpoSub==='bio'||corpoSub==='foto'||corpoSub==='saude')&&!saudeOk())lockedHealth(seg);
+  else if(corpoSub==='saude')renderSaude(seg);
   else if(corpoSub==='foto')renderFotos(seg);
   else if(corpoSub==='diet')renderDiet(seg);else if(corpoSub==='bio')renderBio(seg);else renderMus(seg);
-  if((corpoSub==='diet'||corpoSub==='bio')&&saudeOk())$('main').insertAdjacentHTML('beforeend','<div class="hist" style="margin:14px 2px 0;text-align:center">O app não substitui médico ou nutricionista.</div>');
+  if((corpoSub==='diet'||corpoSub==='bio'||corpoSub==='saude')&&saudeOk())$('main').insertAdjacentHTML('beforeend','<div class="hist" style="margin:14px 2px 0;text-align:center">O app não substitui médico ou nutricionista.</div>');
   $('main').querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{corpoSub=b.dataset.cs;renderCorpo();window.scrollTo(0,0)});
 }
 
@@ -1491,17 +1496,20 @@ const AIP={
 Regras: copie nomes de alimentos e quantidades como estão no documento, em português. Se houver opções ou substituições, coloque como item com "f" começando com "Opção:" ou junte em notes. Não invente nada que não esteja no documento. Se o arquivo não for um plano alimentar, responda {"error":"não parece um plano alimentar"}.`,
  bio:`Você recebe o resultado de um exame de bioimpedância (PDF ou foto). Extraia em JSON exatamente neste formato, com números usando ponto decimal:
 {"date":"AAAA-MM-DD" ou null,"peso":kg,"gord":percentual de gordura corporal,"gordKg":kg de gordura,"musc":kg de massa muscular (esquelética, se houver),"magra":kg de massa magra ou livre de gordura,"agua":percentual de água corporal,"visc":nível de gordura visceral,"tmb":taxa metabólica basal em kcal,"idade":idade metabólica em anos,"imc":IMC}
-Use null para o que não aparecer. Não invente valores. Se não for um exame de bioimpedância, responda {"error":"não parece um exame de bioimpedância"}.`};
+Use null para o que não aparecer. Não invente valores. Se não for um exame de bioimpedância, responda {"error":"não parece um exame de bioimpedância"}.`,
+ lab:`Você recebe o resultado de um exame de sangue (laboratório), em PDF ou foto. Extraia em JSON exatamente neste formato, com números usando ponto decimal:
+{"date":"AAAA-MM-DD" (data da coleta) ou null,"itens":[{"nome":"Glicose","v":92,"u":"mg/dL","min":70,"max":99}]}
+Regras: um item por resultado numérico (ex.: hemoglobina, glicose, colesterol total, HDL, LDL, triglicerídeos, vitamina D, ferritina, TSH, creatinina, CK, TGO, TGP). Use o nome curto como está no exame. "min" e "max" são os valores de referência impressos pelo próprio laboratório para esse resultado; se a referência for "menor que 200" use min null e max 200; se tiver várias faixas, use a de adulto e, se houver, a do sexo indicado no exame; se não houver referência, use null. Ignore resultados só com texto. Não invente valores nem faixas. Se não for um exame de sangue, responda {"error":"não parece um exame de sangue"}.`};
 function nutriSrc(kind){
   if(!saudeOk())return saudeSheet();
-  sheet(`<h2>${kind==='diet'?'Colocar a dieta':'Novo exame de bioimpedância'}</h2><div class="sub">${kind==='diet'?'Use o arquivo que a nutri te passou.':'Use o resultado que a balança ou a nutri te entregou.'}</div>
+  sheet(`<h2>${kind==='diet'?'Colocar a dieta':kind==='lab'?'Novo exame de sangue':'Novo exame de bioimpedância'}</h2><div class="sub">${kind==='diet'?'Use o arquivo que a nutri te passou.':kind==='lab'?'Use o PDF ou a foto do resultado do laboratório.':'Use o resultado que a balança ou a nutri te entregou.'}</div>${kind==='lab'?'<div class="hist" style="margin:6px 0 4px">Se usar a IA, o arquivo vai pro Google ler (versão gratuita, que pode usar o conteúdo pra melhorar o serviço). Se preferir, preencha na mão.</div>':''}
   <button class="setl" data-src="pdf"><span class="sic">${ic('file',20)}</span><span>Importar PDF<br><small style="color:var(--mut)">A IA lê e preenche pra você conferir</small></span><small>›</small></button>
   <button class="setl" data-src="gal"><span class="sic">${ic('image',20)}</span><span>Escolher da galeria<br><small style="color:var(--mut)">Foto ou print do resultado</small></span><small>›</small></button>
   <button class="setl" data-src="foto"><span class="sic">${ic('camera',20)}</span><span>Tirar foto do papel<br><small style="color:var(--mut)">A IA lê a foto e preenche</small></span><small>›</small></button>
   <button class="setl" data-src="man"><span class="sic">${ic('pen',20)}</span><span>Preencher na mão</span><small>›</small></button>
   ${kind==='diet'?`<button class="setl" data-src="iamonta"><span class="sic">${ic('spark',20)}</span><span>A IA monta uma dieta pra mim<br><small style="color:var(--mut)">Sugestão inicial. Não substitui nutricionista.</small></span><small>›</small></button>`:''}
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Cancelar</button></div>`);
-  $('sheet').querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{const m=b.dataset.src;closeSheet();if(m==='iamonta')return dietAiSheet();if(m==='man')return kind==='diet'?dietEdit(S.diet?JSON.parse(JSON.stringify(S.diet)):null):bioEdit(null);pickFile(kind,m)});
+  $('sheet').querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{const m=b.dataset.src;closeSheet();if(m==='iamonta')return dietAiSheet();if(m==='man')return kind==='diet'?dietEdit(S.diet?JSON.parse(JSON.stringify(S.diet)):null):kind==='lab'?labEdit(null):bioEdit(null);pickFile(kind,m)});
 }
 function pickFile(kind,mode){
   document.querySelectorAll('input.mtpick').forEach(e=>e.remove());
@@ -1532,8 +1540,8 @@ Regras: "dia" é o dia da semana (0=domingo, 1=segunda … 6=sábado). Se a fich
   catch(e){if(ac.signal.aborted)return;closeSheet();toast('Não deu pra ler agora. Tente de novo.',3500)}}
 async function readWithAI(kind,f){
   if(!saudeOk())return saudeSheet();
-  if(!adulto()){toast('A IA do app é só pra maiores de 18 anos. Preencha na mão.',3500);return kind==='diet'?dietEdit(null):bioEdit(null)}
-  if(!SMP||!SMP.file){toast('A leitura automática não está disponível agora. Preencha na mão.',3500);return kind==='diet'?dietEdit(null):bioEdit(null)}
+  if(!adulto()){toast('A IA do app é só pra maiores de 18 anos. Preencha na mão.',3500);return kind==='diet'?dietEdit(null):kind==='lab'?labEdit(null):bioEdit(null)}
+  if(!SMP||!SMP.file){toast('A leitura automática não está disponível agora. Preencha na mão.',3500);return kind==='diet'?dietEdit(null):kind==='lab'?labEdit(null):bioEdit(null)}
   const ac=new AbortController();
   sheet(`<h2>Lendo o arquivo…</h2><div class="sub">A IA está lendo ${esc(f.name||'a imagem')}. Leva uns 10 a 30 segundos.</div><div class="row" style="margin-top:16px"><button id="aiX" class="sec">Cancelar</button></div>`);
   $('aiX').onclick=()=>{ac.abort();closeSheet()};
@@ -1543,13 +1551,16 @@ async function readWithAI(kind,f){
     if(kind==='diet'){const d={at:0,by:'ia',kcal:r.kcal??null,prot:r.prot??null,carb:r.carb??null,fat:r.fat??null,notes:r.notes||'',meals:(r.meals||[]).map(m=>({id:uid(),name:String(m.name||'Refeição'),time:m.time||'',items:(m.items||[]).map(i=>({f:String(i.f||''),q:String(i.q||'')})).filter(i=>i.f)}))};
       if(!d.meals.length){toast('Não encontrei refeições no arquivo. Preencha na mão.',3500);return dietEdit(null)}
       dietEdit(d,true)}
+    else if(kind==='lab'){const it=(Array.isArray(r.itens)?r.itens:[]).map(i=>({nome:String(i.nome||'').trim().slice(0,60),v:i.v==null||i.v===''||isNaN(+i.v)?null:+i.v,u:String(i.u||'').trim().slice(0,20),min:i.min==null||i.min===''||isNaN(+i.min)?null:+i.min,max:i.max==null||i.max===''||isNaN(+i.max)?null:+i.max})).filter(i=>i.nome&&i.v!=null);
+      if(!it.length){toast('Não encontrei resultados no arquivo. Preencha na mão.',3500);return labEdit(null)}
+      const dt=r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:dkey(Date.now());labEdit({id:null,src:'ia',d:new Date(dt+'T12:00').getTime(),itens:it},true)}
     else{const e={id:null,src:'ia'};BIOF.forEach(([k])=>{const v=r[k];e[k]=v==null||v===''||isNaN(+v)?null:+v});let dt=r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:dkey(Date.now());e.d=new Date(dt+'T12:00').getTime();bioEdit(e,true)}
   }catch(err){if(ac.signal.aborted||(err&&err.code==='cancelled'))return;
     const msg=typeof err==='string'?err:err&&err.code==='rate_limited'?'A IA está ocupada agora, tenta de novo em alguns minutos.':err&&err.code==='timeout'?'A IA demorou demais pra responder.':err&&err.code==='network'?'A conexão com a IA caiu. Deixa o app aberto na tela e tenta de novo.':'Não deu pra ler o arquivo.';
     const det=typeof err==='string'?'':String((err&&(err.code||'')+' '+(err.message||''))||err).slice(0,220);
     sheet(`<h2>Não consegui ler</h2><div class="sub">${esc(msg)}</div>${det?`<div class="sub" style="font-size:12px;opacity:.7;margin-top:8px;word-break:break-word">Detalhe: ${esc(det)} · ${esc(f.type||'sem tipo')} · ${Math.round((f.size||0)/1024)} KB</div>`:''}
     <div class="row" style="margin-top:16px"><button id="aiM" class="pri">Preencher na mão</button><button id="aiC" class="sec">Fechar</button></div>`);
-    $('aiM').onclick=()=>{closeSheet();kind==='diet'?dietEdit(S.diet?JSON.parse(JSON.stringify(S.diet)):null):bioEdit(null)};$('aiC').onclick=closeSheet}
+    $('aiM').onclick=()=>{closeSheet();kind==='diet'?dietEdit(S.diet?JSON.parse(JSON.stringify(S.diet)):null):kind==='lab'?labEdit(null):bioEdit(null)};$('aiC').onclick=closeSheet}
 }
 /* --- dieta --- */
 /* ===== a IA monta uma dieta (sugestão; só 18+ e com consentimento de saúde) ===== */
@@ -1812,11 +1823,257 @@ function renderBio(seg){
     ${b?`<div class="hist" style="margin-top:2px">Comparado com ${new Date(b.d).toLocaleDateString('pt-BR')}</div>`:''}<div class="bstat">${BIOF.map(cell).join('')}</div></div>
   ${avail.length?`<div class="card"><h3>Evolução</h3><div class="opts" style="margin:8px 0">${avail.map(([k,l])=>`<button data-bk="${k}" class="${k===bioK?'on':''}">${l}</button>`).join('')}</div>${chart(L.filter(x=>x[bioK]!=null).map(x=>x[bioK]))}</div>`:''}
   <div class="card"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Exames</h3><button class="pri" data-nsrc="bio" style="flex:0 0 auto;width:auto;padding:0 16px">+ Novo</button></div>
-    ${L.slice().reverse().map(x=>`<button class="setl" data-bx="${x.id}"><span>${new Date(x.d).toLocaleDateString('pt-BR')}<br><small style="color:var(--mut)">${[x.peso!=null?nfmt(x.peso)+' kg':'',x.gord!=null?nfmt(x.gord)+'% gordura':'',x.musc!=null?nfmt(x.musc)+' kg músculo':''].filter(Boolean).join(' · ')}</small></span><small>›</small></button>`).join('')}</div>`+medidasHTML();
+    ${L.slice().reverse().map(x=>`<button class="setl" data-bx="${x.id}"><span>${new Date(x.d).toLocaleDateString('pt-BR')}<br><small style="color:var(--mut)">${[x.peso!=null?nfmt(x.peso)+' kg':'',x.gord!=null?nfmt(x.gord)+'% gordura':'',x.musc!=null?nfmt(x.musc)+' kg músculo':''].filter(Boolean).join(' · ')}${bioTreinou(x)?' · <b style="color:#e5535f">treinou perto</b>':''}</small></span><small>›</small></button>`).join('')}</div>`+medidasHTML();
   const q=$('main');q.querySelectorAll('[data-nsrc]').forEach(x=>x.onclick=()=>nutriSrc('bio'));
   q.querySelectorAll('[data-bx]').forEach(x=>x.onclick=()=>bioEdit(JSON.parse(JSON.stringify(S.bio.find(y=>y.id===x.dataset.bx)))));
   q.querySelectorAll('[data-bk]').forEach(x=>x.onclick=()=>{bioK=x.dataset.bk;renderCorpo()});
   medidasBind();
+}
+
+/* ===== aba Saúde (Corpo › Saúde) =====
+   Tudo é dado de saúde: fica só no treino privado (S.sd), atrás do consentimento de saúde, nunca no perfil.
+   S.sd = {lab:[exame de sangue], dob:[dobras], pa:[pressão/batimento], fis:[testes físicos], meta, lemb}
+   O peso do dia a dia usa as Medidas do corpo (S.body), sem duplicar. */
+const SD=()=>{S.sd=S.sd&&typeof S.sd==='object'?S.sd:{};['lab','dob','pa','fis'].forEach(k=>{if(!Array.isArray(S.sd[k]))S.sd[k]=[]});if(!Array.isArray(S.sdDel))S.sdDel=[];return S.sd};
+const sdPut=(k,o)=>{const D=SD();o.at=Date.now();D[k]=D[k].filter(x=>x.id!==o.id);D[k].push(o);D[k].sort((a,b)=>a.d-b.d)};
+const sdDel=(k,id)=>{const D=SD();D[k]=D[k].filter(x=>x.id!==id);S.sdDel.push(id);S.sdDel=S.sdDel.slice(-500)};
+const dateIn=(v)=>new Date((v||dkey(Date.now()))+'T12:00').getTime()||Date.now();
+const fdL=d=>new Date(d).toLocaleDateString('pt-BR');
+const daysAgo=d=>Math.floor((Date.now()-d)/864e5);
+const numIn=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+const normK=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+let sdLabK='',sdFisK='cooper',sdPaK='sis';
+
+/* --- treino perto do exame (pode mexer no resultado) --- */
+const LAB_TREINO=/\b(ck|cpk|creatina ?quinase|creatinofosfoquinase|creatinina|tgo|tgp|ast|alt|transaminase|ldh|desidrogenase latica|ureia|mioglobina|aldolase)\b/;
+function treinoAntes(d,h){const ini=new Date(new Date(d).toDateString()).getTime()+8*36e5-h*36e5,fim=new Date(new Date(d).toDateString()).getTime()+8*36e5;return (S.log||[]).filter(l=>l.d>=ini&&l.d<=fim)}
+function bioTreinou(x){const dia=new Date(new Date(x.d).toDateString()).getTime();return (S.log||[]).some(l=>l.d>=dia-864e5&&l.d<dia+864e5)}
+
+/* --- peso do dia a dia: média de 7 dias --- */
+function pesoSerie(){const m=new Map();(S.body||[]).filter(b=>b.peso!=null).forEach(b=>m.set(dkey(b.d),{d:b.d,v:+b.peso}));(S.bio||[]).filter(b=>b.peso!=null).forEach(b=>{const k=dkey(b.d);if(!m.has(k))m.set(k,{d:b.d,v:+b.peso})});return [...m.values()].sort((a,b)=>a.d-b.d)}
+function media7(L,t){const a=L.filter(x=>x.d>t-7*864e5&&x.d<=t);return a.length?a.reduce((s,x)=>s+x.v,0)/a.length:null}
+
+/* --- meta com previsão (reta pelos registros dos últimos 120 dias) --- */
+const METAS={gord:['Gordura','%',()=>(S.bio||[]).filter(x=>x.gord!=null).map(x=>({d:x.d,v:+x.gord}))],peso:['Peso','kg',pesoSerie],musc:['Massa muscular','kg',()=>(S.bio||[]).filter(x=>x.musc!=null).map(x=>({d:x.d,v:+x.musc}))]};
+function previsao(k,alvo){const L=METAS[k][2]().filter(x=>x.d>Date.now()-120*864e5);if(L.length<2||L[L.length-1].d-L[0].d<5*864e5)return {cur:L.length?L[L.length-1].v:null,txt:'Ainda não dá pra prever: precisa de pelo menos 2 registros com alguns dias de diferença.'};
+  const n=L.length,xs=L.map(p=>(p.d-L[0].d)/864e5),ys=L.map(p=>p.v),mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;
+  let num=0,den=0;xs.forEach((x,i)=>{num+=(x-mx)*(ys[i]-my);den+=(x-mx)**2});const sl=den?num/den:0,cur=ys[n-1],falta=alvo-cur;
+  if(Math.abs(falta)<0.05)return {cur,txt:'Você já chegou na meta!'};
+  if(!sl||Math.sign(sl)!==Math.sign(falta))return {cur,txt:'No ritmo dos últimos registros, você está indo pro lado contrário da meta.'};
+  const dias=Math.round(falta/sl);if(dias>730)return {cur,txt:'No ritmo atual, vai levar mais de 2 anos. Vale conversar com a nutri ou o personal.'};
+  const sem=Math.max(1,Math.round(dias/7));return {cur,txt:`No ritmo atual, você chega lá em ~${sem} ${sem===1?'semana':'semanas'} (perto de ${new Date(Date.now()+dias*864e5).toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}).`};
+}
+
+/* --- dobras cutâneas: Jackson-Pollock + Siri --- */
+const DOB3={m:[['peit','Peitoral'],['abd','Abdominal'],['coxa','Coxa']],f:[['tric','Tríceps'],['supra','Supra-ilíaca'],['coxa','Coxa']]};
+const DOB7=[['peit','Peitoral'],['axil','Axilar média'],['tric','Tríceps'],['subesc','Subescapular'],['abd','Abdominal'],['supra','Supra-ilíaca'],['coxa','Coxa']];
+function dobGord(prot,sx,idade,v){const L=prot===7?DOB7:DOB3[sx];const vals=L.map(([k])=>numIn(v[k]));if(vals.some(x=>x==null||x<=0)||!(idade>=10&&idade<=90))return null;
+  const S_=vals.reduce((a,b)=>a+b,0);let D;
+  if(prot===7)D=sx==='f'?1.097-0.00046971*S_+0.00000056*S_*S_-0.00012828*idade:1.112-0.00043499*S_+0.00000055*S_*S_-0.00028826*idade;
+  else D=sx==='f'?1.0994921-0.0009929*S_+0.0000023*S_*S_-0.0001392*idade:1.10938-0.0008267*S_+0.0000016*S_*S_-0.0002574*idade;
+  const g=495/D-450;return g>2&&g<70?Math.round(g*10)/10:null}
+
+/* --- testes físicos --- */
+const FIS={cooper:['Teste de Cooper','m em 12 min',v=>`VO₂ estimado ${nfmt(Math.max(0,(v-504.9)/44.73))} ml/kg/min`],flex:['Flexibilidade (sentar e alcançar)','cm',null],flexao:['Flexões em 1 minuto','reps',null],prancha:['Prancha','segundos',null],salto:['Salto parado','cm',null]};
+
+/* --- exame de sangue: faixa do próprio laboratório --- */
+function labFlag(i){if(i.v==null)return '';if(i.min!=null&&i.v<i.min)return 'baixo';if(i.max!=null&&i.v>i.max)return 'alto';if(i.min!=null||i.max!=null)return 'ok';return ''}
+const labRef=i=>i.min!=null&&i.max!=null?`${nfmt(i.min)} a ${nfmt(i.max)}`:i.max!=null?`até ${nfmt(i.max)}`:i.min!=null?`a partir de ${nfmt(i.min)}`:'sem faixa';
+
+function renderSaude(seg){
+  const D=SD(),out=[];
+  /* lembretes de refazer */
+  const lb=Object.assign({bio:45,lab:180},D.lemb||{}),lastBio=(S.bio||[]).slice(-1)[0],lastLab=D.lab.slice(-1)[0],due=[];
+  if(lastBio&&lb.bio&&daysAgo(lastBio.d)>=lb.bio)due.push(`A última bioimpedância foi há ${daysAgo(lastBio.d)} dias. Está na hora de refazer.`);
+  if(lastLab&&lb.lab&&daysAgo(lastLab.d)>=lb.lab)due.push(`O último exame de sangue foi há ${daysAgo(lastLab.d)} dias. Combine com seu médico se é hora de refazer.`);
+  out.push(`<div class="card"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Saúde</h3><button class="ghost" id="sdRel" style="flex:0 0 auto;width:auto">Relatório</button></div>
+    <div class="sub" style="margin:4px 0 0">Exame de sangue, pressão, dobras, testes e peso do dia a dia. O app cruza tudo com seu treino e sua dieta.</div>
+    ${due.map(t=>`<div class="plan" style="margin:10px 0 0;padding:10px 12px">${t}</div>`).join('')}
+    <button class="setl" id="sdLb" style="margin-top:8px"><span>Lembrete de refazer exames<br><small style="color:var(--mut)">Bioimpedância a cada ${lb.bio||'—'} dias · sangue a cada ${lb.lab?Math.round(lb.lab/30)+' meses':'—'}</small></span><small>›</small></button></div>`);
+
+  /* peso do dia a dia */
+  const PS=pesoSerie(),m7=PS.length?media7(PS,PS[PS.length-1].d):null,m7a=PS.length?media7(PS,PS[PS.length-1].d-7*864e5):null;
+  const ser=PS.filter(x=>x.d>Date.now()-90*864e5).map(x=>media7(PS,x.d));
+  out.push(`<div class="card"><h3>Peso do dia a dia</h3><div class="sub" style="margin:0 0 8px">O peso varia 1 a 2 kg de um dia pro outro (água). A média de 7 dias mostra a tendência de verdade.</div>
+    <div class="row"><input id="sdPeso" inputmode="decimal" placeholder="Peso de hoje (kg)" style="flex:1"><button class="pri" id="sdPesoOk" style="flex:0 0 auto;width:auto;padding:0 18px">Registrar</button></div>
+    ${m7!=null?`<div class="bstat"><div><small>Média de 7 dias</small><b>${nfmt(m7)}<span>kg</span></b>${m7a!=null?`<em style="color:var(--mut)">${m7-m7a>0?'+':''}${nfmt(Math.round((m7-m7a)*10)/10)} na semana</em>`:''}</div><div><small>Último registro</small><b>${nfmt(PS[PS.length-1].v)}<span>kg</span></b><em style="color:var(--mut)">${fdL(PS[PS.length-1].d)}</em></div></div>${ser.length>=2?'<div class="sub" style="margin:10px 0 0">Média de 7 dias (últimos 90 dias)</div>'+chart(ser.map(v=>Math.round(v*10)/10)):''}`:''}</div>`);
+
+  /* meta */
+  const mt=D.meta&&METAS[D.meta.k]?D.meta:null;let pv=null;if(mt)pv=previsao(mt.k,mt.alvo);
+  out.push(`<div class="card"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Meta</h3><button class="ghost" id="sdMeta" style="flex:0 0 auto;width:auto">${mt?'Mudar':'Definir'}</button></div>
+    ${mt?`<div class="bstat"><div><small>Meta de ${METAS[mt.k][0].toLowerCase()}</small><b>${nfmt(mt.alvo)}<span>${METAS[mt.k][1]}</span></b></div><div><small>Agora</small><b>${pv.cur!=null?nfmt(pv.cur):'—'}<span>${METAS[mt.k][1]}</span></b></div></div><div class="hist" style="margin-top:8px">${pv.txt}</div>`
+      :'<div class="sub" style="margin:6px 0 0">Ex.: chegar a 15% de gordura. O app estima quando você chega lá pelo ritmo dos seus exames.</div>'}</div>`);
+
+  /* treino × corpo */
+  const bm=(S.bio||[]).filter(x=>x.musc!=null||x.gord!=null);
+  if(bm.length>=2){const a=bm[0],b=bm[bm.length-1],nt=(S.log||[]).filter(l=>l.d>=a.d&&l.d<=b.d).length,sem=Math.max(1,(b.d-a.d)/(7*864e5));
+    const dm=a.musc!=null&&b.musc!=null?Math.round((b.musc-a.musc)*10)/10:null,dg=a.gord!=null&&b.gord!=null?Math.round((b.gord-a.gord)*10)/10:null;
+    out.push(`<div class="card"><h3>Treino × corpo</h3><div class="sub" style="margin:0 0 8px">De ${fdL(a.d)} até ${fdL(b.d)} (${Math.round(sem)} semanas)</div><div class="bstat">
+      ${dm!=null?`<div><small>Massa muscular</small><b>${dm>0?'+':''}${nfmt(dm)}<span>kg</span></b></div>`:''}${dg!=null?`<div><small>Gordura</small><b>${dg>0?'+':''}${nfmt(dg)}<span>%</span></b></div>`:''}
+      <div><small>Treinos no período</small><b>${nt}</b><em style="color:var(--mut)">${nfmt(Math.round(nt/sem*10)/10)} por semana</em></div></div></div>`)}
+
+  /* dieta × exame */
+  const pAtual=m7!=null?m7:(PS.length?PS[PS.length-1].v:null),tmb=(S.bio||[]).slice().reverse().find(x=>x.tmb!=null),Dt=S.diet;
+  {let h='';if(!Dt)h='<div class="sub" style="margin:0">Coloque sua dieta na aba Dieta pra ver aqui se ela combina com seus exames.</div>';
+    else{const lst=Math.max((PS.slice(-1)[0]||{}).d||0,(lastBio||{}).d||0),velha=Dt.at&&lst>Dt.at;
+      h=`<div class="bstat">${Dt.prot&&pAtual?`<div><small>Proteína por kg</small><b>${nfmt(Math.round(Dt.prot/pAtual*10)/10)}<span>g/kg</span></b></div>`:''}${Dt.kcal?`<div><small>Calorias da dieta</small><b>${nfmt(Dt.kcal)}<span>kcal</span></b>${tmb?`<em style="color:var(--mut)">metabolismo basal: ${nfmt(tmb.tmb)}</em>`:''}</div>`:''}</div>
+      ${velha?'<div class="plan" style="margin:10px 0 0;padding:10px 12px">Seu peso ou exame é mais novo que a dieta. Quer recalcular as calorias e a proteína?</div>':''}
+      <div class="row" style="margin-top:10px"><button class="sec" id="sdKc">Calculadora de calorias</button>${adulto()?'<button class="sec" id="sdDa">Refazer com a IA</button>':''}</div>`}
+    out.push(`<div class="card"><h3>Dieta × exame</h3>${h}</div>`)}
+
+  /* exame de sangue */
+  {const L=D.lab,ult=L[L.length-1];let h='';
+    if(!ult)h='<div class="sub" style="margin:0 0 10px">Coloque o PDF do laboratório, uma foto ou digite. O app mostra o que está fora da faixa do próprio laboratório e a evolução de cada valor.</div>';
+    else{const tr=treinoAntes(ult.d,48),sens=ult.itens.filter(i=>LAB_TREINO.test(normK(i.nome)));
+      h=`<div class="sub" style="margin:0 0 6px">Último: ${fdL(ult.d)}</div>
+      ${tr.length&&sens.length?`<div class="plan" style="margin:0 0 8px;padding:10px 12px">Você treinou nas 48 horas antes da coleta. Treino pesado pode subir ${sens.map(i=>esc(i.nome)).slice(0,4).join(', ')}. Comente com o médico.</div>`:''}
+      ${ult.itens.map(i=>{const f=labFlag(i);return `<div class="pr"><div><b style="font:600 15px system-ui">${esc(i.nome)}</b><div class="hist" style="margin:0">Faixa do laboratório: ${labRef(i)}${i.u&&(i.min!=null||i.max!=null)?' '+esc(i.u):''}</div></div><div class="r"><b>${nfmt(i.v)}</b> <small style="color:var(--mut)">${esc(i.u||'')}</small>${f?`<div style="font-size:12px;font-weight:700;color:${f==='ok'?'var(--ok)':'#e5535f'}">${f==='ok'?'dentro da faixa':f==='alto'?'acima da faixa':'abaixo da faixa'}</div>`:''}</div></div>`}).join('')}`;
+      const cnt={};L.forEach(x=>x.itens.forEach(i=>{if(i.v!=null){const k=normK(i.nome);cnt[k]=cnt[k]||{n:i.nome,c:0};cnt[k].c++}}));const ev=Object.entries(cnt).filter(([,o])=>o.c>=2);
+      if(ev.length){if(!ev.some(([k])=>k===sdLabK))sdLabK=ev[0][0];h+=`<div class="sub" style="margin:12px 0 0">Evolução</div><div class="opts" style="margin:6px 0">${ev.map(([k,o])=>`<button data-lk="${esc(k)}" class="${k===sdLabK?'on':''}">${esc(o.n)}</button>`).join('')}</div>${chart(L.map(x=>(x.itens.find(i=>normK(i.nome)===sdLabK&&i.v!=null)||{}).v).filter(v=>v!=null))}`}
+      h+=`<div style="margin-top:8px">${L.slice().reverse().map(x=>`<button class="setl" data-lab="${x.id}"><span>${fdL(x.d)}<br><small style="color:var(--mut)">${x.itens.length} ${x.itens.length===1?'valor':'valores'} · ${x.itens.filter(i=>['alto','baixo'].includes(labFlag(i))).length} fora da faixa</small></span><small>›</small></button>`).join('')}</div>`}
+    out.push(`<div class="card"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Exame de sangue</h3><button class="pri" id="sdLab" style="flex:0 0 auto;width:auto;padding:0 16px">+ Novo</button></div>${h}</div>`)}
+
+  /* pressão e batimento */
+  {const L=D.pa,u=L[L.length-1];
+    out.push(`<div class="card"><h3>Pressão e batimento em repouso</h3><div class="sub" style="margin:0 0 8px">Meça sentado, depois de 5 minutos parado.</div>
+      <div class="row"><input id="sdSis" inputmode="numeric" placeholder="Máx. (ex.: 120)"><input id="sdDia" inputmode="numeric" placeholder="Mín. (ex.: 80)"><input id="sdFc" inputmode="numeric" placeholder="Batimento"></div>
+      <button class="pri" id="sdPaOk" style="width:100%;margin-top:8px">Registrar</button>
+      ${u?`<div class="bstat">${u.sis?`<div><small>Pressão</small><b>${u.sis}/${u.dia||'—'}</b><em style="color:var(--mut)">${fdL(u.d)}</em></div>`:''}${u.fc?`<div><small>Batimento em repouso</small><b>${u.fc}<span>bpm</span></b></div>`:''}</div>
+      ${L.length>=2?`<div class="opts" style="margin:10px 0 6px"><button data-pk="sis" class="${sdPaK==='sis'?'on':''}">Pressão máx.</button><button data-pk="fc" class="${sdPaK==='fc'?'on':''}">Batimento</button></div>${chart(L.map(x=>x[sdPaK]).filter(v=>v!=null))}`:''}
+      ${u.sis>=140||u.dia>=90?'<div class="warn">Sua última medida ficou em 14 por 9 ou mais. Se isso se repetir, procure um médico.</div>':''}
+      <div style="margin-top:6px">${L.slice(-4).reverse().map(x=>`<div class="pr"><div class="hist">${fdL(x.d)} · ${x.sis?x.sis+'/'+(x.dia||'—'):''}${x.fc?(x.sis?' · ':'')+x.fc+' bpm':''}</div><button class="ghost del" data-pdel="${x.id}" aria-label="Apagar registro">×</button></div>`).join('')}</div>`:''}</div>`)}
+
+  /* dobras */
+  {const L=D.dob,u=L[L.length-1];
+    out.push(`<div class="card"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Dobras cutâneas</h3><button class="pri" id="sdDob" style="flex:0 0 auto;width:auto;padding:0 16px">+ Nova</button></div>
+      ${u?`<div class="bstat"><div><small>Gordura (${u.prot} dobras)</small><b>${nfmt(u.gord)}<span>%</span></b><em style="color:var(--mut)">${fdL(u.d)}</em></div></div>${L.length>=2?chart(L.map(x=>x.gord)):''}
+      <div style="margin-top:6px">${L.slice().reverse().map(x=>`<button class="setl" data-dob="${x.id}"><span>${fdL(x.d)}<br><small style="color:var(--mut)">${nfmt(x.gord)}% · protocolo de ${x.prot} dobras</small></span><small>›</small></button>`).join('')}</div>`
+      :'<div class="sub" style="margin:6px 0 0">Pra quem mede com adipômetro (com personal ou nutri). O app calcula o % de gordura pelo protocolo de Jackson e Pollock.</div>'}</div>`)}
+
+  /* testes físicos */
+  {const L=D.fis,tipos=[...new Set(L.map(x=>x.t))];if(tipos.length&&!tipos.includes(sdFisK))sdFisK=tipos[0];const T=L.filter(x=>x.t===sdFisK),u=T[T.length-1];
+    out.push(`<div class="card"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">Testes físicos</h3><button class="pri" id="sdFis" style="flex:0 0 auto;width:auto;padding:0 16px">+ Novo</button></div>
+      ${tipos.length?`<div class="opts" style="margin:8px 0">${tipos.map(t=>`<button data-fk="${t}" class="${t===sdFisK?'on':''}">${FIS[t][0].split(' (')[0]}</button>`).join('')}</div>
+      ${u?`<div class="bstat"><div><small>${FIS[sdFisK][0]}</small><b>${nfmt(u.v)}<span>${FIS[sdFisK][1]}</span></b>${FIS[sdFisK][2]?`<em style="color:var(--mut)">${FIS[sdFisK][2](u.v)}</em>`:''}</div>${T.length>=2?`<div><small>Desde o primeiro</small><b>${u.v-T[0].v>0?'+':''}${nfmt(u.v-T[0].v)}<span>${FIS[sdFisK][1].split(' ')[0]}</span></b></div>`:''}</div>${T.length>=2?chart(T.map(x=>x.v)):''}
+      <div style="margin-top:6px">${T.slice(-4).reverse().map(x=>`<div class="pr"><div class="hist">${fdL(x.d)} · ${nfmt(x.v)} ${FIS[x.t][1]}</div><button class="ghost del" data-fdel="${x.id}" aria-label="Apagar teste">×</button></div>`).join('')}</div>`:''}`
+      :'<div class="sub" style="margin:6px 0 0">Teste de Cooper (estima o VO₂), flexibilidade, flexões, prancha e salto. Refaça a cada 2 ou 3 meses e veja a evolução.</div>'}</div>`)}
+
+  /* antes da bioimpedância */
+  out.push(`<div class="card"><h3>Antes da bioimpedância</h3><div class="sub" style="margin:0">Pro resultado sair confiável e dar pra comparar:</div>
+    <ul style="margin:8px 0 0;padding-left:18px;line-height:1.5"><li>Não treine nas 24 horas antes.</li><li>Jejum de 4 horas (de comida e de café).</li><li>Beba água normalmente no dia anterior; nada de álcool.</li><li>Faça xixi antes do exame.</li><li>Tente fazer sempre no mesmo horário.</li></ul>
+    ${(S.bio||[]).some(bioTreinou)?'<div class="hist" style="margin-top:8px">Nos seus exames, os que têm "treinou perto" na aba Exames podem ter variado por causa do treino.</div>':''}</div>`);
+
+  $('main').innerHTML=seg+out.join('');
+  const q=$('main');
+  $('sdRel').onclick=sdRelatorio;$('sdLb').onclick=sdLembSheet;$('sdMeta').onclick=sdMetaSheet;
+  $('sdPesoOk').onclick=()=>{const v=numIn($('sdPeso').value);if(!(v>20&&v<400))return toast('Coloque o peso em kg (ex.: 78,4)');S.body.push({d:Date.now(),peso:v});change();toast('Peso registrado')};
+  if($('sdKc'))$('sdKc').onclick=kcalSheet;if($('sdDa'))$('sdDa').onclick=dietAiSheet;
+  $('sdLab').onclick=()=>nutriSrc('lab');
+  q.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>labEdit(JSON.parse(JSON.stringify(SD().lab.find(x=>x.id===b.dataset.lab)))));
+  q.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{sdLabK=b.dataset.lk;renderCorpo()});
+  $('sdPaOk').onclick=()=>{const sis=numIn($('sdSis').value),dia=numIn($('sdDia').value),fc=numIn($('sdFc').value);
+    if(sis!=null&&!(sis>=60&&sis<=260)||dia!=null&&!(dia>=30&&dia<=160)||fc!=null&&!(fc>=25&&fc<=220))return toast('Confira os números (ex.: 120, 80 e 62)');
+    if(sis==null&&fc==null)return toast('Preencha a pressão ou o batimento');if(sis!=null&&dia==null)return toast('Coloque também a mínima (ex.: 80)');
+    sdPut('pa',{id:uid(),d:Date.now(),sis:sis!=null?Math.round(sis):null,dia:dia!=null?Math.round(dia):null,fc:fc!=null?Math.round(fc):null});change();toast('Registrado')};
+  q.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{sdPaK=b.dataset.pk;renderCorpo()});
+  q.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{const id=b.dataset.pdel,o=SD().pa.find(x=>x.id===id);sdDel('pa',id);change();undoBar('Registro apagado',()=>{S.sdDel=S.sdDel.filter(x=>x!==id);sdPut('pa',o);change()})});
+  $('sdDob').onclick=()=>dobEdit(null);
+  q.querySelectorAll('[data-dob]').forEach(b=>b.onclick=()=>dobEdit(JSON.parse(JSON.stringify(SD().dob.find(x=>x.id===b.dataset.dob)))));
+  $('sdFis').onclick=fisSheet;
+  q.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{sdFisK=b.dataset.fk;renderCorpo()});
+  q.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=()=>{const id=b.dataset.fdel,o=SD().fis.find(x=>x.id===id);sdDel('fis',id);change();undoBar('Teste apagado',()=>{S.sdDel=S.sdDel.filter(x=>x!==id);sdPut('fis',o);change()})});
+}
+
+function sdLembSheet(){const D=SD(),lb=Object.assign({bio:45,lab:180},D.lemb||{});
+  sheet(`<h2>Lembrete de refazer</h2><div class="sub">O aviso aparece aqui na aba Saúde quando chegar a hora.</div>
+  <div class="sub" style="margin:12px 0 4px">Bioimpedância</div><div class="opts">${[[30,'30 dias'],[45,'45 dias'],[60,'60 dias'],[90,'90 dias'],[0,'Não lembrar']].map(([v,l])=>`<button data-lb="${v}" class="${lb.bio===v?'on':''}">${l}</button>`).join('')}</div>
+  <div class="sub" style="margin:12px 0 4px">Exame de sangue</div><div class="opts">${[[90,'3 meses'],[180,'6 meses'],[365,'1 ano'],[0,'Não lembrar']].map(([v,l])=>`<button data-ll="${v}" class="${lb.lab===v?'on':''}">${l}</button>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
+  const set=(k,v)=>{D.lemb=Object.assign({bio:45,lab:180},D.lemb||{},{[k]:v,at:Date.now()});S.mod=Date.now();save();renderCorpo();sdLembSheet()};
+  $('sheet').querySelectorAll('[data-lb]').forEach(b=>b.onclick=()=>set('bio',+b.dataset.lb));$('sheet').querySelectorAll('[data-ll]').forEach(b=>b.onclick=()=>set('lab',+b.dataset.ll));
+}
+
+function sdMetaSheet(){const D=SD(),mt=D.meta||{k:'gord',alvo:''};let k=METAS[mt.k]?mt.k:'gord';
+  const draw=()=>{sheet(`<h2>Sua meta</h2><div class="opts" style="margin:8px 0 12px">${Object.entries(METAS).map(([kk,o])=>`<button data-mk="${kk}" class="${kk===k?'on':''}">${o[0]}</button>`).join('')}</div>
+    <label class="sub">Quero chegar a (${METAS[k][1]})<input id="mAlvo" inputmode="decimal" value="${mt.k===k&&mt.alvo!==''?String(mt.alvo).replace('.',','):''}" style="width:100%;margin-top:4px"></label>
+    <div class="hist" style="margin-top:8px">${k==='peso'?'Usa o peso do dia a dia e o das bioimpedâncias.':'Usa os números das suas bioimpedâncias.'}</div>
+    <div class="row" style="margin-top:14px">${D.meta?'<button id="mDel" class="sec del">Tirar meta</button>':'<button id="cn" class="sec">Cancelar</button>'}<button id="mOk" class="pri">Salvar</button></div>`);
+    $('sheet').querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{k=b.dataset.mk;draw()});
+    $('mOk').onclick=()=>{const v=numIn($('mAlvo').value);if(v==null||v<=0)return toast('Coloque o número da meta');D.meta={k,alvo:v,at:Date.now()};S.mod=Date.now();save();closeSheet();renderCorpo()};
+    if($('mDel'))$('mDel').onclick=()=>{D.meta={k:null,alvo:null,at:Date.now()};S.mod=Date.now();save();closeSheet();renderCorpo()}};
+  draw();
+}
+
+function labEdit(e,fromAI){
+  const E=e||{id:null,d:Date.now(),itens:[]};const isNew=!E.id||!SD().lab.some(x=>x.id===E.id);let it=(E.itens||[]).map(i=>Object.assign({},i));if(!it.length)it=[{nome:'',v:null,u:'',min:null,max:null}];
+  const row=(i,n)=>`<div class="card" style="margin:8px 0;padding:10px" data-row="${n}"><div class="row"><input data-f="nome" placeholder="Nome (ex.: Glicose)" value="${esc(i.nome||'')}" style="flex:2"><button class="ghost del" data-rdel="${n}" style="flex:0 0 auto;width:auto" aria-label="Tirar">×</button></div>
+    <div class="row" style="margin-top:6px"><input data-f="v" inputmode="decimal" placeholder="Resultado" value="${i.v??''}"><input data-f="u" placeholder="Unidade" value="${esc(i.u||'')}"></div>
+    <div class="row" style="margin-top:6px"><input data-f="min" inputmode="decimal" placeholder="Faixa: mín." value="${i.min??''}"><input data-f="max" inputmode="decimal" placeholder="Faixa: máx." value="${i.max??''}"></div></div>`;
+  const read=()=>{it=[...$('sheet').querySelectorAll('[data-row]')].map(r=>{const g=f=>r.querySelector(`[data-f=${f}]`).value;return {nome:g('nome').trim().slice(0,60),v:numIn(g('v')),u:g('u').trim().slice(0,20),min:numIn(g('min')),max:numIn(g('max'))}})};
+  const draw=()=>{sheet(`<h2>${fromAI?'Confira o exame':isNew?'Novo exame de sangue':'Exame de sangue'}</h2>${fromAI?'<div class="warn" style="margin-bottom:10px">A IA leu o arquivo. Confira cada número e a faixa do laboratório antes de salvar.</div>':''}
+    <label class="sub" style="display:block;margin:6px 0 4px">Data da coleta</label><input name="ld" type="date" value="${dkey(E.d||Date.now())}" style="width:100%">
+    <div class="hist" style="margin-top:6px">A faixa é a que vem impressa no exame (valores de referência do laboratório).</div>
+    <div id="lRows">${it.map(row).join('')}</div><button class="sec" id="lAdd" style="width:100%">+ Adicionar valor</button>
+    <div class="row" style="margin-top:14px">${isNew?'<button id="cn" class="sec">Cancelar</button>':'<button id="lDel" class="sec del">Excluir</button>'}<button id="lSave" class="pri">Salvar</button></div>`);
+    $('lAdd').onclick=()=>{read();it.push({nome:'',v:null,u:'',min:null,max:null});const d=$('sheet').querySelector('[name=ld]').value;draw();$('sheet').querySelector('[name=ld]').value=d};
+    $('sheet').querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{read();it.splice(+b.dataset.rdel,1);if(!it.length)it=[{nome:'',v:null,u:'',min:null,max:null}];const d=$('sheet').querySelector('[name=ld]').value;draw();$('sheet').querySelector('[name=ld]').value=d});
+    $('lSave').onclick=()=>{read();const ok=it.filter(i=>i.nome&&i.v!=null);if(!ok.length)return toast('Preencha pelo menos um valor com nome e resultado');
+      sdPut('lab',{id:isNew?uid():E.id,src:E.src||'manual',d:dateIn($('sheet').querySelector('[name=ld]').value),itens:ok});closeSheet();corpoSub='saude';change();toast('Exame salvo')};
+    if(!isNew)$('lDel').onclick=()=>confirmSheet('Excluir esse exame de sangue?',()=>{sdDel('lab',E.id);change()},'Excluir')};
+  draw();
+}
+
+function dobEdit(e){
+  const cs=(confMine()||{}).sexo;const E=e||{id:null,d:Date.now(),prot:3,sexo:cs==='f'?'f':'m',idade:(S.cfg.kc||{}).idade||'',dob:{}};const isNew=!E.id;let st={prot:E.prot,sexo:E.sexo,idade:E.idade,dob:Object.assign({},E.dob)};
+  const read=()=>{const q=$('sheet');st.idade=numIn(q.querySelector('[name=di]').value);q.querySelectorAll('[data-dk]').forEach(i=>st.dob[i.dataset.dk]=i.value)};
+  const draw=()=>{const L=st.prot===7?DOB7:DOB3[st.sexo],g=dobGord(st.prot,st.sexo,st.idade,st.dob);
+    sheet(`<h2>${isNew?'Nova avaliação':'Avaliação'} de dobras</h2><div class="sub">Medidas em milímetros (mm), do lado direito do corpo.</div>
+    <div class="opts" style="margin:10px 0 6px">${[[3,'3 dobras'],[7,'7 dobras']].map(([v,l])=>`<button data-pr="${v}" class="${st.prot===v?'on':''}">${l}</button>`).join('')}</div>
+    <div class="opts" style="margin:0 0 6px">${[['m','Masculino'],['f','Feminino']].map(([v,l])=>`<button data-sx="${v}" class="${st.sexo===v?'on':''}">${l}</button>`).join('')}</div>
+    <label class="sub" style="display:block;margin:6px 0 4px">Data</label><input name="dd" type="date" value="${dkey(E.d||Date.now())}" style="width:100%">
+    <div class="bgrid"><label><span>Idade (anos)</span><input name="di" inputmode="numeric" value="${st.idade??''}"></label>${L.map(([k,l])=>`<label><span>${l} (mm)</span><input data-dk="${k}" inputmode="decimal" value="${st.dob[k]??''}"></label>`).join('')}</div>
+    <div class="plan" style="margin:8px 0 0;padding:10px 12px" id="dRes">${g!=null?`Gordura estimada: <b>${nfmt(g)}%</b>`:'Preencha a idade e todas as dobras pra calcular.'}</div>
+    <div class="row" style="margin-top:14px">${isNew?'<button id="cn" class="sec">Cancelar</button>':'<button id="dDel" class="sec del">Excluir</button>'}<button id="dSave" class="pri">Salvar</button></div>`);
+    const dt=$('sheet').querySelector('[name=dd]');
+    $('sheet').querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const d=dt.value;read();st.prot=+b.dataset.pr;draw();$('sheet').querySelector('[name=dd]').value=d});
+    $('sheet').querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{const d=dt.value;read();st.sexo=b.dataset.sx;draw();$('sheet').querySelector('[name=dd]').value=d});
+    $('sheet').querySelectorAll('input').forEach(i=>i.oninput=()=>{read();const g2=dobGord(st.prot,st.sexo,st.idade,st.dob);$('dRes').innerHTML=g2!=null?`Gordura estimada: <b>${nfmt(g2)}%</b>`:'Preencha a idade e todas as dobras pra calcular.'});
+    $('dSave').onclick=()=>{read();const g2=dobGord(st.prot,st.sexo,st.idade,st.dob);if(g2==null)return toast('Preencha a idade e todas as dobras');const L2=st.prot===7?DOB7:DOB3[st.sexo],dob={};L2.forEach(([k])=>dob[k]=numIn(st.dob[k]));
+      sdPut('dob',{id:isNew?uid():E.id,d:dateIn($('sheet').querySelector('[name=dd]').value),prot:st.prot,sexo:st.sexo,idade:st.idade,dob,gord:g2});closeSheet();corpoSub='saude';change();toast('Avaliação salva')};
+    if(!isNew)$('dDel').onclick=()=>confirmSheet('Excluir essa avaliação?',()=>{sdDel('dob',E.id);change()},'Excluir')};
+  draw();
+}
+
+function fisSheet(){let t=sdFisK in FIS?sdFisK:'cooper';
+  const draw=()=>{sheet(`<h2>Novo teste físico</h2><div class="opts" style="margin:8px 0 10px">${Object.entries(FIS).map(([k,o])=>`<button data-ft="${k}" class="${k===t?'on':''}">${o[0].split(' (')[0]}</button>`).join('')}</div>
+    <div class="hist" style="margin-bottom:8px">${{cooper:'Corra ou caminhe o máximo que conseguir em 12 minutos e anote a distância em metros.',flex:'Sentado com as pernas esticadas, alcance o mais longe que der com as mãos. Anote os centímetros na régua do banco.',flexao:'Quantas flexões completas você faz em 1 minuto.',prancha:'Quanto tempo você segura a prancha com a postura certa.',salto:'Parado, salte com os dois pés pra frente e meça a distância.'}[t]}</div>
+    <label class="sub">${FIS[t][0]} (${FIS[t][1]})<input id="fV" inputmode="decimal" style="width:100%;margin-top:4px"></label>
+    <label class="sub" style="display:block;margin:8px 0 4px">Data</label><input id="fD" type="date" value="${dkey(Date.now())}" style="width:100%">
+    <div class="row" style="margin-top:14px"><button id="cn" class="sec">Cancelar</button><button id="fOk" class="pri">Salvar</button></div>`);
+    $('sheet').querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{t=b.dataset.ft;draw()});
+    $('fOk').onclick=()=>{const v=numIn($('fV').value);if(v==null||v<0||v>100000)return toast('Coloque o resultado do teste');sdPut('fis',{id:uid(),d:dateIn($('fD').value),t,v});sdFisK=t;closeSheet();corpoSub='saude';change();toast('Teste salvo')}};
+  draw();
+}
+
+/* relatório em texto pra mandar pra nutri ou personal (a pessoa escolhe com quem) */
+function sdRelatorio(){const D=SD(),L=[],b=(S.bio||[]).slice(-1)[0],PS=pesoSerie();
+  L.push('MEU TREINO · resumo de saúde · '+fdL(Date.now()));
+  const t30=(S.log||[]).filter(l=>l.d>Date.now()-30*864e5).length;L.push(`Treinos nos últimos 30 dias: ${t30}`);
+  if(PS.length){const m=media7(PS,PS[PS.length-1].d);L.push(`Peso (média de 7 dias): ${nfmt(m)} kg`)}
+  if(b)L.push(`Bioimpedância (${fdL(b.d)}): `+BIOF.filter(([k])=>b[k]!=null).map(([k,l,u])=>`${l} ${nfmt(b[k])}${u?' '+u:''}`).join(' · '));
+  const dj=D.dob.slice(-1)[0];if(dj)L.push(`Dobras (${fdL(dj.d)}, ${dj.prot} dobras): ${nfmt(dj.gord)}% de gordura`);
+  const pa=D.pa.slice(-1)[0];if(pa)L.push(`Pressão/batimento (${fdL(pa.d)}): ${pa.sis?pa.sis+'/'+pa.dia:''}${pa.fc?(pa.sis?' · ':'')+pa.fc+' bpm':''}`);
+  const lab=D.lab.slice(-1)[0];if(lab){const fora=lab.itens.filter(i=>['alto','baixo'].includes(labFlag(i)));L.push(`Exame de sangue (${fdL(lab.d)}): ${lab.itens.length} valores, ${fora.length} fora da faixa do laboratório`+(fora.length?': '+fora.map(i=>`${i.nome} ${nfmt(i.v)}${i.u?' '+i.u:''} (${labFlag(i)==='alto'?'acima':'abaixo'})`).join('; '):''))}
+  [...new Set(D.fis.map(x=>x.t))].forEach(t=>{const x=D.fis.filter(y=>y.t===t).slice(-1)[0];L.push(`${FIS[t][0]} (${fdL(x.d)}): ${nfmt(x.v)} ${FIS[t][1]}`)});
+  if(S.diet&&(S.diet.kcal||S.diet.prot))L.push(`Dieta atual: ${S.diet.kcal?nfmt(S.diet.kcal)+' kcal':''}${S.diet.prot?' · '+nfmt(S.diet.prot)+' g de proteína':''}`);
+  if(D.meta&&METAS[D.meta.k])L.push(`Meta: ${METAS[D.meta.k][0].toLowerCase()} ${nfmt(D.meta.alvo)} ${METAS[D.meta.k][1]}`);
+  const txt=L.join('\n');
+  sheet(`<h2>Relatório de saúde</h2><div class="sub">Pra mostrar pra nutri, personal ou médico. São dados de saúde: mande só pra quem você confia.</div>
+  <pre style="white-space:pre-wrap;font:14px/1.45 system-ui;background:var(--acc2);border-radius:12px;padding:12px;margin:10px 0;max-height:46vh;overflow:auto">${esc(txt)}</pre>
+  ${navigator.share?'<button class="pri" id="rSh" style="width:100%">Compartilhar</button>':''}<button class="sec" id="rCp" style="width:100%;margin-top:8px">Copiar</button>
+  <div class="row" style="margin-top:10px"><button id="cn" class="sec">Fechar</button></div>`);
+  if($('rSh'))$('rSh').onclick=()=>navigator.share({title:'Resumo de saúde',text:txt}).catch(()=>{});
+  $('rCp').onclick=()=>{try{navigator.clipboard.writeText(txt).then(()=>toast('Copiado'),()=>toast('Não deu pra copiar'))}catch(e){toast('Não deu pra copiar')}};
 }
 
 /* ===== resumo do mês ===== */
@@ -3786,6 +4043,8 @@ function mergeState(L,Rm){
   out.food=Object.assign({},A.food||{});Object.entries(B.food||{}).forEach(([k,v])=>{const o=out.food[k];if(!o||(v.at||0)>(o.at||0))out.food[k]=v});
   out.bioDel=[...new Set([...(A.bioDel||[]),...(B.bioDel||[])])];
   out.bio=unionBy(A.bio,B.bio,x=>x.id,(o,n)=>(n.at||0)>(o.at||0)?n:o).filter(x=>!out.bioDel.includes(x.id)).sort((a,b)=>a.d-b.d);
+  out.sdDel=[...new Set([...(A.sdDel||[]),...(B.sdDel||[])])].slice(-500);
+  {const a=A.sd||{},b=B.sd||{},o={};['lab','dob','pa','fis'].forEach(k=>{o[k]=unionBy(a[k],b[k],x=>x.id,(p,n)=>(n.at||0)>(p.at||0)?n:p).filter(x=>!out.sdDel.includes(x.id)).sort((p,q)=>p.d-q.d)});['meta','lemb'].forEach(k=>{const x=a[k],y=b[k];o[k]=x&&y?((x.at||0)>(y.at||0)?x:y):(x||y||null)});out.sd=o}
   out.mx=Object.assign({},older.mx||{},newer.mx||{});
   out.rst=Math.max(A.rst||0,B.rst||0);
   out.touched=!!(A.touched||B.touched);out.mod=Math.max(A.mod||0,B.mod||0);
