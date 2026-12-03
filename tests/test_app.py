@@ -181,3 +181,24 @@ def test_link_da_semana_troca_so_os_dias_do_link(app):
     assert app.evaluate("__t.S.prevDays[1].name") == "Meu treino de segunda"  # dá pra voltar
     assert app.evaluate("localStorage.getItem('mt-wl')") is None
     assert app.erros == []
+
+
+def test_aulinha_curta_pra_quem_e_novo(app):
+    """Quem é novo vê só o tour curto (sem pular passo); quem já usa vê só o que mudou."""
+    pg = app
+    assert pg.evaluate("__t.tutList(0).length") <= 13
+    assert pg.evaluate("__t.tutList(10)[0][1]") == "O app mudou bastante"
+    assert pg.evaluate("__t.tutList(31).length") == 1
+    pg.evaluate("localStorage.setItem('mt-tut','0');__t.S.cfg.tut=0;__t.maybeTut()")
+    pg.wait_for_selector("#tut.on", timeout=8000)
+    vistos = []
+    for _ in range(20):
+        if not pg.evaluate("document.getElementById('tut').classList.contains('on')"):
+            break
+        vistos.append(pg.inner_text("#tut .tn"))
+        c = pg.evaluate("(()=>{const h=document.querySelector('#tut .th');if(h.classList.contains('none'))return null;const r=h.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+        pg.mouse.click(*(c or (195, 700)))
+        pg.wait_for_timeout(500)
+    total = pg.evaluate("__t.tutList(0).length")
+    assert vistos == [f"{i} de {total}" for i in range(1, total + 1)], vistos
+    assert not pg.erros
