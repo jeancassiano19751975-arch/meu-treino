@@ -188,7 +188,7 @@ def test_aulinha_curta_pra_quem_e_novo(app):
     pg = app
     assert pg.evaluate("__t.tutList(0).length") <= 13
     assert pg.evaluate("__t.tutList(10)[0][1]") == "O app mudou bastante"
-    assert pg.evaluate("__t.tutList(31).length") == 1
+    assert pg.evaluate("__t.tutList(32).length") == 1
     pg.evaluate("localStorage.setItem('mt-tut','0');__t.S.cfg.tut=0;__t.maybeTut()")
     pg.wait_for_selector("#tut.on", timeout=8000)
     vistos = []
@@ -201,4 +201,29 @@ def test_aulinha_curta_pra_quem_e_novo(app):
         pg.wait_for_timeout(500)
     total = pg.evaluate("__t.tutList(0).length")
     assert vistos == [f"{i} de {total}" for i in range(1, total + 1)], vistos
+    assert not pg.erros
+
+
+def test_trocar_exercicio_so_hoje_e_depois_volta(app):
+    """Trocar só hoje não mexe no plano: depois de finalizar (ou no dia seguinte) o exercício de antes volta."""
+    pg = app
+    r = pg.evaluate("""()=>{const t=new Date().getDay(),S=__t.S;
+      S.days[t].ex=[{id:'a1',name:'Supino reto',sets:3,reps:'10',kg:60,rest:90,note:'',done:[],link:false,drop:0,dropPct:20},
+                    {id:'a2',name:'Crucifixo',sets:3,reps:'12',kg:14,rest:60,note:'',done:[],link:false,drop:0,dropPct:20}];
+      __t.setTab('hoje');__t.render();
+      __t.swapToday(0,{name:'Supino com halter'});
+      const durante=S.days[t].ex.map(e=>e.name+(e.tmp?'*':''));
+      S.swapT.date='2000-01-01';__t.render();
+      const depois=S.days[t].ex.map(e=>e.name+(e.tmp?'*':''));
+      return {durante,depois,kg:S.days[t].ex[0].kg,sobrou:!!S.swapT}}""")
+    assert r["durante"] == ["Supino com halter*", "Crucifixo"]
+    assert r["depois"] == ["Supino reto", "Crucifixo"]
+    assert r["kg"] == 60 and not r["sobrou"]
+    # finalizou hoje: volta na hora; e trocar de volta pro mesmo nome desfaz
+    r2 = pg.evaluate("""()=>{const t=new Date().getDay(),S=__t.S;
+      __t.swapToday(1,{name:'Voador'});const a=S.days[t].ex[1].name;
+      __t.swapToday(1,{name:'Crucifixo'});const b=S.days[t].ex[1].name+(S.days[t].ex[1].tmp?'*':'');
+      __t.swapToday(1,{name:'Voador'});S.swapT.fin=Date.now();__t.render();
+      return [a,b,S.days[t].ex[1].name,!!S.swapT]}""")
+    assert r2 == ["Voador", "Crucifixo", "Crucifixo", False]
     assert not pg.erros

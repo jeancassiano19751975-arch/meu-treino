@@ -888,6 +888,7 @@ function logWorkout(day,min,xt={}){
   S.log.push({d,day,name:S.days[day].name,n:list.length,sets,vol:Math.round(vol),min:min&&min<300?min:0,pr:prs.length,g:!!xt.g,st:S.days[day].t0||(X&&X.start)||0});
   delete S.days[day].t0;S.touched=true;
   if(S.tmpDay&&S.tmpDay.day===day)S.tmpDay.fin=Date.now();
+  if(S.swapT&&S.swapT.day===day)S.swapT.fin=Date.now();
   gAuto('treinou '+S.days[day].name+' · '+sets+' séries'+(min&&min<300?' · '+min+' min':''));if(prs.length)setTimeout(()=>gAuto('bateu recorde: '+prs.join(', ')),400);
   return prs;
 }
@@ -934,7 +935,7 @@ function renderPerfil(){
   $('main').innerHTML=h;evoBind();
 }
 function render(){
-  tmpRestore();
+  tmpRestore();swapRestore();
   if(lastTab!==null&&tab!==lastTab){if(!goingBack){tabStack.push(lastTab);if(tabStack.length>20)tabStack.shift()}}goingBack=false;lastTab=tab;
   $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab||b.dataset.t==='galera'&&(tab==='amigos'||tab==='guilda')));if(tab==='amigos'||tab==='guilda')S.cfg.gal=tab;
   if(tab==='hoje'){const td=new Date().getDay();cur=hojeCur!=null&&hojeDate===dkey(Date.now())?hojeCur:td}
@@ -973,7 +974,7 @@ function renderTreino(){
   h+=ex.map((e,i)=>{
     const all=doneN(e)>=e.sets,lk=e.link&&i<ex.length-1,lk2=i>0&&ex[i-1].link,t=tgt(e);
     const mg=exGroup(e.name);
-    const tags=(mg?`<span class="tag mg">${esc(mg)}</span>`:'')+(lk?'<span class="tag">BI-SET com o próximo</span>':'')+(lk2&&!lk?'<span class="tag">BI-SET</span>':'')+(e.drop?`<span class="tag">DROP ×${e.drop} na última</span>`:'');
+    const tags=(e.tmp?'<span class="tag">SÓ HOJE</span>':'')+(mg?`<span class="tag mg">${esc(mg)}</span>`:'')+(lk?'<span class="tag">BI-SET com o próximo</span>':'')+(lk2&&!lk?'<span class="tag">BI-SET</span>':'')+(e.drop?`<span class="tag">DROP ×${e.drop} na última</span>`:'');
     const isSel=sel&&sel.id===e.id;
     const rest=lk?'sem descanso, vai direto pro próximo':P?`<span class="restx">descanso ${fmtT(P.rest)}</span>`:'descanso '+fmtT(e.rest);
     return `<article class="ex ${open===e.id?'open':''} ${all?'done':''} ${lk?'lk':''} ${lk2?'lk2':''}">
@@ -1228,10 +1229,13 @@ const NEWS31=[
 const NEWS32=[
   ['#cfgBtn','Tem uma ideia?','Em Configurações › Ajuda › Mandar uma ideia você manda sugestões direto pro Jean. Toda ideia é lida.']
 ];
-const TUT_V=32;
+const NEWS33=[
+  [null,'Trocar só hoje','Aparelho ocupado? Em Mais opções do exercício toque em "Trocar só hoje" (ou mude o nome em Editar e escolha "Só hoje"). Depois que você finaliza o treino, o exercício de sempre volta sozinho.']
+];
+const TUT_V=33;
 /* aulinha: quem é novo (ou está muito atrasado) vê só o tour curto do app atual; quem já usa vê só o que mudou desde a última vez */
 function tutList(lv){
-  const N=[,,NEWS,NEWS3,NEWS4,NEWS5,NEWS6,NEWS7,NEWS8,NEWS9,NEWS10,NEWS11,NEWS12,NEWS13,NEWS14,NEWS15,NEWS16,NEWS17,NEWS18,NEWS19,NEWS20,NEWS21,NEWS22,NEWS23,NEWS24,NEWS25,NEWS26,NEWS27,NEWS28,NEWS29,NEWS30,NEWS31,NEWS32],INTRO=[3,4,5,6,7,9];
+  const N=[,,NEWS,NEWS3,NEWS4,NEWS5,NEWS6,NEWS7,NEWS8,NEWS9,NEWS10,NEWS11,NEWS12,NEWS13,NEWS14,NEWS15,NEWS16,NEWS17,NEWS18,NEWS19,NEWS20,NEWS21,NEWS22,NEWS23,NEWS24,NEWS25,NEWS26,NEWS27,NEWS28,NEWS29,NEWS30,NEWS31,NEWS32,NEWS33],INTRO=[3,4,5,6,7,9];
   let L=[];for(let i=Math.max(2,lv+1);i<=TUT_V;i++)L=L.concat(L.length&&INTRO.includes(i)?N[i].slice(1):N[i]);
   if(lv<1||L.length>TUT.length)return lv<1?TUT:[[null,'O app mudou bastante','Um tour rápido de como ele está hoje.']].concat(TUT.slice(1));
   return L}
@@ -2312,6 +2316,7 @@ async function dayFix(){
     keepLocalBackup(JSON.parse(JSON.stringify(S)),'antes do reparo do dia');
     const old=cur.name;S.days[day]=JSON.parse(JSON.stringify(got));(S.days[day].ex||[]).forEach(e=>{(e.done=[],e.dk=[])});delete S.days[day].t0;
     if(S.tmpDay&&S.tmpDay.day===day)delete S.tmpDay;
+    if(S.swapT&&S.swapT.day===day)delete S.swapT;
     change();
     await db.doc('data/users/'+me+'/fixlog').set({at:Date.now(),ok:true,from,old,now:got.name});
     await db.doc('data/users/'+me+'/fix').delete();
@@ -2457,9 +2462,49 @@ const DNF=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 function exAct(a,i){const b=document.createElement('button');b.dataset.a=a;b.dataset.i=i;b.hidden=true;$('main').appendChild(b);b.click();b.remove()}
 function moreSheet(i){const e=S.days[cur].ex[i],n=S.days[cur].ex.length;
   sheet(`<h2>${esc(e.name)}</h2>${i>0?'<button class="setl" data-o="up"><span>Subir na lista</span><small>↑</small></button>':''}${i<n-1?'<button class="setl" data-o="down"><span>Descer na lista</span><small>↓</small></button>':''}
+  ${e.tmp?`<button class="setl" data-o="swapback"><span>Voltar pro ${esc(swapOrigName(e.id)||'exercício de antes')}</span><small>↺</small></button>`:tab==='hoje'&&!tmpToday()?'<button class="setl" data-o="swaptmp"><span>Trocar só hoje</span><small>›</small></button>':''}
   <button class="setl" data-o="move"><span>Mover pra outro dia</span><small>›</small></button><button class="setl del" data-o="del"><span>Excluir exercício</span><small>›</small></button>
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
-  $('sheet').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=b.dataset.o;closeSheet();setTimeout(()=>exAct(o,i),0)})}
+  $('sheet').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=b.dataset.o;closeSheet();
+    if(o==='swaptmp')return setTimeout(()=>swapSheet(i),0);
+    if(o==='swapback'){swapBack(e.id);change();toast('Voltou o exercício de antes');return}
+    setTimeout(()=>exAct(o,i),0)})}
+/* ===== trocar exercício só hoje: o exercício do plano fica guardado em S.swapT e volta sozinho depois que você finaliza (ou no dia seguinte) ===== */
+const tmpToday=()=>!!(S.tmpDay&&S.tmpDay.date===dkey(Date.now())&&S.tmpDay.day===cur);
+const swapOrigName=id=>{const r=S.swapT&&S.swapT.L.find(x=>x.id===id);return r?r.o.name:''};
+function swapSheet(i){const e=S.days[cur].ex[i];if(!e)return;
+  sheet(`<h2>Trocar só hoje</h2><div class="sub">No lugar de <b>${esc(e.name)}</b>. Amanhã o seu treino volta igual.</div>
+  <form id="swf" style="margin-top:10px"><input name="name" required placeholder="Ex: Supino com halter" autocomplete="off" autocorrect="off" spellcheck="false"><div id="exsug" class="exsug"></div>
+  <div class="row" style="margin-top:12px"><button type="button" id="cn">Cancelar</button><button class="pri" type="submit">Trocar</button></div></form>`);
+  const inp=$('swf').elements.name,box=$('exsug');
+  inp.addEventListener('input',()=>{const v=inp.value.trim(),L=v.length>=2?exSearch(v).filter(x=>norm(x)!==norm(v)):[];box.innerHTML=L.map(x=>`<button type="button" data-sg="${esc(x)}">${esc(x)}</button>`).join('');
+    box.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{inp.value=b.dataset.sg;box.innerHTML=''})});
+  $('swf').onsubmit=ev=>{ev.preventDefault();const nm=inp.value.trim().slice(0,60);if(!nm)return;closeSheet();swapToday(i,{name:nm})};
+  setTimeout(()=>inp.focus(),50)}
+function swapToday(i,o){
+  const day=cur,today=dkey(Date.now()),d=S.days[day],x=d.ex[i];if(!x)return;
+  if(S.swapT&&(S.swapT.date!==today||S.swapT.day!==day))swapRestore(true);
+  if(!S.swapT)S.swapT={date:today,day,L:[]};
+  const prev=S.swapT.L.find(r=>r.id===x.id),orig=prev?prev.o:JSON.parse(JSON.stringify(Object.assign({},x,{done:[],dk:[]})));
+  if(norm(o.name).trim()===norm(orig.name).trim()){swapBack(x.id);change();toast('Voltou o exercício de antes');return}
+  /* mesmo nome de um exercício de outro dia = mesmo id, pra evolução e recorde continuarem juntos */
+  const k=norm(o.name).trim(),here=new Set(d.ex.map(e=>e.id));let id=null;
+  S.days.forEach(dd=>(dd.ex||[]).forEach(e=>{if(!id&&!here.has(e.id)&&norm(e.name).trim()===k)id=e.id}));
+  const kg='kg' in o?o.kg:(tplKg(o.name)||0);
+  const n=Object.assign({},orig,{note:'',up:0},o,{id:id||uid(),kg,done:[],dk:[],tmp:1});delete n.nextKg;
+  n.done.length=0;d.ex[i]=n;
+  S.swapT.L=S.swapT.L.filter(r=>r.id!==x.id).concat([{id:n.id,o:orig,pos:i}]);
+  if(open===x.id)open=n.id;change();toast('Trocado só hoje. Depois que finalizar, volta o '+orig.name+'.',3500);
+  const mm=musclesOf(n.name);if(!Object.keys(mm).length)aiParts(n.name)}
+function swapBack(id){const T=S.swapT;if(!T)return;const r=T.L.find(x=>x.id===id),d=S.days[T.day];if(!r||!d)return;
+  const k=d.ex.findIndex(e=>e.id===id&&e.tmp);if(k>=0)d.ex[k]=r.o;T.L=T.L.filter(x=>x!==r);if(!T.L.length)delete S.swapT}
+function swapRestore(force){
+  const T=S.swapT;if(!T)return;const d=S.days[T.day];
+  if(!force){if(!T.fin&&T.date===dkey(Date.now()))return;if(d&&d.t0&&Date.now()-d.t0<4*3600e3)return}
+  if(d&&Array.isArray(d.ex)&&T.L.some(r=>d.ex.some(e=>e.id===r.id&&e.tmp)))
+    T.L.slice().sort((a,b)=>a.pos-b.pos).forEach(r=>{const o=Object.assign(r.o,{done:[],dk:[]}),k=d.ex.findIndex(e=>e.id===r.id&&e.tmp);
+      if(k>=0)d.ex[k]=o;else if(!d.ex.some(e=>e.id===o.id))d.ex.splice(Math.min(r.pos,d.ex.length),0,o)});
+  delete S.swapT;S.mod=Date.now();daySig=sigDays(S.days);S.dmod=Date.now();save()}
 function todayStart(){
   setTimeout(pushProfile,1500);
   {const d=S.days[cur];if(!d.t0&&!trainedToday())setTimeout(()=>{if(S.days[cur].t0||X)mtNotify('live',[],{n:d.name||''})},2500)}
@@ -2542,7 +2587,17 @@ function exSheet(i){
   $('f').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target);
     const o={name:f.get('name').trim()||'Exercício',kg:parseFloat(String(f.get('kg')).replace(',','.'))||0,sets:Math.min(12,Math.max(1,parseInt(f.get('sets'))||3)),reps:f.get('reps').trim()||'12',rest:Math.max(0,parseInt(f.get('rest'))||0),note:f.get('note').trim(),drop:parseInt(f.get('drop'))||0,dropPct:Math.min(50,Math.max(5,parseInt(f.get('dropPct'))||20)),link:!!f.get('link'),up:Math.max(0,parseFloat(String(f.get('up')||'').replace(',','.'))||0)};
     if(i==null){const n={id:uid(),done:[],...o};S.days[cur].ex.push(n);open=n.id;toast('Exercício incluído')}
-    else{const x=S.days[cur].ex[i];Object.assign(x,o);x.done.length=Math.min(x.done.length,o.sets);toast('Salvo')}
+    else{const x=S.days[cur].ex[i];
+      if(tab==='hoje'&&!x.tmp&&!tmpToday()&&norm(o.name).trim()!==norm(x.name).trim()){closeSheet();
+        sheet(`<h2>Trocar só hoje ou sempre?</h2><div class="sub"><b>${esc(x.name)}</b> → <b>${esc(o.name)}</b></div>
+        <button class="setl" id="swH"><span>Só hoje<br><small style="color:var(--mut)">Depois que finalizar, volta o ${esc(x.name)}</small></span><small>›</small></button>
+        <button class="setl" id="swS"><span>Sempre<br><small style="color:var(--mut)">Muda no treino de ${DNF[cur]}</small></span><small>›</small></button>
+        <div class="row" style="margin-top:14px"><button id="cn" class="sec">Cancelar</button></div>`);
+        $('swH').onclick=()=>{closeSheet();if(o.kg===x.kg){const t=tplKg(o.name);if(t)o.kg=t}swapToday(i,o)};
+        $('swS').onclick=()=>{Object.assign(x,o);x.done.length=Math.min(x.done.length,o.sets);closeSheet();change();toast('Salvo');
+          const mm=musclesOf(o.name);if(Object.keys(mm).length)setTimeout(()=>toast('Trabalha: '+partsTxt(mm),3500),1200);else aiParts(o.name)};
+        return}
+      Object.assign(x,o);x.done.length=Math.min(x.done.length,o.sets);toast('Salvo')}
     closeSheet();change();
     const mm=musclesOf(o.name);if(Object.keys(mm).length)setTimeout(()=>toast('Trabalha: '+partsTxt(mm),3500),1200);else aiParts(o.name)};
   setTimeout(()=>{const _e=$('f');if(_e)_e.elements.name.focus()},50);
@@ -4185,7 +4240,7 @@ function mergeState(L,Rm){
   let w;const da=A.dmod||0,db_=B.dmod||0;
   if(da!==db_)w=da>db_?A:B;else{const sa=isSample(A.days),sb=isSample(B.days);w=sa&&!sb?B:sb&&!sa?A:richness(A)>richness(B)?A:B}
   const out=JSON.parse(JSON.stringify(B));
-  out.days=w.days;if(w.tmpDay)out.tmpDay=w.tmpDay;else delete out.tmpDay;out.dmod=Math.max(da,db_);if(w.prevDays)out.prevDays=w.prevDays;else delete out.prevDays;
+  out.days=w.days;if(w.tmpDay)out.tmpDay=w.tmpDay;else delete out.tmpDay;if(w.swapT)out.swapT=w.swapT;else delete out.swapT;out.dmod=Math.max(da,db_);if(w.prevDays)out.prevDays=w.prevDays;else delete out.prevDays;
   const newer=(A.mod||0)>(B.mod||0)?A:B,older=newer===A?B:A;
   out.cfg=Object.assign({},older.cfg||{},newer.cfg||{});out.cfg.code=(B.cfg&&B.cfg.code)||(A.cfg&&A.cfg.code);out.cfg.nickOk=!!((A.cfg||{}).nickOk||(B.cfg||{}).nickOk);
   {const ba=(A.cfg||{}).blk||{},bb=(B.cfg||{}).blk||{},bk={};new Set([...Object.keys(ba),...Object.keys(bb)]).forEach(k=>{const x=ba[k],y=bb[k];bk[k]=x&&y?((+x.at||0)>(+y.at||0)?x:y):(x||y)});out.cfg.blk=bk}
