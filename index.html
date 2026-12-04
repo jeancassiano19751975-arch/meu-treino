@@ -935,7 +935,7 @@ function renderPerfil(){
   ${first?`<div class="hist" style="margin-top:4px">Treinando desde ${new Date(first).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</div>`:''}
   <div class="pfk"><div><b>${S.log.length}</b>treinos</div><div><b>${sk}</b>${sk===1?'semana seguida':'semanas seguidas'}</div><div><b>${achN}</b>conquistas</div></div></div>
   <div class="card"><div class="patc"><div class="ins">${insignia(pt.i)}</div><div style="flex:1"><div class="sub">Sua patente</div><div class="patn">${pt.n}</div><div class="sub"><b style="color:var(--ink)">${sc.pts} pts</b>${nx?` · faltam ${nx[0]-sc.pts} pra ${nx[1]}`:' · patente máxima'}</div>${nx?`<div class="mbar"><i style="width:${(sc.pts-PAT[pt.i][0])/(nx[0]-PAT[pt.i][0])*100}%"></i></div>`:''}</div></div>
-  <details style="margin-top:10px"><summary class="sub" style="cursor:pointer">Como ganhar pontos</summary><div class="hist" style="margin-top:6px">+10 por dia de academia (1 treino finalizado por dia)<br>+5 se você avisou o horário com 2h de antecedência e começou até 20 min antes ou depois<br>+15 na semana com 3 ou mais dias · +30 com 5 ou mais<br>Liga do mês na guilda: ouro +40, prata +20, bronze +10 (vale a melhor guilda do mês, com pelo menos 2 pessoas treinando)<br>Patentes: ${PAT.map(p=>p[1]+' '+p[0]).join(' · ')}</div></details><button class="sec" data-a="ptsx" style="margin-top:10px;width:100%">Ver de onde vieram meus pontos</button></div>
+  <details style="margin-top:10px"><summary class="sub" style="cursor:pointer">Como ganhar pontos</summary><div class="hist" style="margin-top:6px">+10 por dia de academia (1 treino finalizado por dia, com pelo menos 20 min)<br>+5 se você avisou o horário com 2h de antecedência e começou até 20 min antes ou depois<br>+15 na semana com 3 ou mais dias · +30 com 5 ou mais<br>Liga do mês na guilda: ouro +40, prata +20, bronze +10 (vale a melhor guilda do mês, com pelo menos 2 pessoas treinando)<br>Patentes: ${PAT.map(p=>p[1]+' '+p[0]).join(' · ')}</div></details><button class="sec" data-a="ptsx" style="margin-top:10px;width:100%">Ver de onde vieram meus pontos</button></div>
   <div class="card"><h3>${ic('trophy',18,'il')} Classificação</h3>${L.length>1?`<div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${pos('pts')}º</b>de ${L.length} em pontos</div><div><b>${pos('mes')}º</b>de ${L.length} em dias no mês</div></div><button class="ghost" data-a="pfrank" style="margin-top:6px;padding-left:0">Ver ranking completo ›</button>`:'<div class="hist">Adicione amigos pelo código pra aparecer no ranking.</div>'}</div>`;
   h+=`<h2 style="margin:22px 2px 10px">Evolução</h2>`+evoHTML('',false);
   if(spOk(S.cfg.song))h+=`<div class="card"><h3>${ic('music',18,'il')} Música do treino</h3>${spEmbed(S.cfg.song,80)}</div>`;
@@ -1250,10 +1250,13 @@ const NEWS34=[
   [null,'Cardio por tempo','Esteira, bike, escada e outros cardios agora contam minutos em vez de séries. Toque em "Feito" e ajuste o tempo. No Editar dá pra marcar ou desmarcar "Cardio".'],
   ['#meAv','De onde vieram seus pontos','Na bolinha (seu perfil), toque em "Ver de onde vieram meus pontos" pra ver a conta e os últimos pontos que você ganhou.']
 ];
-const TUT_V=34;
+const NEWS35=[
+  [null,'Mínimo de 20 min','Pra contar o dia e os pontos, o treino precisa durar pelo menos 20 minutos (do início até Finalizar). Os treinos antigos continuam valendo.']
+];
+const TUT_V=35;
 /* aulinha: quem é novo (ou está muito atrasado) vê só o tour curto do app atual; quem já usa vê só o que mudou desde a última vez */
 function tutList(lv){
-  const N=[,,NEWS,NEWS3,NEWS4,NEWS5,NEWS6,NEWS7,NEWS8,NEWS9,NEWS10,NEWS11,NEWS12,NEWS13,NEWS14,NEWS15,NEWS16,NEWS17,NEWS18,NEWS19,NEWS20,NEWS21,NEWS22,NEWS23,NEWS24,NEWS25,NEWS26,NEWS27,NEWS28,NEWS29,NEWS30,NEWS31,NEWS32,NEWS33,NEWS34],INTRO=[3,4,5,6,7,9];
+  const N=[,,NEWS,NEWS3,NEWS4,NEWS5,NEWS6,NEWS7,NEWS8,NEWS9,NEWS10,NEWS11,NEWS12,NEWS13,NEWS14,NEWS15,NEWS16,NEWS17,NEWS18,NEWS19,NEWS20,NEWS21,NEWS22,NEWS23,NEWS24,NEWS25,NEWS26,NEWS27,NEWS28,NEWS29,NEWS30,NEWS31,NEWS32,NEWS33,NEWS34,NEWS35],INTRO=[3,4,5,6,7,9];
   let L=[];for(let i=Math.max(2,lv+1);i<=TUT_V;i++)L=L.concat(L.length&&INTRO.includes(i)?N[i].slice(1):N[i]);
   if(lv<1||L.length>TUT.length)return lv<1?TUT:[[null,'O app mudou bastante','Um tour rápido de como ele está hoje.']].concat(TUT.slice(1));
   return L}
@@ -2723,6 +2726,8 @@ $('addEx').onclick=()=>exSheet(null);$('addEx').style.display='none';
 $('finish').onclick=()=>{
   if(S.cfg.mode==='opt')return startSess();
   if(!S.days[cur].ex.some(doneN)){toast('Marque pelo menos uma série antes');return}
+  const t0=S.days[cur].t0,m=t0?Math.round((Date.now()-t0)/60000)+1:0;
+  if(m>0&&m<MIN_T)return confirmSheet(`Seu treino teve só ${m} min. Pra contar o dia e os pontos precisa de pelo menos ${MIN_T} min. Finalizar mesmo assim?`,finishNow,'Finalizar mesmo assim');
   confirmSheet('Finalizar o treino de hoje?',finishNow,'Finalizar');
 };
 function finishNow(){const t0=S.days[cur].t0,prs=logWorkout(cur,t0?Math.round((Date.now()-t0)/60000)+1:0);sel=null;change();doneSheet(prs)}
@@ -3050,7 +3055,7 @@ async function initSocial(){
 let rkMode='pts',ext={},seenPlans=null;
 const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const kts=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getTime()};
-const myLogs=()=>S.log;
+const myLogs=()=>S.log.filter(countsDay);
 /* calendário de calor: as últimas 52 semanas, cada quadradinho é um dia (mais forte = mais séries) */
 function yearHeat(){const sets={};S.log.forEach(l=>{const k=dkey(lDay(l));sets[k]=(sets[k]||0)+(l.sets||1)});
   const end=wStart(Date.now())+6*DAY,start=end-(52*7+6)*DAY;let cols='',n=0,months='',lastM=-1;
@@ -3061,7 +3066,10 @@ function yearHeat(){const sets={};S.log.forEach(l=>{const k=dkey(lDay(l));sets[k
   <div class="heatl"><span>menos</span><i class="hm0"></i><i class="hm1"></i><i class="hm2"></i><i class="hm3"></i><span>mais</span></div></div>`}
 /* grupo principal do exercício (o com mais peso) */
 const exGroupC={};function exGroup(name){if(name in exGroupC)return exGroupC[name];const m=musclesOf(name),g={};Object.keys(m).forEach(k=>{if(MP[k])g[MP[k].g]=(g[MP[k].g]||0)+m[k]});const top=Object.keys(g).sort((a,b)=>g[b]-g[a])[0];const r=top?(MGROUPS.find(x=>x[0]===top)||['',''])[1]:'';exGroupC[name]=r;return r}
-const myDatesArr=()=>[...new Set(S.log.map(l=>dkey(lDay(l))))].sort();
+/* treino conta o dia (pontos, desafios, liga, ranking) se durou pelo menos 20 min; vale pros treinos a partir de MIN_V (os antigos continuam contando) */
+const MIN_V=1796353200000,MIN_T=20;
+const countsDay=l=>!(l.d>=MIN_V&&l.min>0&&l.min<MIN_T);
+const myDatesArr=()=>[...new Set(S.log.filter(countsDay).map(l=>dkey(lDay(l))))].sort();
 const todayPlan=()=>S.plans.find(p=>p.date===dkey(Date.now()))||null;
 const trainedToday=()=>S.log.some(l=>dkey(lDay(l))===dkey(Date.now()));
 /* pontualidade: avisar com 2h de antecedência e começar até 20 min antes/depois (regra nova vale pros avisos feitos a partir de PUNC_V2) */
@@ -3090,7 +3098,7 @@ function ptsSheet(){
   if(sc.lg)E.push({t:0,txt:'Liga do mês na guilda (medalhas)',p:sc.lg});
   E.sort((a,b)=>b.t-a.t);const np=pd.size,fd=k=>new Date(k).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
   const ln=(a,b)=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${a}</span><b>${b}</b></div>`;
-  sheet(`<h2>Seus ${sc.pts} pontos</h2><div class="sub" style="margin-bottom:8px">O dia conta pelo dia em que você começou o treino.</div>
+  sheet(`<h2>Seus ${sc.pts} pontos</h2><div class="sub" style="margin-bottom:8px">O dia conta pelo dia em que você começou o treino, se ele durou pelo menos ${MIN_T} min.</div>
   ${ln(dates.length+(dates.length===1?' dia':' dias')+' de treino × 10',dates.length*10)}${ln(np+(np===1?' dia':' dias')+' no horário avisado × 5',np*5)}${ln(w3+(w3===1?' semana':' semanas')+' com 3 ou 4 dias × 15',w3*15)}${ln(w5+(w5===1?' semana':' semanas')+' com 5 dias ou mais × 30',w5*30)}${ln('Liga do mês na guilda',sc.lg||0)}
   <h3 style="margin:16px 0 4px">Últimos pontos</h3>
   ${E.length?E.slice(0,30).map(x=>`<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span>${esc(x.txt)}<br><small style="color:var(--mut)">${x.t?(x.wk?'semana de '+fmtD(x.wk):fd(x.t-1)):'total'}${x.sub?' · '+x.sub:''}</small></span><b style="color:var(--acc)">+${x.p}</b></div>`).join(''):'<div class="hist">Ainda sem pontos. Finalize um treino pra ganhar os primeiros 10.</div>'}

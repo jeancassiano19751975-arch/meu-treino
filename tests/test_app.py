@@ -188,7 +188,7 @@ def test_aulinha_curta_pra_quem_e_novo(app):
     pg = app
     assert pg.evaluate("__t.tutList(0).length") <= 13
     assert pg.evaluate("__t.tutList(10)[0][1]") == "O app mudou bastante"
-    assert pg.evaluate("__t.tutList(33).length") == 3
+    assert pg.evaluate("__t.tutList(34).length") == 1
     pg.evaluate("localStorage.setItem('mt-tut','0');__t.S.cfg.tut=0;__t.maybeTut()")
     pg.wait_for_selector("#tut.on", timeout=8000)
     vistos = []
@@ -275,3 +275,14 @@ def test_cardio_conta_tempo(app):
     pg.eval_on_selector('button[data-a="rep"][data-n="30"]', 'e=>e.click()'); pg.wait_for_timeout(200)
     assert "✓ 30 min" in pg.inner_text("main")
     assert not pg.erros
+
+
+def test_treino_curto_nao_conta_o_dia(app):
+    """Treino com menos de 20 min (a partir da regra nova) não conta dia nem pontos; os antigos continuam valendo."""
+    pg = app
+    r = pg.evaluate("""()=>{const S=__t.S,n=Date.now(),velho=new Date(2026,9,10,10).getTime();
+      S.log=[{d:n-3*86400e3,st:n-3*86400e3-12*6e4,day:1,name:'A',n:1,sets:1,vol:0,min:12},
+             {d:n-2*86400e3,st:n-2*86400e3-40*6e4,day:2,name:'B',n:1,sets:9,vol:0,min:40},
+             {d:velho,st:velho-5*6e4,day:3,name:'C',n:1,sets:1,vol:0,min:5}];
+      return __t.myDatesArr().length}""")
+    assert r == 2
