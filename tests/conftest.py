@@ -8,7 +8,7 @@ FIM = "  setTimeout(maybeTut,1500);\n})();\n}\n</script>"
 GANCHO = ("window.__t={get S(){return S},set S(v){S=v},mergeState,render,renderCorpo,"
           "setTab:v=>{tab=v},setSub:v=>{corpoSub=v},setOpen:v=>{open=v},setMe:v=>{me=v},"
           "sheet,closeSheet,lockSheet,foodSheet,fEdit,fDay,dobGord,previsao,blkOn,msgHTML,"
-          "setKg,exVol,logWorkout,labFlag,ideiaSheet,wlProcess,maybeTut,tutList,swapToday,swapRestore,swapBack,hojeDay};\n")
+          "setKg,exVol,logWorkout,labFlag,ideiaSheet,wlProcess,maybeTut,tutList,swapToday,swapRestore,swapBack,hojeDay,myDatesArr,ptsSheet,isCardio};\n")
 
 
 @pytest.fixture(scope="session")
@@ -49,5 +49,7 @@ def app(site, browser):
     pg.goto(site + "/?app=1")
     pg.wait_for_function("window.__t&&window.__t.S")
     pg.evaluate("document.documentElement.classList.remove('mt-land');document.documentElement.classList.add('mt-app','mt-in')")
+    # sem login nos testes: a tela de entrar às vezes aparece depois e cobre os botões
+    pg.add_style_tag(content="#login{display:none!important}")
     yield pg
     ctx.close()

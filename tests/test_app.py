@@ -188,7 +188,7 @@ def test_aulinha_curta_pra_quem_e_novo(app):
     pg = app
     assert pg.evaluate("__t.tutList(0).length") <= 13
     assert pg.evaluate("__t.tutList(10)[0][1]") == "O app mudou bastante"
-    assert pg.evaluate("__t.tutList(32).length") == 1
+    assert pg.evaluate("__t.tutList(33).length") == 3
     pg.evaluate("localStorage.setItem('mt-tut','0');__t.S.cfg.tut=0;__t.maybeTut()")
     pg.wait_for_selector("#tut.on", timeout=8000)
     vistos = []
@@ -242,9 +242,36 @@ def test_trocar_treino_de_hoje_nao_volta_sozinho(app):
     # pelo menu "trocar": escolhe, recarrega a página e continua no escolhido
     pg.evaluate("__t.setTab('hoje');__t.render()")
     o = r["o"]
-    pg.click('a[data-a="troca"]'); pg.click(f'[data-hd="{o}"]'); pg.wait_for_timeout(300)
+    pg.eval_on_selector('a[data-a="troca"]', 'e=>e.click()'); pg.eval_on_selector(f'[data-hd="{o}"]', 'e=>e.click()'); pg.wait_for_timeout(300)
     nome = pg.evaluate(f"__t.S.days[{o}].name")
     pg.reload(); pg.wait_for_function("window.__t&&window.__t.S")
     pg.evaluate("document.documentElement.classList.add('mt-app','mt-in');__t.setTab('hoje');__t.render()")
     assert pg.evaluate("__t.hojeDay()") == o
     assert nome in pg.inner_text('.tcard')
+
+
+def test_dia_conta_pelo_inicio_do_treino(app):
+    """Começou 23h e finalizou depois da meia-noite: o dia é o do começo (não some um dia)."""
+    pg = app
+    r = pg.evaluate("""()=>{const S=__t.S,q=new Date(2026,10,25,23,10).getTime(),fim=new Date(2026,10,26,0,40).getTime(),dia2=new Date(2026,10,26,22,0).getTime();
+      S.log=[{d:fim,st:q,day:3,name:'A',n:1,sets:3,vol:0,min:90},{d:dia2,st:dia2-3600e3,day:4,name:'B',n:1,sets:3,vol:0,min:60},{d:new Date(2026,10,20,10).getTime(),day:5,name:'C',n:1,sets:1,vol:0,min:0}];
+      return __t.myDatesArr()}""")
+    assert r == ["2026-11-20", "2026-11-25", "2026-11-26"]
+    pg.evaluate("__t.ptsSheet()")
+    assert "dias de treino × 10" in pg.inner_text("#sheet")
+    assert not pg.erros
+
+
+def test_cardio_conta_tempo(app):
+    pg = app
+    r = pg.evaluate("""()=>{const t=new Date().getDay(),S=__t.S;
+      S.days[t].ex=[{id:'c1',name:'Esteira',sets:3,reps:'25 min',kg:0,rest:60,note:'',done:[],link:false,drop:0,dropPct:20},
+                    {id:'c2',name:'Caminhada lateral com elástico',sets:3,reps:'12',kg:0,rest:60,note:'',done:[],link:false,drop:0,dropPct:20}];
+      __t.setTab('hoje');__t.setOpen('c1');__t.render();return [__t.isCardio(S.days[t].ex[0]),__t.isCardio(S.days[t].ex[1])]}""")
+    assert r == [True, False]
+    assert "25 min de cardio" in pg.inner_text("main")
+    pg.eval_on_selector('.set.setc', 'e=>e.click()'); pg.wait_for_timeout(200)
+    assert "Quanto tempo você fez?" in pg.inner_text("main")
+    pg.eval_on_selector('button[data-a="rep"][data-n="30"]', 'e=>e.click()'); pg.wait_for_timeout(200)
+    assert "✓ 30 min" in pg.inner_text("main")
+    assert not pg.erros
