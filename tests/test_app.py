@@ -227,3 +227,24 @@ def test_trocar_exercicio_so_hoje_e_depois_volta(app):
       return [a,b,S.days[t].ex[1].name,!!S.swapT]}""")
     assert r2 == ["Voador", "Crucifixo", "Crucifixo", False]
     assert not pg.erros
+
+
+def test_trocar_treino_de_hoje_nao_volta_sozinho(app):
+    """O treino escolhido no "trocar" do Hoje fica salvo (sobrevive a recarregar o app) e vale só no dia."""
+    pg = app
+    r = pg.evaluate("""()=>{const t=new Date().getDay(),o=(t+2)%7,S=__t.S;S.days[o].ex=[{id:'z1',name:'Remada',sets:3,reps:'10',kg:40,rest:60,note:'',done:[],link:false,drop:0,dropPct:20}];
+      S.cfg.hj={d:new Date().toISOString().slice(0,10),i:o};
+      S.cfg.hj={d:'2000-01-01',i:o};const b=__t.hojeDay();
+      delete S.cfg.hj;S.days[o].t0=Date.now()-600e3;const c=__t.hojeDay();delete S.days[o].t0;
+      return {o,t,b,c}}""")
+    assert r["b"] == r["t"]          # outro dia: volta pro treino do dia
+    assert r["c"] == r["o"]          # treino começado em outro dia continua aparecendo
+    # pelo menu "trocar": escolhe, recarrega a página e continua no escolhido
+    pg.evaluate("__t.setTab('hoje');__t.render()")
+    o = r["o"]
+    pg.click('a[data-a="troca"]'); pg.click(f'[data-hd="{o}"]'); pg.wait_for_timeout(300)
+    nome = pg.evaluate(f"__t.S.days[{o}].name")
+    pg.reload(); pg.wait_for_function("window.__t&&window.__t.S")
+    pg.evaluate("document.documentElement.classList.add('mt-app','mt-in');__t.setTab('hoje');__t.render()")
+    assert pg.evaluate("__t.hojeDay()") == o
+    assert nome in pg.inner_text('.tcard')

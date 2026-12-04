@@ -938,7 +938,7 @@ function render(){
   tmpRestore();swapRestore();
   if(lastTab!==null&&tab!==lastTab){if(!goingBack){tabStack.push(lastTab);if(tabStack.length>20)tabStack.shift()}}goingBack=false;lastTab=tab;
   $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab||b.dataset.t==='galera'&&(tab==='amigos'||tab==='guilda')));if(tab==='amigos'||tab==='guilda')S.cfg.gal=tab;
-  if(tab==='hoje'){const td=new Date().getDay();cur=hojeCur!=null&&hojeDate===dkey(Date.now())?hojeCur:td}
+  if(tab==='hoje')cur=hojeDay();
   $('trHead').style.display=tab==='treino'?'':'none';
   {const dd=S.days[cur];$('bar').style.display=(tab==='treino'||tab==='hoje')&&S.cfg.mode!=='opt'&&dd.ex.length&&(dd.t0||dd.ex.some(doneN))?'':'none'}
   $('week').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
@@ -2377,7 +2377,7 @@ function useFriendWorkout(w,from,o){
     keepLocalBackup(S,'antes do treino do amigo');
     S.days[t]=Object.assign({},orig,{name:(o.name||((w.n||'Treino')+' · '+from)).slice(0,50),ex,t0:0});delete S.days[t].t0;
     S.tmpDay={date:today,day:t,orig,from:String(from).slice(0,30),lbl:String(lbl).slice(0,60),g:o.g||''};if(o.done)o.done();
-    if(DM.cur)dmClose();hojeCur=null;tab='hoje';change();window.scrollTo(0,0);toast('Hoje é o treino '+lbl+'. Quando finalizar, o seu volta.',3500)
+    if(DM.cur)dmClose();delete S.cfg.hj;tab='hoje';change();window.scrollTo(0,0);toast('Hoje é o treino '+lbl+'. Quando finalizar, o seu volta.',3500)
   },'Usar só hoje');
 }
 function tmpRestore(force){
@@ -2454,10 +2454,12 @@ function todayCard(){
   const sets=ex.reduce((a,e)=>a+e.sets,0),est=S.cfg.mode==='opt'?S.cfg.target:Math.round(ex.reduce((a,e)=>a+e.sets*(45+(+e.rest||60)),0)/60+ex.length*1.5);
   return `<div class="tcard"><div class="tl"><small>TREINO DE HOJE</small><b>${esc(d.name)}</b><span>${ex.length} exercícios · ${sets} séries · ~${est} min</span></div><button class="pri" data-a="today">Começar</button></div>`;
 }
-let hojeCur=null,hojeDate='';
+/* treino escolhido no "trocar" do Hoje: fica salvo (S.cfg.hj) pra não voltar sozinho quando o celular fecha ou recarrega o app */
+function hojeDay(){const td=new Date().getDay(),h=S.cfg.hj;if(h&&h.d===dkey(Date.now())&&S.days[h.i])return h.i;
+  const k=S.days.findIndex((x,i)=>i!==td&&x&&x.t0&&Date.now()-x.t0<4*3600e3);return k>=0?k:td}
 function trocaHoje(){const t=new Date().getDay(),o=[1,2,3,4,5,6,0].filter(i=>S.days[i].ex.length);
   sheet(`<h2>Qual treino você vai fazer hoje?</h2><div class="sub">Só muda o treino de hoje. A semana continua igual.</div>${o.map(i=>`<button class="setl" data-hd="${i}"><span>${esc(S.days[i].name)}<br><small style="color:var(--mut)">${DNF[i]}${i===t?' · treino de hoje':''} · ${S.days[i].ex.length} exercícios</small></span><small>${i===cur?'✓':'›'}</small></button>`).join('')}<div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
-  $('sheet').querySelectorAll('[data-hd]').forEach(b=>b.onclick=()=>{hojeCur=+b.dataset.hd;hojeDate=dkey(Date.now());open=null;closeSheet();render()})}
+  $('sheet').querySelectorAll('[data-hd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.hd;if(i===new Date().getDay())delete S.cfg.hj;else S.cfg.hj={d:dkey(Date.now()),i};open=null;closeSheet();change()})}
 const DNF=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 function exAct(a,i){const b=document.createElement('button');b.dataset.a=a;b.dataset.i=i;b.hidden=true;$('main').appendChild(b);b.click();b.remove()}
 function moreSheet(i){const e=S.days[cur].ex[i],n=S.days[cur].ex.length;
@@ -3868,7 +3870,7 @@ async function geoCheck(manual){
   geoBusy=false;
 }
 function geoArrived(){
-  const i=hojeCur!=null&&hojeDate===dkey(Date.now())?hojeCur:new Date().getDay(),d=S.days[i];
+  const i=hojeDay(),d=S.days[i];
   if(X||trainedToday()||$('ov').classList.contains('on')||!d||!d.ex.length||d.t0){toast('Check-in na academia feito',2500);return}
   tab='hoje';open=null;render();window.scrollTo(0,0);
   sheet(`<h2>Chegou na academia</h2><div class="sub">Check-in feito. Hoje é <b>${esc(d.name||'treino')}</b>. Bora começar?</div><div class="row" style="margin-top:14px"><button id="cn" class="sec">Agora não</button><button id="gyGo" class="pri">Começar treino</button></div>`);
