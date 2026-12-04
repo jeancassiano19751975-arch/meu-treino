@@ -935,7 +935,7 @@ function renderPerfil(){
   ${first?`<div class="hist" style="margin-top:4px">Treinando desde ${new Date(first).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</div>`:''}
   <div class="pfk"><div><b>${S.log.length}</b>treinos</div><div><b>${sk}</b>${sk===1?'semana seguida':'semanas seguidas'}</div><div><b>${achN}</b>conquistas</div></div></div>
   <div class="card"><div class="patc"><div class="ins">${insignia(pt.i)}</div><div style="flex:1"><div class="sub">Sua patente</div><div class="patn">${pt.n}</div><div class="sub"><b style="color:var(--ink)">${sc.pts} pts</b>${nx?` · faltam ${nx[0]-sc.pts} pra ${nx[1]}`:' · patente máxima'}</div>${nx?`<div class="mbar"><i style="width:${(sc.pts-PAT[pt.i][0])/(nx[0]-PAT[pt.i][0])*100}%"></i></div>`:''}</div></div>
-  <details style="margin-top:10px"><summary class="sub" style="cursor:pointer">Como ganhar pontos</summary><div class="hist" style="margin-top:6px">+10 por dia de academia (1 treino finalizado por dia, com pelo menos 20 min)<br>+5 se você avisou o horário com 2h de antecedência e começou até 20 min antes ou depois<br>+15 na semana com 3 ou mais dias · +30 com 5 ou mais<br>Liga do mês na guilda: ouro +40, prata +20, bronze +10 (vale a melhor guilda do mês, com pelo menos 2 pessoas treinando)<br>Patentes: ${PAT.map(p=>p[1]+' '+p[0]).join(' · ')}</div></details><button class="sec" data-a="ptsx" style="margin-top:10px;width:100%">Ver de onde vieram meus pontos</button></div>
+  <details style="margin-top:10px"><summary class="sub" style="cursor:pointer">Como ganhar pontos</summary><div class="hist" style="margin-top:6px">+10 por dia de academia (1 treino finalizado por dia, com pelo menos 20 min)<br>+20 por semana de Corpo inteiro (todas as partes do boneco pintadas)<br>+5 se você avisou o horário com 2h de antecedência e começou até 20 min antes ou depois<br>+15 na semana com 3 ou mais dias · +30 com 5 ou mais<br>Liga do mês na guilda: ouro +40, prata +20, bronze +10 (vale a melhor guilda do mês, com pelo menos 2 pessoas treinando)<br>Patentes: ${PAT.map(p=>p[1]+' '+p[0]).join(' · ')}</div></details><button class="sec" data-a="ptsx" style="margin-top:10px;width:100%">Ver de onde vieram meus pontos</button></div>
   <div class="card"><h3>${ic('trophy',18,'il')} Classificação</h3>${L.length>1?`<div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${pos('pts')}º</b>de ${L.length} em pontos</div><div><b>${pos('mes')}º</b>de ${L.length} em dias no mês</div></div><button class="ghost" data-a="pfrank" style="margin-top:6px;padding-left:0">Ver ranking completo ›</button>`:'<div class="hist">Adicione amigos pelo código pra aparecer no ranking.</div>'}</div>`;
   h+=`<h2 style="margin:22px 2px 10px">Evolução</h2>`+evoHTML('',false);
   if(spOk(S.cfg.song))h+=`<div class="card"><h3>${ic('music',18,'il')} Música do treino</h3>${spEmbed(S.cfg.song,80)}</div>`;
@@ -1253,10 +1253,13 @@ const NEWS34=[
 const NEWS35=[
   [null,'Mínimo de 20 min','Pra contar o dia e os pontos, o treino precisa durar pelo menos 20 minutos (do início até Finalizar). Os treinos antigos continuam valendo.']
 ];
-const TUT_V=35;
+const NEWS36=[
+  ['[data-t="corpo"]','Desafio Corpo inteiro','Na aba Corpo, pinte todas as partes do boneco na mesma semana (segunda a domingo). Fechou: +20 pontos e conquistas de 1, 4 e 12 semanas. O card mostra o que falta.']
+];
+const TUT_V=36;
 /* aulinha: quem é novo (ou está muito atrasado) vê só o tour curto do app atual; quem já usa vê só o que mudou desde a última vez */
 function tutList(lv){
-  const N=[,,NEWS,NEWS3,NEWS4,NEWS5,NEWS6,NEWS7,NEWS8,NEWS9,NEWS10,NEWS11,NEWS12,NEWS13,NEWS14,NEWS15,NEWS16,NEWS17,NEWS18,NEWS19,NEWS20,NEWS21,NEWS22,NEWS23,NEWS24,NEWS25,NEWS26,NEWS27,NEWS28,NEWS29,NEWS30,NEWS31,NEWS32,NEWS33,NEWS34,NEWS35],INTRO=[3,4,5,6,7,9];
+  const N=[,,NEWS,NEWS3,NEWS4,NEWS5,NEWS6,NEWS7,NEWS8,NEWS9,NEWS10,NEWS11,NEWS12,NEWS13,NEWS14,NEWS15,NEWS16,NEWS17,NEWS18,NEWS19,NEWS20,NEWS21,NEWS22,NEWS23,NEWS24,NEWS25,NEWS26,NEWS27,NEWS28,NEWS29,NEWS30,NEWS31,NEWS32,NEWS33,NEWS34,NEWS35,NEWS36],INTRO=[3,4,5,6,7,9];
   let L=[];for(let i=Math.max(2,lv+1);i<=TUT_V;i++)L=L.concat(L.length&&INTRO.includes(i)?N[i].slice(1):N[i]);
   if(lv<1||L.length>TUT.length)return lv<1?TUT:[[null,'O app mudou bastante','Um tour rápido de como ele está hoje.']].concat(TUT.slice(1));
   return L}
@@ -1415,6 +1418,14 @@ function muscleWeek(wk){
   if(wk>1)Object.keys(out).forEach(k=>{out[k]/=wk;dir[k]/=wk});
   return {out,last,plan,dir,wk};
 }
+/* ===== desafio Corpo inteiro: todas as partes do boneco pintadas na mesma semana (seg–dom). Vale meta, conquista e +20 pts ===== */
+const BODY_PTS=20;let bodyC=null;
+function bodyParts(){const key=Object.keys(S.hist).map(id=>id+(S.hist[id].length)+(S.hist[id].length?S.hist[id][S.hist[id].length-1].d:'')).join()+JSON.stringify(S.mx||{});
+  if(bodyC&&bodyC.key===key)return bodyC.W;const W={};
+  Object.keys(S.hist).forEach(id=>S.hist[id].forEach(h=>{if(!(h.reps||[]).length)return;const w=wStart(h.d),m=musclesOf(h.n||exName(id));(W[w]=W[w]||new Set);Object.keys(m).forEach(k=>{if(MP[k])W[w].add(k)})}));
+  bodyC={key,W};return W}
+const bodyWeeks=()=>{const W=bodyParts(),N=MPARTS.length;return Object.keys(W).map(Number).filter(w=>W[w].size>=N).sort((a,b)=>a-b)};
+function bodyNow(){const W=bodyParts(),h=W[wStart(Date.now())]||new Set();return {n:h.size,tot:MPARTS.length,miss:MPARTS.filter(p=>!h.has(p[0]))}}
 const partLvl=(o,k)=>o.dir[k]>0?mLvl(o.out[k]):Math.min(1,mLvl(o.out[k]));
 const mLvl=v=>v<=0?0:v<3?1:v<6?2:3;
 const mFill=l=>'var(--m'+l+')';
@@ -1444,6 +1455,7 @@ function renderMus(seg){
   <div class="seg" style="margin:6px 0 8px">${[[1,'Esta semana'],[4,'Últimas 4 semanas']].map(o=>`<button data-mr="${o[0]}" class="${musRange===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>
   <div class="sub">${r4?'Média de séries por semana nas últimas 4 semanas. Mostra o que ficou esquecido o mês todo.':'Séries feitas desde segunda.'} Toque numa parte do boneco pra ver os detalhes.</div>
   ${BAL.map(([t,d])=>`<div class="card" style="padding:12px 14px;margin:10px 0;border-left:4px solid var(--acc)"><b>${esc(t)}</b><div class="hist" style="margin-top:2px">${esc(d)}</div></div>`).join('')}
+  ${r4?'':bodyCard()}
   <div class="body3">${bodySVG(MW)}<div class="bcap"><span>Frente</span><span>Costas</span></div></div>
   <div class="mleg">${['Parado','Pouco (1–2)','Bom (3–5)','Ótimo (6+)'].map((t,i)=>`<span><i style="background:${mFill(i)}"></i>${t}</span>`).join('')}</div>
   ${off.length?`<div class="card" style="padding:12px 14px;margin-bottom:10px"><b>Sem exercício direto ${r4?'no último mês':'essa semana'}:</b> ${off.map(([k,n])=>esc(n)).join(', ')}</div>`:'<div class="card" style="padding:12px 14px;margin-bottom:10px"><b>Todas as partes treinadas '+(r4?'no último mês':'essa semana')+'</b></div>'}
@@ -1454,6 +1466,10 @@ function renderMus(seg){
   $('main').querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>partSheet(b.dataset.mk));
   $('main').querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{musRange=+b.dataset.mr;renderCorpo()});
 }
+function bodyCard(){const b=bodyNow(),ok=b.n>=b.tot,nw=bodyWeeks().length;
+  return `<div class="card" style="padding:12px 14px;margin:10px 0${ok?';border-left:4px solid var(--acc)':''}"><div class="row" style="justify-content:space-between;align-items:center"><b>Desafio Corpo inteiro</b><b style="color:var(--acc)">${b.n}/${b.tot}</b></div>
+  <div class="mbar" style="margin:8px 0 6px"><i style="width:${Math.round(b.n*100/b.tot)}%"></i></div>
+  <div class="hist">${ok?`Corpo inteiro fechado nessa semana! +${BODY_PTS} pontos.`:`Pinte todas as partes do boneco até domingo e ganhe +${BODY_PTS} pontos. Falta: ${b.miss.slice(0,8).map(p=>esc(p[1])).join(', ')}${b.miss.length>8?' e mais '+(b.miss.length-8):''}.`}${nw?` Você já fechou ${nw} ${nw===1?'semana':'semanas'}.`:''}</div></div>`}
 function partSheet(k){
   if(k.includes('|')){const ks=k.split('|').filter(x=>MP[x]),{out}=muscleWeek();
     sheet(`<h2>Qual parte?</h2><div class="sub" style="margin-bottom:8px">Esse músculo do desenho tem mais de uma parte. Ele fica com a cor da mais treinada.</div>${ks.map(x=>`<button class="setl" data-pp="${x}"><span>${esc(MP[x].n)}</span><small>${(Math.round(out[x]*10)/10).toLocaleString('pt-BR')} séries ›</small></button>`).join('')}<div class="row" style="margin-top:12px"><button id="cn" class="sec">Fechar</button></div>`);
@@ -3089,17 +3105,18 @@ function scoreCalc(dates,pd){
   Object.values(W).forEach(n=>{pts+=n>=5?30:n>=3?15:0});
   return {pts,days:dates.length};
 }
-const myScore=()=>{const r=scoreCalc(myDatesArr(),[...punctualSet(myLogs())]);r.lg=Math.max(0,+(S.stat&&S.stat.lgpts)||0);r.pts+=r.lg;return r};
+const myScore=()=>{const r=scoreCalc(myDatesArr(),[...punctualSet(myLogs())]);r.lg=Math.max(0,+(S.stat&&S.stat.lgpts)||0);r.body=bodyWeeks().length*BODY_PTS;r.pts+=r.lg+r.body;return r};
 /* extrato dos pontos: mesma conta do scoreCalc, mostrada item por item */
 function ptsSheet(){
   const dates=myDatesArr(),pd=new Set(punctualSet(myLogs())),sc=myScore(),W={},E=[];
   dates.forEach(k=>{const w=wStart(kts(k));W[w]=(W[w]||0)+1;E.push({t:kts(k)+1,txt:'Treino',sub:pd.has(k)?'+10 treino · +5 no horário avisado':'',p:pd.has(k)?15:10})});
   let w3=0,w5=0;Object.keys(W).forEach(w=>{const n=W[w];if(n<3)return;n>=5?w5++:w3++;E.push({t:+w+6*DAY+2,txt:'Semana com '+n+' dias de treino',p:n>=5?30:15,wk:+w})});
+  bodyWeeks().forEach(w=>E.push({t:w+6*DAY+3,txt:'Corpo inteiro na semana',p:BODY_PTS,wk:w}));
   if(sc.lg)E.push({t:0,txt:'Liga do mês na guilda (medalhas)',p:sc.lg});
   E.sort((a,b)=>b.t-a.t);const np=pd.size,fd=k=>new Date(k).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
   const ln=(a,b)=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${a}</span><b>${b}</b></div>`;
   sheet(`<h2>Seus ${sc.pts} pontos</h2><div class="sub" style="margin-bottom:8px">O dia conta pelo dia em que você começou o treino, se ele durou pelo menos ${MIN_T} min.</div>
-  ${ln(dates.length+(dates.length===1?' dia':' dias')+' de treino × 10',dates.length*10)}${ln(np+(np===1?' dia':' dias')+' no horário avisado × 5',np*5)}${ln(w3+(w3===1?' semana':' semanas')+' com 3 ou 4 dias × 15',w3*15)}${ln(w5+(w5===1?' semana':' semanas')+' com 5 dias ou mais × 30',w5*30)}${ln('Liga do mês na guilda',sc.lg||0)}
+  ${ln(dates.length+(dates.length===1?' dia':' dias')+' de treino × 10',dates.length*10)}${ln(np+(np===1?' dia':' dias')+' no horário avisado × 5',np*5)}${ln(w3+(w3===1?' semana':' semanas')+' com 3 ou 4 dias × 15',w3*15)}${ln(w5+(w5===1?' semana':' semanas')+' com 5 dias ou mais × 30',w5*30)}${ln(sc.body/BODY_PTS+(sc.body===BODY_PTS?' semana':' semanas')+' de corpo inteiro × '+BODY_PTS,sc.body)}${ln('Liga do mês na guilda',sc.lg||0)}
   <h3 style="margin:16px 0 4px">Últimos pontos</h3>
   ${E.length?E.slice(0,30).map(x=>`<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span>${esc(x.txt)}<br><small style="color:var(--mut)">${x.t?(x.wk?'semana de '+fmtD(x.wk):fd(x.t-1)):'total'}${x.sub?' · '+x.sub:''}</small></span><b style="color:var(--acc)">+${x.p}</b></div>`).join(''):'<div class="hist">Ainda sem pontos. Finalize um treino pra ganhar os primeiros 10.</div>'}
   <div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`)}
@@ -3331,6 +3348,9 @@ const ACH=[
  ['gd','Fundador','Crie ou entre numa guilda',1,'gd',1],
  ['ph1','Treino em dupla','Poste uma foto no mural da guilda',1,'ph',1],
  ['ph25','Paparazzi','25 fotos no mural',2,'ph',25],
+ ['cb1','Corpo inteiro','Pinte o boneco inteiro numa semana',2,'body',1],
+ ['cb4','Corpo completo','Corpo inteiro em 4 semanas',3,'body',4],
+ ['cb12','Escultura','Corpo inteiro em 12 semanas',4,'body',12],
  ['c1','Primeira vitória','Vença um desafio',2,'wins',1],
  ['c5','Competidor','Vença 5 desafios',3,'wins',5],
  ['c15','Lenda dos desafios','Vença 15 desafios',4,'wins',15],
@@ -3351,7 +3371,7 @@ function stats(){
   o.punct=punctualSet(L).size;o.vmax=Math.max(0,...L.map(l=>l.vol||0));o.vtot=L.reduce((a,l)=>a+(l.vol||0),0);
   o.prs=L.reduce((a,l)=>a+(l.pr||0),0);o.goal=L.filter(l=>l.g).length;o.pat=patOf(myScore().pts).i;
   const H=S.chHist.slice().sort((a,b)=>a.end<b.end?-1:1);o.wins=H.filter(h=>h.won).length;let r=0;o.wstreak=0;H.forEach(h=>{r=h.won?r+1:0;o.wstreak=Math.max(o.wstreak,r)});
-  o.fr=S.stat.fr||0;o.gd=S.stat.gd||0;o.ph=S.stat.ph||0;o.lg=S.stat.lg||0;
+  o.body=bodyWeeks().length;o.fr=S.stat.fr||0;o.gd=S.stat.gd||0;o.ph=S.stat.ph||0;o.lg=S.stat.lg||0;
   return o;
 }
 function checkAch(){

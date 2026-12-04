@@ -188,7 +188,7 @@ def test_aulinha_curta_pra_quem_e_novo(app):
     pg = app
     assert pg.evaluate("__t.tutList(0).length") <= 13
     assert pg.evaluate("__t.tutList(10)[0][1]") == "O app mudou bastante"
-    assert pg.evaluate("__t.tutList(34).length") == 1
+    assert pg.evaluate("__t.tutList(35).length") == 1
     pg.evaluate("localStorage.setItem('mt-tut','0');__t.S.cfg.tut=0;__t.maybeTut()")
     pg.wait_for_selector("#tut.on", timeout=8000)
     vistos = []
@@ -281,8 +281,26 @@ def test_treino_curto_nao_conta_o_dia(app):
     """Treino com menos de 20 min (a partir da regra nova) não conta dia nem pontos; os antigos continuam valendo."""
     pg = app
     r = pg.evaluate("""()=>{const S=__t.S,n=Date.now(),velho=new Date(2026,9,10,10).getTime();
-      S.log=[{d:n-3*86400e3,st:n-3*86400e3-12*6e4,day:1,name:'A',n:1,sets:1,vol:0,min:12},
-             {d:n-2*86400e3,st:n-2*86400e3-40*6e4,day:2,name:'B',n:1,sets:9,vol:0,min:40},
+      const r0=1796353200000+86400e3;
+      S.log=[{d:r0,st:r0-12*6e4,day:1,name:'A',n:1,sets:1,vol:0,min:12},
+             {d:r0+86400e3,st:r0+86400e3-40*6e4,day:2,name:'B',n:1,sets:9,vol:0,min:40},
              {d:velho,st:velho-5*6e4,day:3,name:'C',n:1,sets:1,vol:0,min:5}];
       return __t.myDatesArr().length}""")
     assert r == 2
+
+
+def test_desafio_corpo_inteiro(app):
+    """Todas as partes pintadas na mesma semana: fecha o desafio, +20 pts e conquista."""
+    pg = app
+    r = pg.evaluate("""()=>{const S=__t.S,n=Date.now();S.log=[];S.hist={};S.mx={};S.ach={};S.achP={};
+      const P=__t.MPARTS.map(p=>p[0]);
+      P.slice(0,-1).forEach((k,i)=>{S.mx['ex '+k]={[k]:1};S.hist['h'+i]=[{d:n,n:'Ex '+k,kg:10,reps:[10]}]});
+      const antes=__t.bodyNow().n,p0=__t.myScore().pts;
+      const k=P[P.length-1];S.mx['ex '+k]={[k]:1};S.hist.hz=[{d:n,n:'Ex '+k,kg:10,reps:[10]}];
+      const b=__t.bodyNow();__t.checkAch();
+      return {tot:P.length,antes,depois:b.n,falta:b.miss.length,ganho:__t.myScore().pts-p0,sem:__t.bodyWeeks().length,ach:!!S.ach.cb1}}""")
+    assert r["antes"] == r["tot"] - 1 and r["depois"] == r["tot"] and r["falta"] == 0
+    assert r["ganho"] == 20 and r["sem"] == 1 and r["ach"]
+    pg.evaluate("__t.setTab('corpo');__t.render()")
+    assert "Desafio Corpo inteiro" in pg.inner_text("main")
+    assert not pg.erros
