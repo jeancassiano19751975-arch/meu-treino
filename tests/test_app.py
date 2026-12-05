@@ -189,7 +189,7 @@ def test_aulinha_curta_pra_quem_e_novo(app):
     assert pg.evaluate("__t.tutList(0).length") <= 13
     assert pg.evaluate("__t.tutList(10)[0][1]") == "O app mudou bastante"
     assert pg.evaluate("__t.tutList(35).length") == 1
-    pg.evaluate("localStorage.setItem('mt-tut','0');__t.S.cfg.tut=0;__t.maybeTut()")
+    pg.evaluate("const _t=new Date().getDay();if(!__t.S.days[_t].ex.length)__t.S.days[_t].ex=[{id:'q1',name:'Supino reto',sets:3,reps:'10',kg:40,rest:90,note:'',done:[],link:false,drop:0,dropPct:20}];localStorage.setItem('mt-tut','0');__t.S.cfg.tut=0;__t.maybeTut()")
     pg.wait_for_selector("#tut.on", timeout=8000)
     vistos = []
     for _ in range(20):
@@ -240,7 +240,7 @@ def test_trocar_treino_de_hoje_nao_volta_sozinho(app):
     assert r["b"] == r["t"]          # outro dia: volta pro treino do dia
     assert r["c"] == r["o"]          # treino começado em outro dia continua aparecendo
     # pelo menu "trocar": escolhe, recarrega a página e continua no escolhido
-    pg.evaluate("__t.setTab('hoje');__t.render()")
+    pg.evaluate("const _t=new Date().getDay();if(!__t.S.days[_t].ex.length)__t.S.days[_t].ex=[{id:'q1',name:'Supino reto',sets:3,reps:'10',kg:40,rest:90,note:'',done:[],link:false,drop:0,dropPct:20}];__t.setTab('hoje');__t.render()")
     o = r["o"]
     pg.eval_on_selector('a[data-a="troca"]', 'e=>e.click()'); pg.eval_on_selector(f'[data-hd="{o}"]', 'e=>e.click()'); pg.wait_for_timeout(300)
     nome = pg.evaluate(f"__t.S.days[{o}].name")
