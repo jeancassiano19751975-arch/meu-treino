@@ -1334,6 +1334,12 @@ const EXN=['Supino reto','Supino inclinado com barra','Supino inclinado com halt
 /* regras: da mais específica pra mais genérica; peso 1 = trabalha forte, menos que 1 = leve */
 const MRULES=[
  [/flexao plantar|plantar flexion/,{gastro:1,soleo:.5}],
+ [/kettlebell swing|\bswing\b/,{glut_max:1,post_bf:.5,post_semi:.5,lombar:.3}],
+ [/rack pull/,{lombar:1,glut_max:.5,trap_sup:.5,post_bf:.3,post_semi:.3,ante_flex:.3}],
+ [/thruster/,{quad_vl:1,quad_vm:1,ombro_fr:1,glut_max:.5,triceps_lat:.3}],
+ [/wall ?ball/,{quad_vl:1,quad_vm:1,ombro_fr:.5,glut_max:.5}],
+ [/\bclean\b|arranco|snatch|\bpower clean/,{trap_sup:1,glut_max:.5,quad_vl:.5,post_bf:.5,ombro_fr:.3,lombar:.3}],
+ [/rollout|roll ?out/,{abd_sup:1,abd_inf:1,dorsal:.3}],
  /* antebraço: antes das roscas */
  [/extensao de punho|rosca (de )?punho (invert|invers)|wrist extension|reverse wrist/,{ante_ext:1}],
  [/rosca (de )?punho|flexao de punho|wrist curl/,{ante_flex:1}],
