@@ -779,7 +779,9 @@ function undoBar(label,fn){const u=$('undo');if(!u)return;UNDO=fn;u.querySelecto
   u.querySelector('button').onclick=()=>{const f=UNDO;UNDO=null;u.classList.remove('on');clearTimeout(u._t);if(f){try{f();toast('Desfeito')}catch(e){toast('Não deu pra desfazer')}}}}
 const exFind=id=>{for(let d=0;d<S.days.length;d++){const k=S.days[d].ex.findIndex(e=>e.id===id);if(k>=0)return {d,k,e:S.days[d].ex[k]}}return null};
 function toast(t,ms=1900){const e=$('toast');e.textContent=String(t).replace(/\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]\uFE0F?/gu,'').trim();e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms)}
-let synced=false,daySig='';
+let synced=false,daySig='',progSig='';
+/* progresso do treino (séries marcadas, pesos e início): muda S.pmod, que decide qual cópia vale na hora de juntar celular e nuvem */
+const sigProg=d=>JSON.stringify((d||[]).map(x=>[x.t0||0,(x.ex||[]).map(e=>[e.id,e.done||[],e.dk||[]])]));
 const sigDays=d=>JSON.stringify((d||[]).map(x=>[x.name,(x.ex||[]).map(e=>[e.id,e.name,e.sets,e.reps,e.kg,e.rest,e.note,e.link,e.drop,e.dropPct,e.up])]));
 /* login com e-mail */
 (()=>{const T=document.getElementById('emT'),F=document.getElementById('emF');if(!T||!F)return;
@@ -818,6 +820,7 @@ function saveLocal(str){
 }
 function save(){
   if(DELETING)return;
+  {const pg=sigProg(S.days);if(pg!==progSig){progSig=pg;S.pmod=Date.now()}}
   saveLocal(JSON.stringify(S));
   if(!synced)return; /* nunca escreve no servidor antes de ler o que já existe lá */
   if(ref){clearTimeout(saveT);syncSt('pend');saveT=setTimeout(()=>{const my=++syncN,str=JSON.stringify(S);stBytes=stSize(str);stWarn(false);ref.set({state:str,at:Date.now(),sz:stBytes}).then(()=>{if(my===syncN)syncSt('ok')}).catch(e=>{syncSt('err');stWarn(true);errLog('salvar',e)});backupDaily()},800)}
@@ -1256,10 +1259,13 @@ const NEWS35=[
 const NEWS36=[
   ['[data-t="corpo"]','Desafio Corpo inteiro','Na aba Corpo, pinte todas as partes do boneco na mesma semana (segunda a domingo). Fechou: +20 pontos e conquistas de 1, 4 e 12 semanas. O card mostra o que falta.']
 ];
-const TUT_V=36;
+const NEWS37=[
+  ['[data-t="hoje"]','Treino não some mais','Se você marcar séries sem internet e o app fechar, elas continuam lá quando abrir de novo. E o treino em andamento fica no Hoje mesmo depois da meia-noite. No modo guiado dá pra "Continuar de onde parei".']
+];
+const TUT_V=37;
 /* aulinha: quem é novo (ou está muito atrasado) vê só o tour curto do app atual; quem já usa vê só o que mudou desde a última vez */
 function tutList(lv){
-  const N=[,,NEWS,NEWS3,NEWS4,NEWS5,NEWS6,NEWS7,NEWS8,NEWS9,NEWS10,NEWS11,NEWS12,NEWS13,NEWS14,NEWS15,NEWS16,NEWS17,NEWS18,NEWS19,NEWS20,NEWS21,NEWS22,NEWS23,NEWS24,NEWS25,NEWS26,NEWS27,NEWS28,NEWS29,NEWS30,NEWS31,NEWS32,NEWS33,NEWS34,NEWS35,NEWS36],INTRO=[3,4,5,6,7,9];
+  const N=[,,NEWS,NEWS3,NEWS4,NEWS5,NEWS6,NEWS7,NEWS8,NEWS9,NEWS10,NEWS11,NEWS12,NEWS13,NEWS14,NEWS15,NEWS16,NEWS17,NEWS18,NEWS19,NEWS20,NEWS21,NEWS22,NEWS23,NEWS24,NEWS25,NEWS26,NEWS27,NEWS28,NEWS29,NEWS30,NEWS31,NEWS32,NEWS33,NEWS34,NEWS35,NEWS36,NEWS37],INTRO=[3,4,5,6,7,9];
   let L=[];for(let i=Math.max(2,lv+1);i<=TUT_V;i++)L=L.concat(L.length&&INTRO.includes(i)?N[i].slice(1):N[i]);
   if(lv<1||L.length>TUT.length)return lv<1?TUT:[[null,'O app mudou bastante','Um tour rápido de como ele está hoje.']].concat(TUT.slice(1));
   return L}
@@ -2499,7 +2505,9 @@ function todayCard(){
 }
 /* treino escolhido no "trocar" do Hoje: fica salvo (S.cfg.hj) pra não voltar sozinho quando o celular fecha ou recarrega o app */
 function hojeDay(){const td=new Date().getDay(),h=S.cfg.hj;if(h&&h.d===dkey(Date.now())&&S.days[h.i])return h.i;
-  const k=S.days.findIndex((x,i)=>i!==td&&x&&x.t0&&Date.now()-x.t0<4*3600e3);return k>=0?k:td}
+  const now=Date.now(),k=S.days.findIndex((x,i)=>i!==td&&x&&x.t0&&!trainedOn(x.t0)&&(now-x.t0<4*3600e3||(x.ex.some(doneN)&&now-(S.pmod||0)<6*3600e3)));return k>=0?k:td}
+/* treino em andamento continua no Hoje: até 4h do início, ou até 6h da última série marcada (passa da meia-noite sem sumir) */
+const trainedOn=t0=>S.log.some(l=>l.st===t0);
 function trocaHoje(){const t=new Date().getDay(),o=[1,2,3,4,5,6,0].filter(i=>S.days[i].ex.length);
   sheet(`<h2>Qual treino você vai fazer hoje?</h2><div class="sub">Só muda o treino de hoje. A semana continua igual.</div>${o.map(i=>`<button class="setl" data-hd="${i}"><span>${esc(S.days[i].name)}<br><small style="color:var(--mut)">${DNF[i]}${i===t?' · treino de hoje':''} · ${S.days[i].ex.length} exercícios</small></span><small>${i===cur?'✓':'›'}</small></button>`).join('')}<div class="row" style="margin-top:14px"><button id="cn" class="sec">Fechar</button></div>`);
   $('sheet').querySelectorAll('[data-hd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.hd;if(i===new Date().getDay())delete S.cfg.hj;else S.cfg.hj={d:dkey(Date.now()),i};open=null;closeSheet();change()})}
@@ -2782,12 +2790,18 @@ function advance(){const p=X.st[X.k];if(p&&p.t==='work'&&p.d===0){const e=exs()[
 function startSess(force){
   setTimeout(pushProfile,1500);
   const ex=S.days[cur].ex;if(!ex.length){toast('Inclua exercícios primeiro');return}
-  if(!force&&ex.some(doneN))return confirmSheet('Começar o treino guiado do zero? As séries que você já marcou serão desmarcadas.',()=>startSess(true),'Começar');
-  if(wuNeed())return wuSheet(()=>startSess(true));
+  if(!force&&ex.some(doneN)){sheet(`<h2>Você já marcou séries desse treino</h2><div class="sub">Quer continuar de onde parou?</div><button class="pri" id="ssC" style="width:100%;margin-top:14px">Continuar de onde parei</button><button class="sec" id="ssZ" style="width:100%;margin-top:8px">Começar do zero</button><button class="ghost" id="cn" style="width:100%;margin-top:6px">Cancelar</button>`);
+    $('ssC').onclick=()=>{closeSheet();startSess('cont')};$('ssZ').onclick=()=>{closeSheet();confirmSheet('Começar do zero? As séries marcadas serão desmarcadas.',()=>startSess(true),'Começar do zero')};return}
+  const cont=force==='cont';
+  if(!cont&&wuNeed())return wuSheet(()=>startSess(true));
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
-  ex.forEach(e=>(e.done=[],e.dk=[]));
-  X={day:cur,st:buildSteps(ex),start:Date.now(),goal:S.cfg.target*60,paused:null,last:null};
-  $('pv').classList.add('on');enter(0);clearInterval(xInt);xInt=setInterval(()=>{if(!X)return;if(!X.paused&&X.ph!=='done'&&Date.now()>=X.end)advance();else drawP()},250);
+  const dd=S.days[cur];
+  if(!cont){ex.forEach(e=>(e.done=[],e.dk=[]));delete dd.t0}
+  const st0=cont&&dd.t0&&Date.now()-dd.t0<6*3600e3?dd.t0:Date.now();
+  X={day:cur,st:buildSteps(ex),start:st0,goal:S.cfg.target*60,paused:null,last:null};
+  dd.t0=st0;save(); /* o início fica salvo: se o app fechar, o Hoje volta pra esse treino e dá pra continuar */
+  let k0=0;if(cont){k0=X.st.findIndex(p=>p.t==='work'&&p.d===0&&!(ex[p.i].done||[])[p.s]);if(k0<0)k0=X.st.length}
+  $('pv').classList.add('on');enter(k0);clearInterval(xInt);xInt=setInterval(()=>{if(!X)return;if(!X.paused&&X.ph!=='done'&&Date.now()>=X.end)advance();else drawP()},250);
 }
 function drawP(){
   if(!X)return;const L=exs(),now=X.paused||Date.now(),p=X.st[X.k];
@@ -2829,7 +2843,7 @@ function closeSess(log){
   setTimeout(pushProfile,1500);
   clearInterval(xInt);let prs=[],min=0;
   if(log){min=Math.round(((X.paused||Date.now())-X.start)/60000);prs=logWorkout(X.day,min||1,{g:Math.abs((min||1)-X.goal/60)<=5})}
-  else exs().forEach(e=>(e.done=[],e.dk=[]));
+  else{exs().forEach(e=>(e.done=[],e.dk=[]));delete S.days[X.day].t0}
   X=null;$('pv').classList.remove('on');closeSheet();change();
   if(log)doneSheet(prs);
 }
@@ -4308,6 +4322,19 @@ function cutReset(N,O){const t=N.rst||0;if((O.rst||0)>=t)return;
   const ac={};Object.entries(O.ach||{}).forEach(([k,v])=>{if(v>t)ac[k]=v});O.ach=ac;
   if((O.dmod||0)<t){O.days=N.days;O.dmod=N.dmod;delete O.prevDays}
   O.rst=t}
+/* séries marcadas do treino em andamento: vale a cópia com o progresso mais novo (S.pmod).
+   Antes o empate ficava com a nuvem e um treino marcado sem internet sumia ao reabrir o app. */
+function progN(x){return (x.days||[]).reduce((a,d)=>a+(d.ex||[]).reduce((b,e)=>b+(e.done||[]).filter(Boolean).length,0),0)}
+function keepProg(out,A,B){
+  const pa=A.pmod||0,pb=B.pmod||0,P=pa!==pb?(pa>pb?A:B):(progN(A)>progN(B)?A:B);
+  out.pmod=Math.max(pa,pb);
+  const fin=new Set((out.log||[]).map(l=>l.st).filter(Boolean));
+  (out.days||[]).forEach((d,i)=>{const pd=(P.days||[])[i];if(!d||!pd)return;
+    if(pd.t0&&fin.has(pd.t0))return; /* esse treino já foi finalizado: não volta as séries */
+    const m={};(pd.ex||[]).forEach(e=>{if(e&&e.id)m[e.id]=e});
+    (d.ex||[]).forEach(e=>{const o=m[e.id];if(!o)return;e.done=JSON.parse(JSON.stringify(o.done||[]));e.dk=JSON.parse(JSON.stringify(o.dk||[]))});
+    if(pd.t0)d.t0=pd.t0;else delete d.t0});
+}
 function mergeState(L,Rm){
   const A=JSON.parse(JSON.stringify(L||{})),B=JSON.parse(JSON.stringify(Rm||{}));
   if(!A.days)return B;if(!B.days)return A;
@@ -4316,6 +4343,7 @@ function mergeState(L,Rm){
   if(da!==db_)w=da>db_?A:B;else{const sa=isSample(A.days),sb=isSample(B.days);w=sa&&!sb?B:sb&&!sa?A:richness(A)>richness(B)?A:B}
   const out=JSON.parse(JSON.stringify(B));
   out.days=w.days;if(w.tmpDay)out.tmpDay=w.tmpDay;else delete out.tmpDay;if(w.swapT)out.swapT=w.swapT;else delete out.swapT;out.dmod=Math.max(da,db_);if(w.prevDays)out.prevDays=w.prevDays;else delete out.prevDays;
+  keepProg(out,A,B);
   const newer=(A.mod||0)>(B.mod||0)?A:B,older=newer===A?B:A;
   out.cfg=Object.assign({},older.cfg||{},newer.cfg||{});out.cfg.code=(B.cfg&&B.cfg.code)||(A.cfg&&A.cfg.code);out.cfg.nickOk=!!((A.cfg||{}).nickOk||(B.cfg||{}).nickOk);
   {const ba=(A.cfg||{}).blk||{},bb=(B.cfg||{}).blk||{},bk={};new Set([...Object.keys(ba),...Object.keys(bb)]).forEach(k=>{const x=ba[k],y=bb[k];bk[k]=x&&y?((+x.at||0)>(+y.at||0)?x:y):(x||y)});out.cfg.blk=bk}
@@ -4389,7 +4417,7 @@ async function backupsSheet(){
     let remote=null;try{remote=v&&v.state?JSON.parse(v.state):null}catch(e){remote=null}
     keepLocalBackup(S,'ao abrir');
     if(remote&&remote.days){const m=mergeState(S,remote);if(!X){S=m;fix()}}
-    S._uid=id;ref=docRef;synced=true;daySig=sigDays(S.days);syncSt('ok');
+    S._uid=id;ref=docRef;synced=true;daySig=sigDays(S.days);progSig=sigProg(S.days);syncSt('ok');
     try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
     const changed=!remote||JSON.stringify(S)!==v.state;
     if(changed&&(S.touched||(S.log||[]).length))ref.set({state:JSON.stringify(S),at:Date.now()}).catch(()=>{});

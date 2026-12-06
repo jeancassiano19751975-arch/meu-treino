@@ -188,7 +188,7 @@ def test_aulinha_curta_pra_quem_e_novo(app):
     pg = app
     assert pg.evaluate("__t.tutList(0).length") <= 13
     assert pg.evaluate("__t.tutList(10)[0][1]") == "O app mudou bastante"
-    assert pg.evaluate("__t.tutList(35).length") == 1
+    assert pg.evaluate("__t.tutList(36).length") == 1
     pg.evaluate("const _t=new Date().getDay();if(!__t.S.days[_t].ex.length)__t.S.days[_t].ex=[{id:'q1',name:'Supino reto',sets:3,reps:'10',kg:40,rest:90,note:'',done:[],link:false,drop:0,dropPct:20}];localStorage.setItem('mt-tut','0');__t.S.cfg.tut=0;__t.maybeTut()")
     pg.wait_for_selector("#tut.on", timeout=8000)
     vistos = []
@@ -304,3 +304,28 @@ def test_desafio_corpo_inteiro(app):
     pg.evaluate("__t.setTab('corpo');__t.render()")
     assert "Desafio Corpo inteiro" in pg.inner_text("main")
     assert not pg.erros
+
+
+def test_series_marcadas_sem_internet_nao_somem_ao_reabrir(app):
+    """Celular marcou séries e a nuvem ficou pra trás: ao juntar, as séries do celular ficam (antes o empate dava pra nuvem e zerava)."""
+    r = app.evaluate("""(()=>{const T=__t,base=JSON.parse(JSON.stringify(T.S));
+      const ex=()=>[{id:'e1',name:'Remada',sets:3,reps:'10',kg:40,rest:60,done:[],dk:[]}];
+      base.days[6]={name:'Costas',ex:ex()};base.dmod=100;delete base.pmod;
+      const cel=JSON.parse(JSON.stringify(base)),nuvem=JSON.parse(JSON.stringify(base));
+      cel.days[6].ex[0].done=[10,10,null];cel.days[6].ex[0].dk=[40,42.5];cel.days[6].t0=5000;cel.pmod=9000;
+      const a=T.mergeState(cel,nuvem).days[6],b=T.mergeState(nuvem,cel).days[6];
+      const vel=JSON.parse(JSON.stringify(cel));delete vel.pmod;const c=T.mergeState(vel,nuvem).days[6];
+      const fin=JSON.parse(JSON.stringify(nuvem));fin.log=[{d:7000,st:5000,day:6}];fin.pmod=8000;
+      const d=T.mergeState(JSON.parse(JSON.stringify(vel)),fin).days[6];
+      return [a.ex[0].done,b.ex[0].done,c.ex[0].done,a.t0,d.ex[0].done]})()""")
+    assert r[0][:2] == [10, 10] and r[1][:2] == [10, 10]
+    assert r[2][:2] == [10, 10]   # cópia antiga sem pmod também não perde
+    assert r[3] == 5000
+    assert r[4] == []             # treino já finalizado em outro aparelho não volta
+
+
+def test_treino_em_andamento_continua_no_hoje_depois_da_meia_noite(app):
+    r = app.evaluate("""(()=>{const S=__t.S,td=new Date().getDay(),o=(td+6)%7,n=Date.now();
+      S.days[o]={name:'Ontem',ex:[{id:'o1',name:'Remada',sets:3,reps:'10',kg:40,rest:60,done:[10,null,null],dk:[40],link:false,drop:0,dropPct:20}],t0:n-5*3600e3};
+      S.pmod=n-30*6e4;const a=__t.hojeDay();S.pmod=n-7*3600e3;const b=__t.hojeDay();return [a===o,b===td]})()""")
+    assert r == [True, True]
