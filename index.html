@@ -125,6 +125,23 @@ main{max-width:760px;margin:auto;padding:4px max(4vw,16px)}
 .sec{border:1px solid var(--line)!important;border-radius:12px}
 .timer{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 8px 6px 18px;display:none;align-items:center;gap:10px;font:700 22px "Barlow Condensed";box-shadow:0 6px 24px #0004;z-index:5}
 .timer.on{display:flex}
+.lbtag{font:700 14px Barlow;color:var(--acc);background:var(--acc2);border-radius:999px;padding:4px 10px;white-space:nowrap;align-self:flex-start}
+/* exercício em tela cheia (Hoje): um exercício grandão por vez */
+body.foco{overflow:hidden}
+body.foco #main{animation:none}
+body.foco .ex.open{position:fixed;inset:0;z-index:26;margin:0;border:0;border-radius:0;overflow-y:auto;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 120px)}
+body.foco .ex.open .exh{padding:16px 16px 10px}
+body.foco .ex.open .exh::after{content:"✕";font-size:26px;color:var(--mut);align-self:flex-start;padding:0 4px}
+body.foco .ex.open .exh .n{font-size:36px}
+body.foco .ex.open .exh .meta{font-size:17px}
+body.foco .ex.open .lbtag{font-size:17px;padding:6px 12px}
+body.foco .ex.open .sets{gap:14px;padding:12px 16px 18px;justify-content:center}
+body.foco .ex.open .set{width:86px;height:86px;font-size:32px}
+body.foco .ex.open .set small{font-size:13px}
+body.foco .ex.open .chips{font-size:17px}
+body.foco .ex.open .chip{min-height:52px;min-width:52px;font-size:20px}
+body.foco .ex.open .repst b{font-size:28px}
+body.foco .timer{z-index:28}
 .timer button{min-height:36px;padding:0 12px;border-radius:999px;background:var(--acc);color:#fff;font-size:15px}
 .ov{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:30}
 .ov.on{display:flex}
@@ -951,6 +968,7 @@ function render(){
   if(lastTab!==null&&tab!==lastTab){if(!goingBack){tabStack.push(lastTab);if(tabStack.length>20)tabStack.shift()}}goingBack=false;lastTab=tab;
   $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab||b.dataset.t==='galera'&&(tab==='amigos'||tab==='guilda')));if(tab==='amigos'||tab==='guilda')S.cfg.gal=tab;
   if(tab==='hoje')cur=hojeDay();
+  document.body.classList.toggle('foco',tab==='hoje'&&open!=null&&S.cfg.big!==false&&!!(S.days[cur]&&S.days[cur].ex.some(e=>e.id===open)));
   $('trHead').style.display=tab==='treino'?'':'none';
   {const dd=S.days[cur];$('bar').style.display=(tab==='treino'||tab==='hoje')&&S.cfg.mode!=='opt'&&dd.ex.length&&(dd.t0||dd.ex.some(doneN))?'':'none'}
   $('week').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
@@ -990,7 +1008,7 @@ function renderTreino(){
     const isSel=sel&&sel.id===e.id;
     const rest=lk?'sem descanso, vai direto pro próximo':P?`<span class="restx">descanso ${fmtT(P.rest)}</span>`:'descanso '+fmtT(e.rest);
     return `<article class="ex ${open===e.id?'open':''} ${all?'done':''} ${lk?'lk':''} ${lk2?'lk2':''}">
-    <button class="exh" data-a="toggle" data-i="${i}" aria-expanded="${open===e.id}"><div style="flex:1"><div class="n">${esc(e.name)}</div><div class="meta">${cdo?cMin(e)+' min de cardio':e.sets+' × '+esc(e.reps)+' · '+rest}</div>${tags?'<div>'+tags+'</div>':''}</div></button>
+    <button class="exh" data-a="toggle" data-i="${i}" aria-expanded="${open===e.id}"><div style="flex:1"><div class="n">${esc(e.name)}</div><div class="meta">${cdo?cMin(e)+' min de cardio':e.sets+' × '+esc(e.reps)+' · '+rest}</div>${tags?'<div>'+tags+'</div>':''}</div>${cdo?'':lbTag(e)}</button>
     ${lastHTML(e)}${S.hist[e.id]&&S.hist[e.id].length>1?`<button class="evob" data-a="chart" data-i="${i}">${ic('chart',14,'il')} Ver evolução</button>`:''}<div class="sets">${cdo?`<button class="set setc ${e.done[0]?'ok':''} ${isSel?'sel':''}" data-a="set" data-i="${i}" data-s="0" aria-label="Marcar cardio">${e.done[0]?'✓ '+e.done[0]+' min':'Feito · '+cMin(e)+' min'}</button>`:Array.from({length:e.sets},(_,s)=>`<button class="set ${e.done[s]?'ok':''} ${isSel&&sel.s===s?'sel':''}" data-a="set" data-i="${i}" data-s="${s}" aria-label="Série ${s+1}">${s+1}${e.done[s]?'<small>'+e.done[s]+' rep</small>'+(setKg(e,s)>0?'<small>'+fmtKg(setKg(e,s))+' kg</small>':''):''}</button>`).join('')}</div>
     ${isSel&&cdo?cardioChips(e,i):isSel?`<div class="chips"><span>Série ${sel.s+1}: peso</span><div class="repst"><button class="chip" data-a="skg" data-i="${i}" data-v="-2.5">−2,5</button><button class="chip" data-a="skg" data-i="${i}" data-v="-1">−1</button><b>${fmtKg(setKg(e,sel.s))} kg</b><button class="chip" data-a="skg" data-i="${i}" data-v="1">+1</button><button class="chip" data-a="skg" data-i="${i}" data-v="2.5">+2,5</button></div><button class="chip" data-a="lb" data-i="${i}">libras → kg</button>${VOZ?`<button class="chip" data-a="vozkg" data-i="${i}">${ic('mic',14,'il')} Falar o peso</button>`:''}<span style="width:100%;margin-top:6px">Quantas reps você fez?</span><div class="repst"><button class="chip" data-a="repd" data-i="${i}" data-v="-1" aria-label="Menos uma">−</button><b>${e.done[sel.s]||t}</b><button class="chip" data-a="repd" data-i="${i}" data-v="1" aria-label="Mais uma">+</button><button class="chip on" data-a="rep" data-i="${i}" data-n="${e.done[sel.s]||t}">OK</button></div>${repChips(e.done[sel.s]||t,e.done[sel.s],`data-a="rep" data-i="${i}"`)}${VOZ?`<button class="chip" data-a="vozrep" data-i="${i}">${ic('mic',14,'il')} Falar</button>`:''}<button class="chip del" data-a="unset" data-i="${i}">Desmarcar</button></div>`:''}
     <div class="body">
@@ -1072,25 +1090,37 @@ $('ov').onclick=e=>{if(e.target.id==='ov')closeSheet()};
 })();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 const LBK=0.45359237,LBP=[45,35,25,10,5,2.5],LBBAR=[['0','Sem barra'],['10','Barra 10 kg'],['20','Barra 20 kg'],['45lb','Barra 45 lb']];
+/* cantinho do exercício: quantas libras você colocou da última vez (some se o peso mudou depois) */
+/* tela cheia: terminou todas as séries do exercício → volta pro Hoje e mostra o próximo */
+function focoEnd(x){if(tab!=='hoje'||S.cfg.big===false||open!==x.id||isCardio(x))return;
+  if(!Array.from({length:x.sets},(_,s)=>x.done[s]).every(Boolean))return;
+  open=null;setTimeout(()=>{const n=[...document.querySelectorAll('#main .ex:not(.done)')][0];if(n)n.scrollIntoView({block:'center'})},60)}
+function lbTag(e){const L=e&&e.lb;if(!L)return '';
+  const lb=L.sides===0?+L.m||0:(L.p||[]).reduce((a,b)=>a+b,0);if(!(lb>0))return '';
+  if(L.kg!=null){const ok=v=>Math.abs((+v||0)-L.kg)<0.6;if(!ok(e.kg)&&!(e.dk||[]).some(ok))return ''}
+  const tx=L.sides===0?fmtKg(lb)+' lb':fmtKg(lb)+' lb'+(L.sides===2?' por lado':'')+(L.bar==='45lb'?' + barra':'');
+  return `<span class="lbtag" aria-label="Última carga em libras: ${tx}">${tx}</span>`}
 function lbSheet(x){
-  const st=Object.assign({p:[],bar:'0',sides:2},x.lb||{});st.p=(st.p||[]).slice(0,30);
+  const st=Object.assign({p:[],bar:'0',sides:2,m:0},x.lb||{});st.p=(st.p||[]).slice(0,30);
   const barKg=()=>st.bar==='45lb'?45*LBK:+st.bar||0;
-  const tot=()=>{const lb=st.p.reduce((a,b)=>a+b,0)*st.sides;return {lb,kg:Math.round((lb*LBK+barKg())*10)/10}};
-  const draw=()=>{const t=tot();
-    sheet(`<h2>Anilhas em libra → kg</h2><div class="sub">${esc(x.name)} · toque nas anilhas que você colocou${st.sides===2?' em <b>um lado</b>':''}.</div>
-    <div class="seg" style="margin:10px 0 4px"><button data-sd="2" class="${st.sides===2?'on':''}">Dois lados</button><button data-sd="1" class="${st.sides===1?'on':''}">Um lado só</button></div>
-    <div class="opts" style="margin:8px 0">${LBBAR.map(o=>`<button type="button" data-bar="${o[0]}" class="${st.bar===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>
+  const tot=()=>{if(st.sides===0){const lb=+st.m||0;return {lb,kg:Math.round(lb*LBK*10)/10}}const lb=st.p.reduce((a,b)=>a+b,0)*st.sides;return {lb,kg:Math.round((lb*LBK+barKg())*10)/10}};
+  const draw=()=>{const t=tot(),mq=st.sides===0;
+    sheet(`<h2>Libra → kg</h2><div class="sub">${esc(x.name)} · ${mq?'digite o número que a máquina mostra (em lb).':'toque nas anilhas que você colocou'+(st.sides===2?' em <b>um lado</b>':'')+'.'}</div>
+    <div class="seg" style="margin:10px 0 4px"><button data-sd="0" class="${mq?'on':''}">Máquina</button><button data-sd="2" class="${st.sides===2?'on':''}">Dois lados</button><button data-sd="1" class="${st.sides===1?'on':''}">Um lado só</button></div>
+    ${mq?`<input id="lbm" type="number" inputmode="decimal" min="0" max="1500" step="0.5" placeholder="Ex.: 200" value="${st.m||''}" style="width:100%;font:800 34px 'Barlow Condensed';text-align:center;margin:10px 0">
+    <div class="lbtot"><b id="lbmk">${fmtKg(t.kg)} kg</b><span class="hist">O app guarda os ${'<span id="lbml">'+fmtKg(t.lb)+'</span>'} lb no cantinho do exercício pra você lembrar na próxima vez.</span></div>`:`<div class="opts" style="margin:8px 0">${LBBAR.map(o=>`<button type="button" data-bar="${o[0]}" class="${st.bar===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>
     <div class="lbp">${LBP.map(v=>`<button data-p="${v}">${fmtKg(v)}<small>lb</small></button>`).join('')}</div>
     <div class="lbchips">${st.p.length?st.p.map((v,k)=>`<button data-rm="${k}">${fmtKg(v)} lb ✕</button>`).join(''):'<span class="hist">Nenhuma anilha ainda</span>'}</div>
-    <div class="lbtot"><b>${fmtKg(t.kg)} kg</b><span class="hist">${fmtKg(Math.round(t.lb*10)/10)} lb de anilha${st.sides===2?' (somando os dois lados)':''}${barKg()?' + barra':''}</span></div>
+    <div class="lbtot"><b>${fmtKg(t.kg)} kg</b><span class="hist">${fmtKg(Math.round(t.lb*10)/10)} lb de anilha${st.sides===2?' (somando os dois lados)':''}${barKg()?' + barra':''}</span></div>`}
     <div class="row" style="margin-top:12px"><button id="cn" class="sec">Fechar</button><button id="lbc" class="sec">Limpar</button><button id="lbok" class="pri">Usar ${fmtKg(t.kg)} kg</button></div>`);
     const q=$('sheet');
     q.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(st.p.length<30)st.p.push(+b.dataset.p);draw()});
     q.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{st.p.splice(+b.dataset.rm,1);draw()});
     q.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{st.sides=+b.dataset.sd;draw()});
     q.querySelectorAll('[data-bar]').forEach(b=>b.onclick=()=>{st.bar=b.dataset.bar;draw()});
-    $('lbc').onclick=()=>{st.p=[];draw()};
-    $('lbok').onclick=()=>{const v=tot().kg;if(sel&&sel.id===x.id&&x.done[sel.s])setKgTo(x,sel.s,v);else x.kg=v;x.lb={p:st.p,bar:st.bar,sides:st.sides};closeSheet();change();toast('Peso: '+fmtKg(v)+' kg')};
+    if(mq){const I=$('lbm');I.oninput=()=>{st.m=Math.max(0,Math.min(1500,parseFloat(String(I.value).replace(',','.'))||0));const k=tot();$('lbmk').textContent=fmtKg(k.kg)+' kg';$('lbml').textContent=fmtKg(k.lb);$('lbok').textContent='Usar '+fmtKg(k.kg)+' kg'}}
+    $('lbc').onclick=()=>{st.p=[];st.m=0;draw()};
+    $('lbok').onclick=()=>{const v=tot().kg;if(mq&&!(st.m>0))return toast('Digite quantas libras');if(sel&&sel.id===x.id&&x.done[sel.s])setKgTo(x,sel.s,v);else x.kg=v;x.lb={p:st.p,bar:st.bar,sides:st.sides,m:mq?st.m:0,kg:v};closeSheet();change();toast('Peso: '+fmtKg(v)+' kg')};
   };
   draw();
 }
@@ -1262,10 +1292,14 @@ const NEWS36=[
 const NEWS37=[
   ['[data-t="hoje"]','Treino não some mais','Se você marcar séries sem internet e o app fechar, elas continuam lá quando abrir de novo. E o treino em andamento fica no Hoje mesmo depois da meia-noite. No modo guiado dá pra "Continuar de onde parei".']
 ];
-const TUT_V=37;
+const NEWS38=[
+  [null,'Exercício em tela cheia','No Hoje, o exercício aberto ocupa a tela toda, com as séries grandes. Marque a série, toque nas repetições e, quando terminar todas, ele fecha sozinho e volta pro Hoje. Pra voltar antes, toque no X ou no botão voltar. Dá pra desligar em Configurações.'],
+  [null,'Máquina em libras','Em "libras → kg" agora tem Máquina: digite o número da máquina (ex.: 200 lb) e o app converte. As libras ficam no cantinho do exercício pra você lembrar na próxima vez.']
+];
+const TUT_V=38;
 /* aulinha: quem é novo (ou está muito atrasado) vê só o tour curto do app atual; quem já usa vê só o que mudou desde a última vez */
 function tutList(lv){
-  const N=[,,NEWS,NEWS3,NEWS4,NEWS5,NEWS6,NEWS7,NEWS8,NEWS9,NEWS10,NEWS11,NEWS12,NEWS13,NEWS14,NEWS15,NEWS16,NEWS17,NEWS18,NEWS19,NEWS20,NEWS21,NEWS22,NEWS23,NEWS24,NEWS25,NEWS26,NEWS27,NEWS28,NEWS29,NEWS30,NEWS31,NEWS32,NEWS33,NEWS34,NEWS35,NEWS36,NEWS37],INTRO=[3,4,5,6,7,9];
+  const N=[,,NEWS,NEWS3,NEWS4,NEWS5,NEWS6,NEWS7,NEWS8,NEWS9,NEWS10,NEWS11,NEWS12,NEWS13,NEWS14,NEWS15,NEWS16,NEWS17,NEWS18,NEWS19,NEWS20,NEWS21,NEWS22,NEWS23,NEWS24,NEWS25,NEWS26,NEWS27,NEWS28,NEWS29,NEWS30,NEWS31,NEWS32,NEWS33,NEWS34,NEWS35,NEWS36,NEWS37,NEWS38],INTRO=[3,4,5,6,7,9];
   let L=[];for(let i=Math.max(2,lv+1);i<=TUT_V;i++)L=L.concat(L.length&&INTRO.includes(i)?N[i].slice(1):N[i]);
   if(lv<1||L.length>TUT.length)return lv<1?TUT:[[null,'O app mudou bastante','Um tour rápido de como ele está hoje.']].concat(TUT.slice(1));
   return L}
@@ -2729,13 +2763,13 @@ $('main').onclick=e=>{
       if(last)toast('Agora o drop: '+Array.from({length:x.drop},(_,k)=>fmtKg(dkg(x,k+1))+' kg').join(' → '),3500)}
     else sel=sel&&sel.id===x.id&&sel.s===s?null:{id:x.id,s};
     change()}
-  else if(a==='rep'){x.done[sel.s]=+b.dataset.n;sel=null;change()}
+  else if(a==='rep'){x.done[sel.s]=+b.dataset.n;sel=null;focoEnd(x);change()}
   else if(a==='skg'){if(!sel||sel.id!==x.id)return;setKgTo(x,sel.s,setKg(x,sel.s)+parseFloat(b.dataset.v));change()}
   else if(a==='repd'){x.done[sel.s]=Math.max(1,Math.min(isCardio(x)?300:99,(+x.done[sel.s]||tgt(x))+(+b.dataset.v)));change()}
   else if(a==='unset'){const ss=sel.s,old=x.done[ss],xid=x.id;x.done[ss]=null;sel=null;change();undoBar('Série '+(ss+1)+' desmarcada',()=>{const f=exFind(xid);if(f&&!f.e.done[ss]){f.e.done[ss]=old;change()}})}
   else if(a==='lb')lbSheet(x);
   else if(a==='vozkg'){const xid=x.id;vozNum('Fale a carga. Ex.: "vinte e dois e meio"',v=>{const f=exFind(xid);if(!f)return;if(v<0||v>600)return toast('Não entendi a carga');const ss=sel&&sel.id===xid?sel.s:null;const oldK=f.e.kg,oldS=ss!=null?setKg(f.e,ss):null;if(ss!=null&&f.e.done[ss])setKgTo(f.e,ss,v);else f.e.kg=Math.round(v*100)/100;change();undoBar('Peso: '+fmtKg(v)+' kg',()=>{const g=exFind(xid);if(g){g.e.kg=oldK;if(ss!=null)(g.e.dk=g.e.dk||[])[ss]=oldS;change()}})})}
-  else if(a==='vozrep'){const xid=x.id,ss=sel.s;vozNum('Fale quantas repetições',v=>{const f=exFind(xid);if(!f)return;v=Math.round(v);if(v<1||v>99)return toast('Não entendi as repetições');f.e.done[ss]=v;sel=null;change()})}
+  else if(a==='vozrep'){const xid=x.id,ss=sel.s;vozNum('Fale quantas repetições',v=>{const f=exFind(xid);if(!f)return;v=Math.round(v);if(v<1||v>99)return toast('Não entendi as repetições');f.e.done[ss]=v;sel=null;focoEnd(f.e);change()})}
   else if(a==='chart')exChartSheet(x.id,x.name);
   else if(a==='kg'){x.kg=Math.max(0,Math.round((x.kg+parseFloat(b.dataset.v))*100)/100);change()}
   else if(a==='up'&&i>0){[list[i-1],list[i]]=[list[i],list[i-1]];change()}
@@ -4093,7 +4127,7 @@ function settingsSheet(){
   const H=t=>`<div class="sub" style="margin:18px 0 2px;font-weight:700;letter-spacing:.06em;font-size:12px">${t}</div>`,L=(k,a,b,c='')=>`<button class="setl ${c}" data-s="${k}"><span>${a}</span><small>${b} ›</small></button>`;
   sheet(`<h2>Configurações</h2>
   ${H('PERFIL')}${L('me','Meu perfil','como os amigos me veem')}${L('nick','Meu nome',esc(S.cfg.nick||'Atleta'))}${L('song','Música do treino',spOk(S.cfg.song)?'definida':'escolher')}${pushOK()?L('push','Notificações',localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'?'ligadas':'desligadas'):''}${pushOK()?L('ntypes','Tipos de aviso',(S.cfg.noff||[]).length?(6-(S.cfg.noff||[]).length)+' de 6 ligados':'todos ligados'):''}${pushOK()?L('hab','Lembretes do dia',S.cfg.hab&&(S.cfg.hab.w||S.cfg.hab.c)?[S.cfg.hab.w?'água':'',S.cfg.hab.c?'creatina':''].filter(Boolean).join(' e '):'água e creatina'):''}
-  ${H('TREINO')}${L('mode','Modo de treino',S.cfg.mode==='opt'?'Otimizar tempo':'Padrão')}${S.cfg.mode==='opt'?L('tempo','Tempo do treino',S.cfg.target+' min'):''}${L('foco','Meu foco',esc(S.cfg.foco||'definir'))}${L('up','Subir carga automático',S.cfg.autoUp?'+'+fmtKg(S.cfg.upKg)+' kg':'desligado')}${L('wu','Aquecimento sugerido',S.cfg.wu===false?'desligado':'ligado')}${L('gym','Check-in na academia',S.cfg.gym?'ligado · '+gymMonth()+' este mês':'desligado')}${L('tpl','Modelos prontos e ficha','ABC, ABCD, foto da ficha')}${SMP?L('ai','Montar treino com IA',''):''}${S.prevDays&&S.cfg.aiAt&&Date.now()-S.cfg.aiAt<3*DAY?L('aiundo','Voltar pro treino anterior',''):''}
+  ${H('TREINO')}${L('mode','Modo de treino',S.cfg.mode==='opt'?'Otimizar tempo':'Padrão')}${S.cfg.mode==='opt'?L('tempo','Tempo do treino',S.cfg.target+' min'):''}${L('foco','Meu foco',esc(S.cfg.foco||'definir'))}${L('up','Subir carga automático',S.cfg.autoUp?'+'+fmtKg(S.cfg.upKg)+' kg':'desligado')}${L('big','Exercício em tela cheia',S.cfg.big===false?'desligado':'ligado')}${L('wu','Aquecimento sugerido',S.cfg.wu===false?'desligado':'ligado')}${L('gym','Check-in na academia',S.cfg.gym?'ligado · '+gymMonth()+' este mês':'desligado')}${L('tpl','Modelos prontos e ficha','ABC, ABCD, foto da ficha')}${SMP?L('ai','Montar treino com IA',''):''}${S.prevDays&&S.cfg.aiAt&&Date.now()-S.cfg.aiAt<3*DAY?L('aiundo','Voltar pro treino anterior',''):''}
   ${H('APARÊNCIA')}<div class="seg" style="margin:8px 0 4px">${[['dark','Azul-marinho'],['light','Claro'],['auto','Automático']].map(o=>`<button data-th="${o[0]}" class="${t===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>${L('season','Tema de época',(SEASONS[seasonNow()]||['Sem tema'])[0])}${L('niver','Meu aniversário',S.cfg.niver?S.cfg.niver.split('-').reverse().join('/'):'colocar (só dia e mês)')}
   ${H('PRIVACIDADE')}${L('priv','O que meus amigos veem','')}${L('saude','Dados de saúde',saudeOk()?'autorizado':'não autorizado')}${L('idade','Idade e boneco',(SEXOS.find(o=>o[0]===((confMine()||{}).sexo))||['',''])[1])}${L('blk','Pessoas bloqueadas',Object.values(S.cfg.blk||{}).filter(v=>v&&v.on).length||'ninguém')}${L('pol','Política de Privacidade e Termos','')}
   ${H('DADOS E CONTA')}${L('bk','Backups do treino','')}${L('sz','Tamanho dos dados',stKB()+' KB de 1.024 KB',stBytes>=ST_WARN?'del':'')}${L('exp','Baixar meus dados','arquivo JSON')}${L('reset','Desmarcar séries da semana','')}${L('out','Sair da conta','','del')}${L('delacc','Excluir conta e dados','','del')}
@@ -4106,7 +4140,7 @@ function settingsSheet(){
     if(k==='priv')return privSheet();if(k==='saude')return saudeSheet();if(k==='idade')return perfilConfSheet();
     if(k==='pol'){window.open(POL_URL,'_blank','noopener');return}if(k==='exp'){closeSheet();return exportData()}if(k==='delacc')return deleteSheet();
     if(k==='nick')textSheet('Seu nome no app',S.cfg.nick||'',v=>{if(v.trim().length>=2){S.cfg.nick=v.trim().slice(0,30);S.cfg.nickOk=1;change()}});
-    else if(k==='me')friendSheet(me);else if(k==='push'){if(localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'){pushOff().then(()=>{settingsSheet();toast('Notificações desligadas')})}else{pushSub(true).then(ok=>{localStorage.setItem('mt-push',(ok)?'1':'0');settingsSheet();toast(ok?'Notificações ativadas 🔔':(Notification.permission==='denied'?'Bloqueadas no celular. Libere em Configurações > Apps > Meu Treino > Notificações.':'Não deu pra ativar agora'))})}}else if(k==='mode')modeSheet();else if(k==='wu'){S.cfg.wu=S.cfg.wu===false?true:false;save();settingsSheet();toast(S.cfg.wu?'Aquecimento ligado':'Aquecimento desligado')}else if(k==='bk')backupsSheet();else if(k==='sz')toast(`Seu treino, histórico e dieta ocupam ${stKB()} KB na nuvem. O limite é 1.024 KB. ${stBytes>=ST_WARN?'Está perto: avise o Jean.':'Está tranquilo.'}`,5000);else if(k==='season')seasonSheet();else if(k==='niver')niverSheet();else if(k==='blk')blkSheet();else if(k==='bug')bugSheet();else if(k==='ideia')ideiaSheet();else if(k==='gym')gymSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
+    else if(k==='me')friendSheet(me);else if(k==='push'){if(localStorage.getItem('mt-push')==='1'&&Notification.permission==='granted'){pushOff().then(()=>{settingsSheet();toast('Notificações desligadas')})}else{pushSub(true).then(ok=>{localStorage.setItem('mt-push',(ok)?'1':'0');settingsSheet();toast(ok?'Notificações ativadas 🔔':(Notification.permission==='denied'?'Bloqueadas no celular. Libere em Configurações > Apps > Meu Treino > Notificações.':'Não deu pra ativar agora'))})}}else if(k==='mode')modeSheet();else if(k==='big'){S.cfg.big=S.cfg.big===false?true:false;save();settingsSheet();toast(S.cfg.big?'Exercício em tela cheia ligado':'Exercício em tela cheia desligado')}else if(k==='wu'){S.cfg.wu=S.cfg.wu===false?true:false;save();settingsSheet();toast(S.cfg.wu?'Aquecimento ligado':'Aquecimento desligado')}else if(k==='bk')backupsSheet();else if(k==='sz')toast(`Seu treino, histórico e dieta ocupam ${stKB()} KB na nuvem. O limite é 1.024 KB. ${stBytes>=ST_WARN?'Está perto: avise o Jean.':'Está tranquilo.'}`,5000);else if(k==='season')seasonSheet();else if(k==='niver')niverSheet();else if(k==='blk')blkSheet();else if(k==='bug')bugSheet();else if(k==='ideia')ideiaSheet();else if(k==='gym')gymSheet();else if(k==='song')songSheet();else if(k==='reset')$('reset').click();
     else if(k==='foco')focoSheet();else if(k==='up')upSheet();else if(k==='tempo')cfgSheet();else if(k==='ai')aiWizard();else if(k==='hab')habSheet();else if(k==='ntypes')ntypeSheet();else if(k==='tpl')tplSheet();else if(k==='aiundo')aiUndo();
     else if(k==='out')confirmSheet('Sair da sua conta neste aparelho?',()=>window.mtSignOut&&window.mtSignOut(),'Sair')});
 }

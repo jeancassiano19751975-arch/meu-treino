@@ -188,7 +188,7 @@ def test_aulinha_curta_pra_quem_e_novo(app):
     pg = app
     assert pg.evaluate("__t.tutList(0).length") <= 13
     assert pg.evaluate("__t.tutList(10)[0][1]") == "O app mudou bastante"
-    assert pg.evaluate("__t.tutList(36).length") == 1
+    assert pg.evaluate("__t.tutList(37).length") == 2
     pg.evaluate("const _t=new Date().getDay();if(!__t.S.days[_t].ex.length)__t.S.days[_t].ex=[{id:'q1',name:'Supino reto',sets:3,reps:'10',kg:40,rest:90,note:'',done:[],link:false,drop:0,dropPct:20}];localStorage.setItem('mt-tut','0');__t.S.cfg.tut=0;__t.maybeTut()")
     pg.wait_for_selector("#tut.on", timeout=8000)
     vistos = []
@@ -329,3 +329,26 @@ def test_treino_em_andamento_continua_no_hoje_depois_da_meia_noite(app):
       S.days[o]={name:'Ontem',ex:[{id:'o1',name:'Remada',sets:3,reps:'10',kg:40,rest:60,done:[10,null,null],dk:[40],link:false,drop:0,dropPct:20}],t0:n-5*3600e3};
       S.pmod=n-30*6e4;const a=__t.hojeDay();S.pmod=n-7*3600e3;const b=__t.hojeDay();return [a===o,b===td]})()""")
     assert r == [True, True]
+
+
+def test_exercicio_em_tela_cheia_fecha_sozinho_quando_termina(app):
+    app.evaluate("""(()=>{const S=__t.S,d=new Date().getDay();S.cfg.wu=false;S.cfg.mode='std';delete S.cfg.big;
+      S.days[d]={name:'Teste',ex:[{id:'f1',name:'Supino reto',sets:2,reps:'10',kg:30,rest:0,note:'',done:[],dk:[],link:false,drop:0,dropPct:20},
+        {id:'f2',name:'Crucifixo',sets:2,reps:'12',kg:10,rest:0,note:'',done:[],dk:[],link:false,drop:0,dropPct:20}]};
+      __t.setTab('hoje');__t.setOpen('f1');__t.render()})()""")
+    assert app.evaluate("document.body.classList.contains('foco')")
+    assert app.evaluate("getComputedStyle(document.querySelector('.ex.open')).position") == "fixed"
+    for s in (0, 1):
+        app.click(force=True, selector=f'.ex.open [data-a="set"][data-s="{s}"]')
+        app.click(force=True, selector='.ex.open [data-a="rep"]')
+    assert not app.evaluate("document.body.classList.contains('foco')")
+    assert app.evaluate("__t.S.days[new Date().getDay()].ex[0].done.filter(Boolean).length") == 2
+
+
+def test_libras_da_maquina_ficam_no_cantinho(app):
+    app.evaluate("""(()=>{const S=__t.S,d=new Date().getDay();S.cfg.wu=false;S.cfg.big=false;
+      S.days[d]={name:'Teste',ex:[{id:'m1',name:'Crucifixo inverso na máquina',sets:3,reps:'12',kg:90.7,rest:0,note:'',done:[],dk:[],link:false,drop:0,dropPct:20,lb:{p:[],bar:'0',sides:0,m:200,kg:90.7}}]};
+      __t.setTab('hoje');__t.setOpen(null);__t.render()})()""")
+    assert app.inner_text(".ex .lbtag") == "200 lb"
+    app.evaluate("__t.S.days[new Date().getDay()].ex[0].kg=95;__t.render()")
+    assert app.evaluate("document.querySelector('.ex .lbtag')") is None   # peso mudou: não mostra libra velha
