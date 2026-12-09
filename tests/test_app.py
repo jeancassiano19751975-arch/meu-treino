@@ -188,7 +188,7 @@ def test_aulinha_curta_pra_quem_e_novo(app):
     pg = app
     assert pg.evaluate("__t.tutList(0).length") <= 13
     assert pg.evaluate("__t.tutList(10)[0][1]") == "O app mudou bastante"
-    assert pg.evaluate("__t.tutList(37).length") == 2
+    assert pg.evaluate("__t.tutList(38).length") == 1
     pg.evaluate("const _t=new Date().getDay();if(!__t.S.days[_t].ex.length)__t.S.days[_t].ex=[{id:'q1',name:'Supino reto',sets:3,reps:'10',kg:40,rest:90,note:'',done:[],link:false,drop:0,dropPct:20}];localStorage.setItem('mt-tut','0');__t.S.cfg.tut=0;__t.maybeTut()")
     pg.wait_for_selector("#tut.on", timeout=8000)
     vistos = []
@@ -352,3 +352,19 @@ def test_libras_da_maquina_ficam_no_cantinho(app):
     assert app.inner_text(".ex .lbtag") == "200 lb"
     app.evaluate("__t.S.days[new Date().getDay()].ex[0].kg=95;__t.render()")
     assert app.evaluate("document.querySelector('.ex .lbtag')") is None   # peso mudou: não mostra libra velha
+
+
+def test_ultima_carga_e_recorde_no_cantinho(app):
+    app.evaluate("""(()=>{const S=__t.S,d=new Date().getDay(),D=864e5;S.cfg.wu=false;S.cfg.big=false;delete S.cfg.kgc;
+      S.days[d]={name:'Teste',ex:[{id:'k1',name:'Supino reto',sets:3,reps:'10',kg:40,rest:0,note:'',done:[],dk:[],link:false,drop:0,dropPct:20}]};
+      S.hist.k1=[{d:Date.now()-14*D,kg:45,reps:[8,8,8],n:'Supino reto'},{d:Date.now()-7*D,kg:40,reps:[10,10,10],n:'Supino reto'}];
+      __t.setTab('hoje');__t.setOpen(null);__t.render()})()""")
+    tx = app.inner_text(".ex .kgtag")
+    assert "40 kg" in tx and "45 kg" in tx and "novo" not in tx
+    # hoje passou do recorde: mostra o novo
+    app.evaluate("(()=>{const e=__t.S.days[new Date().getDay()].ex[0];e.done=[10];e.dk=[47.5];__t.render()})()")
+    assert "47,5 kg" in app.inner_text(".ex .kgtag") and "novo" in app.inner_text(".ex .kgtag")
+    # desligado em Configurações
+    app.evaluate("__t.S.cfg.kgc=false;__t.render()")
+    assert app.evaluate("document.querySelector('.ex .kgtag')") is None
+    assert app.erros == []
