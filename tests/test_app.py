@@ -188,7 +188,7 @@ def test_aulinha_curta_pra_quem_e_novo(app):
     pg = app
     assert pg.evaluate("__t.tutList(0).length") <= 13
     assert pg.evaluate("__t.tutList(10)[0][1]") == "O app mudou bastante"
-    assert pg.evaluate("__t.tutList(38).length") == 1
+    assert pg.evaluate("__t.tutList(39).length") == 1
     pg.evaluate("const _t=new Date().getDay();if(!__t.S.days[_t].ex.length)__t.S.days[_t].ex=[{id:'q1',name:'Supino reto',sets:3,reps:'10',kg:40,rest:90,note:'',done:[],link:false,drop:0,dropPct:20}];localStorage.setItem('mt-tut','0');__t.S.cfg.tut=0;__t.maybeTut()")
     pg.wait_for_selector("#tut.on", timeout=8000)
     vistos = []
@@ -367,4 +367,13 @@ def test_ultima_carga_e_recorde_no_cantinho(app):
     # desligado em Configurações
     app.evaluate("__t.S.cfg.kgc=false;__t.render()")
     assert app.evaluate("document.querySelector('.ex .kgtag')") is None
+    assert app.erros == []
+
+
+def test_testar_notificacoes_abre_e_mostra_resultado(app):
+    app.evaluate("__t.setMe('u-teste')")
+    app.evaluate("__t.pushTest()")
+    app.wait_for_function("document.querySelector('#sheet') && /Testar notificações/.test(document.querySelector('#sheet').innerText) && !/Testando…/.test(document.querySelector('#sheet').innerText)", timeout=15000)
+    tx = app.inner_text("#sheet")
+    assert "✅" in tx or "❌" in tx
     assert app.erros == []
