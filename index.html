@@ -2523,7 +2523,7 @@ async function pushSub(ask){
 /* testar notificações: confere cada etapa (permissão, serviço do app, aviso local, inscrição, login, servidor) e mostra onde quebra */
 async function pushTest(){const R=[],ok=(b,t)=>R.push([!!b,t]);
   const draw=fim=>{sheet(`<h2>Testar notificações</h2><div class="hist" style="line-height:1.8;margin:8px 0 12px">${R.map(([b,t])=>(b?'✅ ':'❌ ')+esc(t)).join('<br>')}${fim?'':'<br>Testando…'}</div>${fim?`<div class="sub" style="margin-bottom:12px">Se tudo deu ✅ e o aviso de teste apareceu, o celular está certo; aí o problema é no servidor de avisos. Tire um print e mande pro Jean.</div><div class="row"><button id="cn" class="sec">Fechar</button><button id="ptre" class="pri">Refazer inscrição</button></div>`:''}`);
-    const b=$('ptre');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='Refazendo…';await pushOff();const r=await pushSub(true);localStorage.setItem('mt-push',r?'1':'0');pushTest()}};
+    const b=$('ptre');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='Refazendo…';const r=await pushFresh();localStorage.setItem('mt-push',r?'1':'0');pushTest()}};
   const pega=(pr,ms)=>Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j(new Error('demorou demais')),ms))]);
   draw(0);
   try{
@@ -2545,7 +2545,11 @@ function pushAskSheet(){
   $('paY').onclick=async()=>{closeSheet();const ok=await pushSub(true);localStorage.setItem('mt-push',ok?'1':'0');localStorage.setItem('mt-pask','1');toast(ok?'Notificações ativadas 🔔':(window.Notification&&Notification.permission==='denied'?'Notificações bloqueadas. Libere nas configurações do celular.':'Não deu pra ativar agora'))};
   $('paN').onclick=()=>{localStorage.setItem('mt-pask','1');closeSheet()};
 }
-function pushBoot(){if(!pushOK()||!me)return;if(Notification.permission==='granted'&&localStorage.getItem('mt-push')!=='0'){pushSub(false).then(ok=>{if(ok)localStorage.setItem('mt-push','1')})}
+/* inscrição nova de 7 em 7 dias: se o Google invalidou a antiga, o servidor apaga e o celular continuava mandando a velha (avisos paravam sem erro) */
+async function pushFresh(){try{const reg=await navigator.serviceWorker.ready,old=await reg.pushManager.getSubscription();
+  if(old){await pushPost('/unsub',{endpoint:old.endpoint}).catch(()=>{});await old.unsubscribe().catch(()=>{})}
+  localStorage.removeItem('mt-psub');const ok=await pushSub(true);if(ok)localStorage.setItem('mt-pfresh',String(Date.now()));return ok}catch(e){errLog('pushFresh',e);return false}}
+function pushBoot(){if(!pushOK()||!me)return;if(Notification.permission==='granted'&&localStorage.getItem('mt-push')!=='0'){const f=+localStorage.getItem('mt-pfresh')||0;(Date.now()-f>7*864e5?pushFresh():pushSub(false)).then(ok=>{if(ok)localStorage.setItem('mt-push','1')})}
   else if(Notification.permission==='default'&&!localStorage.getItem('mt-pask')){let n=0;const iv=setInterval(()=>{if(++n>90||localStorage.getItem('mt-pask'))return clearInterval(iv);if(n<3||!tutDone()||X||DM.cur||$('ov').classList.contains('on')||$('tut').classList.contains('on')||$('ad').classList.contains('on'))return;clearInterval(iv);pushAskSheet()},2000)}}
 
 /* ===== aquecimento (1x por dia) ===== */
