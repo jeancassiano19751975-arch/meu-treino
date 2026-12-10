@@ -293,7 +293,7 @@ def test_desafio_corpo_inteiro(app):
     """Todas as partes pintadas na mesma semana: fecha o desafio, +20 pts e conquista."""
     pg = app
     r = pg.evaluate("""()=>{const S=__t.S,n=Date.now();S.log=[];S.hist={};S.mx={};S.ach={};S.achP={};
-      const P=__t.MPARTS.map(p=>p[0]);
+      const P=__t.MPARTS.filter(p=>!p[4]).map(p=>p[0]);  /* extras (canela) não entram na meta */
       P.slice(0,-1).forEach((k,i)=>{S.mx['ex '+k]={[k]:1};S.hist['h'+i]=[{d:n,n:'Ex '+k,kg:10,reps:[10]}]});
       const antes=__t.bodyNow().n,p0=__t.myScore().pts;
       const k=P[P.length-1];S.mx['ex '+k]={[k]:1};S.hist.hz=[{d:n,n:'Ex '+k,kg:10,reps:[10]}];
@@ -304,6 +304,24 @@ def test_desafio_corpo_inteiro(app):
     pg.evaluate("__t.setTab('corpo');__t.render()")
     assert "Desafio Corpo inteiro" in pg.inner_text("main")
     assert not pg.erros
+
+
+def test_canela_e_agachamento_russo_mostram_o_que_trabalham(app):
+    """Elevação de ponta de pé = canela (tibial), não panturrilha; agachamento russo (cossaco) pega adutor e glúteo forte.
+    A canela pinta no boneco, mas não vira obrigação do "corpo inteiro" (não muda semanas e pontos já ganhos)."""
+    r = app.evaluate("""()=>{const T=__t,S=T.S;
+      const ps=T.musclesOf('Elevação de ponta de pé'),pp=T.musclesOf('Elevação na ponta dos pés'),ar=T.musclesOf('Agachamento russo');
+      S.mx={'elevacao de ponta de pe':{gastro:1}};const velho=T.musclesOf('Elevação de ponta de pé');S.mx={};
+      const outros=['Elevação tibial na parede','Tibialis raise','Flexão dorsal com elástico','Flexão dorsal na polia baixa','Flexão dorsal com Tib Bar','Dorsiflexão com anilha'].filter(n=>!T.musclesOf(n).tibial);
+      return {ps,pp,ar,velho,outros,fd:T.musclesOf('Flexão dorsal'),body:T.bodyNow().miss.some(p=>p[0]==='tibial'),
+        svg:(T.bodySVG?T.bodySVG(T.muscleWeek()):'')}}""")
+    assert r["ps"] == {"tibial": 1} and r["velho"] == {"tibial": 1} and r["fd"] == {"tibial": 1}
+    assert r["pp"].get("gastro") == 1
+    assert r["outros"] == [], r["outros"]
+    assert r["ar"].get("adutores") == 1 and r["ar"].get("glut_max") == 1 and r["ar"].get("quad_vl") == 1
+    assert not r["body"]
+    if r["svg"]:
+        assert 'data-mp="tibial"' in r["svg"]
 
 
 def test_series_marcadas_sem_internet_nao_somem_ao_reabrir(app):
