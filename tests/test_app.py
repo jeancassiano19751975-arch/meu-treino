@@ -417,3 +417,18 @@ def test_desafio_habito_conta_todo_dia_sem_treino(app):
     assert "Cumpri hoje" in r["box"]
     assert r["merge"] == {"h1": ["a", "b"], "h2": ["c"]}
     assert not pg.erros
+
+
+def test_converter_desafio_antigo_pra_habito_mantem_dias(app):
+    """Desafio 'mais dias na academia' vira Hábito diário: os dias de treino já contados no período continuam."""
+    pg = app
+    r = pg.evaluate("""()=>{const S=__t.S,DAY=864e5,n=Date.now(),dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+      __t.setMe('eu');S.soc.hab={};S.log=[{d:n-2*DAY,min:60,sets:10},{d:n-4*DAY,min:60,sets:10},{d:n-20*DAY,min:60,sets:10}];
+      const c={id:'v1',title:'Sem masturbação',metric:'dias',start:dk(n-6*DAY),end:dk(n+20*DAY),prize:'Pizza',loser:'',members:['eu'],by:'eu',at:n-6*DAY};
+      S.soc.chs=[c];S.soc.acc.v1=__t.terms(c);
+      const antes=__t.chInfo(c).M[0].n;
+      __t.habConvert('v1');document.getElementById('cy').click();
+      const c2=S.soc.chs[0],i=__t.chInfo(c2);
+      return {antes,metric:c2.metric,depois:i.M[0].n,st:i.st}}""")
+    assert r["antes"] == 2 and r["metric"] == "hab" and r["depois"] == 2 and r["st"] == "rol"
+    assert not pg.erros

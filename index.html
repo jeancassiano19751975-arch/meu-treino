@@ -2985,10 +2985,11 @@ function socAction(a,b){
   else if(a==='planx'){S.plans=S.plans.filter(p=>p.date!==dkey(Date.now()));change();if(PUSH_URL&&me)pushPost('/plan',{at:0}).catch(()=>{})}
   else if(a==='rkm'){rkMode=b.dataset.v;render()}
   else if(a==='newch')chSheet();
-  else if(a==='chacc'){const c=allCh().find(x=>x.id===b.dataset.c);if(c){S.soc.acc[c.id]=terms(c);S.soc.declCh=S.soc.declCh.filter(x=>x!==c.id);change();toast('Desafio aceito 🤝')}}
+  else if(a==='chacc'){const c=allCh().find(x=>x.id===b.dataset.c);if(c){S.soc.acc[c.id]=terms(c);habSeed(c);S.soc.declCh=S.soc.declCh.filter(x=>x!==c.id);change();toast('Desafio aceito 🤝')}}
   else if(a==='chrej'){S.soc.declCh=[...new Set([...S.soc.declCh,b.dataset.c])];delete S.soc.acc[b.dataset.c];change();toast('Desafio recusado')}
   else if(a==='chdel')confirmSheet(b.dataset.e==='1'?'Remover esse desafio da lista?':'Cancelar esse desafio pra todo mundo?',()=>{S.soc.chs=S.soc.chs.filter(x=>x.id!==b.dataset.c);change()},b.dataset.e==='1'?'Remover':'Cancelar desafio');
   else if(a==='chhide'){S.soc.declCh=[...new Set([...S.soc.declCh,b.dataset.c])];change()}
+  else if(a==='chconv')habConvert(b.dataset.c);
   else if(a==='chhab')habToggle(b.dataset.c,b.dataset.k);
   else if(a==='chpaid'){S.soc.paid[b.dataset.c]=!S.soc.paid[b.dataset.c];change()}
   else gAction(a,b);
@@ -3255,6 +3256,14 @@ function habToggle(id,k){const c=allCh().find(x=>x.id===id);if(!c||c.metric!=='h
   const t=dkey(Date.now()),y=dkey(Date.now()-DAY);if((k!==t&&k!==y)||k<c.start||k>c.end)return;
   const a=new Set(S.soc.hab[id]||[]),had=a.has(k);had?a.delete(k):a.add(k);S.soc.hab[id]=[...a].sort();change();
   if(!had)toast(k===t?'Dia marcado ✓ Segue firme!':'Ontem marcado ✓')}
+/* desafio antigo convertido pra hábito: os dias de treino que já contavam no período viram dias marcados (cada um preenche os seus ao aceitar) */
+function habSeed(c){if(!c||c.metric!=='hab'||!c.conv||(S.soc.hab[c.id]||[]).length)return;const t=dkey(Date.now());
+  const a=myDatesArr().filter(k=>k>=c.start&&k<=c.end&&k<=t);if(a.length)S.soc.hab[c.id]=a}
+function habConvert(id){const c=S.soc.chs.find(x=>x.id===id);if(!c||c.by!==me||c.metric==='hab')return;
+  const solo=c.members.length===1;
+  confirmSheet(`Transformar "${String(c.title).slice(0,40)}" em Hábito diário? Passa a contar pelo ✓ marcado todo dia, sem precisar treinar. Os dias que já contaram continuam.${solo?'':' A galera precisa aceitar de novo.'}`,()=>{
+    S.soc.chs=S.soc.chs.map(x=>x.id===id?Object.assign({},x,{metric:'hab',conv:Date.now(),at:Date.now()}):x);
+    const n=S.soc.chs.find(x=>x.id===id);S.soc.acc[id]=terms(n);habSeed(n);change();toast('Agora é Hábito diário ✓')},'Transformar')}
 function habStreak(c,arr){const A=new Set(arr);let t=Date.now();if(!A.has(dkey(t)))t-=DAY;let n=0;while(A.has(dkey(t))&&dkey(t)>=c.start){n++;t-=DAY}return n}
 function chInfo(c){
   const M=c.members.map(m=>({u:m,d:memberData(m)}));
@@ -3287,6 +3296,7 @@ function challengesHTML(){
     ${c.metric==='hab'&&I.st==='rol'&&c.members.includes(me)?habBox(c):''}
     <div class="row" style="margin-top:10px">
       ${I.st==='pend'&&!iAcc?`<button class="pri" data-a="chacc" data-c="${esc(c.id)}">Aceitar desafio</button>${mine?'':`<button class="sec" data-a="chrej" data-c="${esc(c.id)}">Recusar</button>`}`:''}
+      ${mine&&c.metric!=='hab'&&['pend','agen','rol'].includes(I.st)?`<button class="sec" data-a="chconv" data-c="${esc(c.id)}">Virar Hábito diário</button>`:''}
       ${mine&&['pend','rec','agen'].includes(I.st)?`<button class="sec del" data-a="chdel" data-c="${esc(c.id)}">Cancelar desafio</button>`:''}
       ${I.st==='fim'&&I.top>0&&!I.tie&&!I.win.some(x=>x.u===me)?`<button class="sec" data-a="chpaid" data-c="${esc(c.id)}">${S.soc.paid[c.id]?'Desmarcar pagamento':'Já paguei'}</button>`:''}
       ${I.st==='fim'||(I.st==='rec'&&!mine)?(mine?`<button class="sec" data-a="chdel" data-e="1" data-c="${esc(c.id)}">Remover</button>`:`<button class="sec" data-a="chhide" data-c="${esc(c.id)}">Esconder</button>`):''}
@@ -3390,7 +3400,7 @@ function maybeAd(){
   $('ad').classList.add('on');
   const close=()=>{adMark(c.id);$('ad').classList.remove('on');setTimeout(maybeAd,400)};
   $('adx').onclick=close;$('ad').onclick=e=>{if(e.target.id==='ad')close()};
-  $('ady').onclick=()=>{S.soc.acc[c.id]=terms(c);S.soc.declCh=S.soc.declCh.filter(x=>x!==c.id);close();change();toast('Desafio aceito 🤝 Bora!')};
+  $('ady').onclick=()=>{S.soc.acc[c.id]=terms(c);habSeed(c);S.soc.declCh=S.soc.declCh.filter(x=>x!==c.id);close();change();toast('Desafio aceito 🤝 Bora!')};
   $('adv').onclick=()=>{close();tab='amigos';render();window.scrollTo(0,0)};
   $('adn').onclick=()=>{S.soc.declCh=[...new Set([...S.soc.declCh,c.id])];close();change();toast('Desafio recusado')};
 }
