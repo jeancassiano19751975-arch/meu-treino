@@ -2378,7 +2378,7 @@ async function dmSend(txt,wk){
   DM.busy=false;
 }
 function openFromUrl(){try{const q=new URLSearchParams(location.search),d=q.get('dm'),t=q.get('tab');if(!d&&!t)return;history.replaceState(history.state,'',location.pathname+'?app=1');if(t&&['hoje','treino','evo','corpo','amigos','guilda'].includes(t)){tab=t;if(t==='guilda'){G.pick=true;gPickUnread()}render()}if(d&&fr[d])setTimeout(()=>dmOpen(d),300)}catch(e){}}
-navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const u=e.data&&e.data.open;if(!u)return;try{const q=new URL(u).searchParams,d=q.get('dm'),t=q.get('tab');if(d&&fr[d]){closeSheet();dmOpen(d)}else if(t&&['hoje','treino','evo','corpo','amigos','guilda'].includes(t)){if(DM.cur)dmClose();tab=t;if(t==='guilda'){G.pick=true;gPickUnread()}render()}}catch(x){}});
+navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.ding&&!document.hidden){ding();return}const u=e.data&&e.data.open;if(!u)return;try{const q=new URL(u).searchParams,d=q.get('dm'),t=q.get('tab');if(d&&fr[d]){closeSheet();dmOpen(d)}else if(t&&['hoje','treino','evo','corpo','amigos','guilda'].includes(t)){if(DM.cur)dmClose();tab=t;if(t==='guilda'){G.pick=true;gPickUnread()}render()}}catch(x){}});
 function gWk(v){if(!v||typeof v!=='object'||!Array.isArray(v.ex)||!v.ex.length)return null;return {n:String(v.n||'Treino').slice(0,40),by:String(v.by||''),nick:String(v.nick||'Alguém').slice(0,30),at:+v.at||0,ex:v.ex.slice(0,20).map(e=>({name:String(e&&e.name||'Exercício').slice(0,60),sets:Math.max(1,Math.min(10,+(e&&e.sets)||3)),reps:String(e&&e.reps||'10').slice(0,10),kg:Math.max(0,+(e&&e.kg)||0),rest:+(e&&e.rest)||90}))}}
 /* montar o Treino da Guilda (não mexe no treino pessoal) */
 function gwSave(n,ex){const g=gCur();if(!g)return;const wk={n:String(n||'Treino da Guilda').slice(0,40),ex:ex.slice(0,20).map(e=>({name:String(e.name).slice(0,60),sets:Math.max(1,Math.min(10,+e.sets||3)),reps:String(e.reps||'10').slice(0,10),kg:Math.max(0,+e.kg||0),rest:+e.rest||90})),by:me,nick:String(S.cfg.nick||'Atleta').slice(0,30),at:Date.now()};
@@ -2530,7 +2530,7 @@ async function pushSub(ask){
 }
 /* testar notificações: confere cada etapa (permissão, serviço do app, aviso local, inscrição, login, servidor) e mostra onde quebra */
 async function pushTest(){const R=[],ok=(b,t)=>R.push([!!b,t]);
-  const draw=fim=>{sheet(`<h2>Testar notificações</h2><div class="hist" style="line-height:1.8;margin:8px 0 12px">${R.map(([b,t])=>(b?'✅ ':'❌ ')+esc(t)).join('<br>')}${fim?'':'<br>Testando…'}</div>${fim?`<div class="sub" style="margin-bottom:12px">Se tudo deu ✅ e o aviso de teste apareceu, o celular está certo; aí o problema é no servidor de avisos. Tire um print e mande pro Jean.</div><div class="row"><button id="cn" class="sec">Fechar</button><button id="ptre" class="pri">Refazer inscrição</button></div>`:''}`);
+  const draw=fim=>{sheet(`<h2>Testar notificações</h2><div class="hist" style="line-height:1.8;margin:8px 0 12px">${R.map(([b,t])=>(b?'✅ ':'❌ ')+esc(t)).join('<br>')}${fim?'':'<br>Testando…'}</div>${fim?`<div class="sub" style="margin-bottom:12px">Se tudo deu ✅ e o aviso de teste apareceu, o celular está certo; aí o problema é no servidor de avisos. Tire um print e mande pro Jean.<br>Apareceu mas sem som? No Android: Configurações › Apps › Meu Treino › Notificações › Geral › ligue “Alertar” e escolha um som. Confira também se o celular não está no silencioso.</div><div class="row"><button id="cn" class="sec">Fechar</button><button id="ptre" class="pri">Refazer inscrição</button></div>`:''}`);
     const b=$('ptre');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='Refazendo…';const r=await pushFresh();localStorage.setItem('mt-push',r?'1':'0');pushTest()}};
   const pega=(pr,ms)=>Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j(new Error('demorou demais')),ms))]);
   draw(0);
@@ -2539,7 +2539,7 @@ async function pushTest(){const R=[],ok=(b,t)=>R.push([!!b,t]);
     ok(me,me?'Conectado na sua conta':'Sem login: entre na conta');if(!me)return;
     const p=Notification.permission;ok(p==='granted','Permissão do celular: '+(p==='granted'?'liberada':p==='denied'?'bloqueada (libere nas configurações do Android › Apps › Meu Treino › Notificações)':'ainda não pedida'));if(p!=='granted')return;
     const reg=await pega(navigator.serviceWorker.ready,8000);ok(1,'Serviço do app rodando');
-    try{await reg.showNotification('Teste do Meu Treino',{body:'Se apareceu, o celular está mostrando os avisos.',tag:'mt-teste',icon:'icon-192.png',badge:'badge.png'});ok(1,'Aviso de teste mandado pelo próprio celular (apareceu aí em cima?)')}catch(e){ok(0,'O celular não deixou mostrar o aviso: '+(e&&e.message||e))}
+    try{await reg.showNotification('Teste do Meu Treino',{body:'Se apareceu, o celular está mostrando os avisos.',tag:'mt-teste',renotify:true,silent:false,vibrate:[200,100,200],icon:'icon-192.png',badge:'badge.png'});ok(1,'Aviso de teste mandado pelo próprio celular (apareceu aí em cima? tocou som?)')}catch(e){ok(0,'O celular não deixou mostrar o aviso: '+(e&&e.message||e))}
     let sub=await reg.pushManager.getSubscription();ok(sub,sub?'Inscrição de avisos ativa ('+new URL(sub.endpoint).host+')':'Sem inscrição de avisos');
     if(!sub){try{const k=(await (await pega(fetch(PUSH_URL+'/vapid'),10000)).json()).key;sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});ok(1,'Inscrição nova criada')}catch(e){ok(0,'Não deu pra criar a inscrição: '+(e&&e.message||e));return}}
     const tk=window.mtIdToken?await window.mtIdToken().catch(()=>''):'';ok(tk,tk?'Login aceito pelo servidor':'Login não gerou a chave pro servidor');if(!tk)return;
@@ -2853,6 +2853,7 @@ $('reset').onclick=()=>confirmSheet('Desmarcar todas as séries da semana?',()=>
 /* ===== treino guiado (modo otimizado) ===== */
 let X=null,xInt=null,actx=null;
 function beep(f=880,ms=180){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+ms/1000);o.start();o.stop(actx.currentTime+ms/1000)}catch(e){}}
+function ding(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();beep(880,150);setTimeout(()=>beep(1320,220),170)}catch(e){}}
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 const exs=()=>S.days[X.day].ex;
 const nextWork=k=>{for(;k<X.st.length;k++)if(X.st[k].t==='work')return X.st[k];return null};
