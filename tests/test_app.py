@@ -312,10 +312,12 @@ def test_canela_e_agachamento_russo_mostram_o_que_trabalham(app):
     r = app.evaluate("""()=>{const T=__t,S=T.S;
       const ps=T.musclesOf('Elevação de ponta de pé'),pp=T.musclesOf('Elevação na ponta dos pés'),ar=T.musclesOf('Agachamento russo');
       S.mx={'elevacao de ponta de pe':{gastro:1}};const velho=T.musclesOf('Elevação de ponta de pé');S.mx={};
-      return {ps,pp,ar,velho,fd:T.musclesOf('Flexão dorsal'),body:T.bodyNow().miss.some(p=>p[0]==='tibial'),
+      const outros=['Elevação tibial na parede','Tibialis raise','Flexão dorsal com elástico','Flexão dorsal na polia baixa','Flexão dorsal com Tib Bar','Dorsiflexão com anilha'].filter(n=>!T.musclesOf(n).tibial);
+      return {ps,pp,ar,velho,outros,fd:T.musclesOf('Flexão dorsal'),body:T.bodyNow().miss.some(p=>p[0]==='tibial'),
         svg:(T.bodySVG?T.bodySVG(T.muscleWeek()):'')}}""")
     assert r["ps"] == {"tibial": 1} and r["velho"] == {"tibial": 1} and r["fd"] == {"tibial": 1}
     assert r["pp"].get("gastro") == 1
+    assert r["outros"] == [], r["outros"]
     assert r["ar"].get("adutores") == 1 and r["ar"].get("glut_max") == 1 and r["ar"].get("quad_vl") == 1
     assert not r["body"]
     if r["svg"]:
