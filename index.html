@@ -728,7 +728,7 @@ if(!S||!S.days)S=seed();
 function fix(){
   S.cfg=Object.assign({autoUp:true,upKg:5,upSmall:2.5,upLim:20,mode:'std',target:60,spr:3,swap:120,trans:15,minRest:30,maxRest:120,nick:''},S.cfg||{});
   if(!S.cfg.v2){S.cfg.v2=1;S.cfg.maxRest=120}
-  S.hist=S.hist||{};S.log=S.log||[];S.body=S.body||[];S.soc=Object.assign({friends:[],out:[],declined:[],outN:{},acc:{},chs:[],declCh:[],paid:{}},S.soc||{});S.plans=S.plans||[];S.ach=S.ach||{};S.achP=S.achP||{};S.stat=S.stat||{};S.chHist=S.chHist||[];S.cfg.gseen=S.cfg.gseen||{};S.diet=S.diet||null;S.dietLog=S.dietLog||{};S.food=S.food||{};S.bio=S.bio||[];S.bioDel=S.bioDel||[];S.sd=S.sd&&typeof S.sd==='object'?S.sd:{};['lab','dob','pa','fis'].forEach(k=>{if(!Array.isArray(S.sd[k]))S.sd[k]=[]});S.sdDel=Array.isArray(S.sdDel)?S.sdDel:[];
+  S.hist=S.hist||{};S.log=S.log||[];S.body=S.body||[];S.soc=Object.assign({friends:[],out:[],declined:[],outN:{},acc:{},chs:[],declCh:[],paid:{},hab:{}},S.soc||{});if(!S.soc.hab||typeof S.soc.hab!=='object')S.soc.hab={};S.plans=S.plans||[];S.ach=S.ach||{};S.achP=S.achP||{};S.stat=S.stat||{};S.chHist=S.chHist||[];S.cfg.gseen=S.cfg.gseen||{};S.diet=S.diet||null;S.dietLog=S.dietLog||{};S.food=S.food||{};S.bio=S.bio||[];S.bioDel=S.bioDel||[];S.sd=S.sd&&typeof S.sd==='object'?S.sd:{};['lab','dob','pa','fis'].forEach(k=>{if(!Array.isArray(S.sd[k]))S.sd[k]=[]});S.sdDel=Array.isArray(S.sdDel)?S.sdDel:[];
   S.days.forEach(d=>d.ex.forEach(e=>{e.link=!!e.link;e.drop=e.drop||0;e.dropPct=e.dropPct||20;e.done=(e.done||[]).map(v=>v===true?tgt(e):v||null);e.dk=Array.isArray(e.dk)?e.dk:[];if(isCardio(e)&&e.sets!==1){e.sets=1;e.done=e.done.slice(0,1)}}));
 }
 /* cardio: conta tempo (minutos) em vez de séries. e.cardio 1/0 = escolha da pessoa; sem escolha, vale pelo nome */
@@ -2956,7 +2956,7 @@ function pushProfile(){
   if(DELETING)return;
   if(!db||!me||!S.cfg.code||soc==='ro'||!synced)return;
   clearTimeout(pubT);pubT=setTimeout(async()=>{
-    const body={code:S.cfg.code,nick:S.cfg.nick||'Atleta',friends:S.soc.friends,out:S.soc.out,declined:S.soc.declined,chs:S.soc.chs,acc:S.soc.acc,declCh:S.soc.declCh,paid:S.soc.paid,share:shareJSON(),live:privOn('agora')?liveAt():0,lvx:privOn('agora')&&liveAt()?liveX():null,pic:okPic(S.cfg.pic)?S.cfg.pic:'',see:seeList()};
+    const body={code:S.cfg.code,nick:S.cfg.nick||'Atleta',friends:S.soc.friends,out:S.soc.out,declined:S.soc.declined,chs:S.soc.chs,acc:S.soc.acc,declCh:S.soc.declCh,paid:S.soc.paid,hab:S.soc.hab,share:shareJSON(),live:privOn('agora')?liveAt():0,lvx:privOn('agora')&&liveAt()?liveX():null,pic:okPic(S.cfg.pic)?S.cfg.pic:'',see:seeList()};
     pushCode(body.nick);
     const str=JSON.stringify(body);if(str===pubLast)return;
     if(pubBusy){pubAgain=true;return}pubBusy=true;
@@ -2989,6 +2989,7 @@ function socAction(a,b){
   else if(a==='chrej'){S.soc.declCh=[...new Set([...S.soc.declCh,b.dataset.c])];delete S.soc.acc[b.dataset.c];change();toast('Desafio recusado')}
   else if(a==='chdel')confirmSheet(b.dataset.e==='1'?'Remover esse desafio da lista?':'Cancelar esse desafio pra todo mundo?',()=>{S.soc.chs=S.soc.chs.filter(x=>x.id!==b.dataset.c);change()},b.dataset.e==='1'?'Remover':'Cancelar desafio');
   else if(a==='chhide'){S.soc.declCh=[...new Set([...S.soc.declCh,b.dataset.c])];change()}
+  else if(a==='chhab')habToggle(b.dataset.c,b.dataset.k);
   else if(a==='chpaid'){S.soc.paid[b.dataset.c]=!S.soc.paid[b.dataset.c];change()}
   else gAction(a,b);
 }
@@ -3233,9 +3234,9 @@ const mutual=()=>S.soc.friends.filter(u=>fr[u]);
 function hsh(str){let h=5381;for(let i=0;i<str.length;i++)h=(h*33^str.charCodeAt(i))>>>0;return h.toString(36)}
 const terms=c=>{const b=[c.id,c.title,c.metric,c.start,c.end,c.prize,c.loser,c.members];if(c.mode==='times')b.push(c.teams);return hsh(JSON.stringify(b))};
 function memberData(u){
-  if(u===me)return {nick:S.cfg.nick||'Atleta',acc:S.soc.acc,declCh:S.soc.declCh,paid:S.soc.paid,dates:myDatesArr(),pdates:[...punctualSet(myLogs())]};
+  if(u===me)return {nick:S.cfg.nick||'Atleta',acc:S.soc.acc,declCh:S.soc.declCh,paid:S.soc.paid,hab:S.soc.hab,dates:myDatesArr(),pdates:[...punctualSet(myLogs())]};
   const d=fr[u]||ext[u];if(!d)return null;const sh=parse(d.share);
-  return {nick:nickOf(d),acc:d.acc&&typeof d.acc==='object'?d.acc:{},declCh:Array.isArray(d.declCh)?d.declCh:[],paid:d.paid&&typeof d.paid==='object'?d.paid:{},dates:Array.isArray(sh.dates)?sh.dates.map(String):[],pdates:Array.isArray(sh.pdates)?sh.pdates.map(String):[]};
+  return {nick:nickOf(d),acc:d.acc&&typeof d.acc==='object'?d.acc:{},declCh:Array.isArray(d.declCh)?d.declCh:[],paid:d.paid&&typeof d.paid==='object'?d.paid:{},hab:d.hab&&typeof d.hab==='object'?d.hab:{},dates:Array.isArray(sh.dates)?sh.dates.map(String):[],pdates:Array.isArray(sh.pdates)?sh.pdates.map(String):[]};
 }
 function allCh(){
   const L=[...S.soc.chs],ids=new Set(L.map(c=>c.id));
@@ -3247,12 +3248,20 @@ function watchMembers(){
   want.forEach(m=>{if(typeof m!=='string'||m===me||fr[m]||m in ext||Object.keys(ext).length>40)return;ext[m]=null;
     try{db.doc('profiles/'+m).onSnapshot(s=>{ext[m]=s.exists?s.data():null;if(tab==='amigos'||tab==='guilda')render();else renderFeed()},()=>{delete ext[m];setTimeout(watchMembers,5000)})}catch(e){}});
 }
+/* desafio de hábito ("sem X", "beber 2L"...): não depende de treino. Cada um marca ✓ no dia que cumpriu (hoje ou ontem, se esqueceu) */
+const habDays=(d,c)=>{const a=d&&d.hab&&d.hab[c.id];return Array.isArray(a)?a.map(String):[]};
+function habMerge(a,b){const o={};[a,b].forEach(x=>{if(x&&typeof x==='object')Object.keys(x).forEach(k=>{if(Array.isArray(x[k]))o[k]=[...new Set([...(o[k]||[]),...x[k].map(String)])].sort().slice(-400)})});return o}
+function habToggle(id,k){const c=allCh().find(x=>x.id===id);if(!c||c.metric!=='hab'||!c.members.includes(me))return;
+  const t=dkey(Date.now()),y=dkey(Date.now()-DAY);if((k!==t&&k!==y)||k<c.start||k>c.end)return;
+  const a=new Set(S.soc.hab[id]||[]),had=a.has(k);had?a.delete(k):a.add(k);S.soc.hab[id]=[...a].sort();change();
+  if(!had)toast(k===t?'Dia marcado ✓ Segue firme!':'Ontem marcado ✓')}
+function habStreak(c,arr){const A=new Set(arr);let t=Date.now();if(!A.has(dkey(t)))t-=DAY;let n=0;while(A.has(dkey(t))&&dkey(t)>=c.start){n++;t-=DAY}return n}
 function chInfo(c){
   const M=c.members.map(m=>({u:m,d:memberData(m)}));
   const t=dkey(Date.now()),T=terms(c);
   const acc=M.filter(x=>x.d&&x.d.acc[c.id]===T).length,dec=M.filter(x=>x.u!==c.by&&x.d&&x.d.declCh.includes(c.id));
   const st=dec.length?'rec':acc<M.length?'pend':t<c.start?'agen':t<=c.end?'rol':'fim';
-  M.forEach(x=>{const arr=x.d?(c.metric==='pont'?x.d.pdates:x.d.dates):[];x.n=arr.filter(k=>k>=c.start&&k<=c.end).length});
+  M.forEach(x=>{const arr=!x.d?[]:c.metric==='hab'?habDays(x.d,c):c.metric==='pont'?x.d.pdates:x.d.dates;x.n=arr.filter(k=>k>=c.start&&k<=c.end).length});
   let top,win,tie,tA=0,tB=0;
   if(c.mode==='times'&&c.teams){M.forEach(x=>{x.team=c.teams[x.u]==='B'?'B':'A';if(x.team==='A')tA+=x.n;else tB+=x.n});top=Math.max(tA,tB);tie=tA===tB;win=M.filter(x=>x.team===(tA>=tB?'A':'B'))}
   else{top=Math.max(0,...M.map(x=>x.n));win=M.filter(x=>x.n===top);tie=win.length===M.length}
@@ -3269,12 +3278,13 @@ function challengesHTML(){
     const lab={rec:['p','Recusado'],pend:['p','Esperando aceitar'],agen:['l','Começa '+fmtD(kts(c.start))],rol:['l','Valendo · faltam '+I.left+'d'],fim:['e','Encerrado']}[I.st];
     const by=(memberData(c.by)||{}).nick||'Amigo';
     h+=`<div class="chg"><div class="row" style="align-items:center;justify-content:space-between"><h4 style="flex:1">${esc(String(c.title).slice(0,60))}</h4><span class="st ${lab[0]}">${lab[1]}</span></div>
-    <div class="hist">${c.metric==='pont'?'Mais dias no horário avisado':'Mais dias na academia'} · ${fmtD(kts(c.start))} a ${fmtD(kts(c.end))} (${I.days} dias) · criado por ${esc(mine?'você':by)}</div>
+    <div class="hist">${c.metric==='hab'?'Hábito diário (marca ✓ todo dia)':c.metric==='pont'?'Mais dias no horário avisado':'Mais dias na academia'} · ${fmtD(kts(c.start))} a ${fmtD(kts(c.end))} (${I.days} dias) · criado por ${esc(mine?'você':by)}</div>
     <div class="box">${boxSVG(locked)}<div><span class="hist">${locked?'Caixa de prêmio trancada':'Caixa aberta · tranca quando todos aceitarem ('+I.acc+'/'+I.M.length+')'}</span><b>${esc(String(c.prize).slice(0,80))}</b><span class="hist">${esc(String(c.loser||'').slice(0,100))}</span></div></div>
     ${c.mode==='times'?`<div class="fd" style="justify-content:center;font-size:18px">Time A <b class="cond" style="font-size:26px">${I.tA}</b> × <b class="cond" style="font-size:26px">${I.tB}</b> Time B</div>`:''}
     ${I.M.slice().sort((a,b)=>(a.team||'').localeCompare(b.team||'')||b.n-a.n).map(x=>{const nk=x.d?x.d.nick:'…',ok=x.d&&x.d.acc[c.id]===terms(c);
       return `<div style="margin-top:8px"><div class="row" style="justify-content:space-between;font-size:15px"><span><b>${esc(x.u===me?'Você':nk)}</b>${x.team?` <span class="tag">Time ${x.team}</span>`:''}${I.st==='pend'||I.st==='rec'?` <span class="hist">${ok?'· aceitou':x.d&&x.d.declCh.includes(c.id)?'· recusou':'· aguardando'}</span>`:''}${I.st==='fim'&&I.top>0&&!I.tie&&!I.win.includes(x)?` <span class="hist">· ${x.d&&x.d.paid[c.id]?'pagou ✓':'deve pagar'}</span>`:''}</span><span class="cond" style="font-weight:800;font-size:20px">${x.n} ${x.n===1?'dia':'dias'}</span></div>${locked?`<div class="mbar"><i style="width:${x.n/I.days*100}%"></i></div>`:''}</div>`}).join('')}
-    ${I.st==='fim'?`<div class="fd" style="margin-top:12px">${I.top===0?'Ninguém treinou no período. Sem vencedor.':I.tie?'Empate geral! Ninguém paga.':`${ic('trophy',16,'il')} <span>${c.mode==='times'?`<b>Time ${I.win[0].team}</b> ganhou`:`<b>${esc(I.win.map(x=>x.u===me?'Você':x.d.nick).join(' e '))}</b> ${I.win.length>1?'empataram e dividem':'ganhou'}`}: ${esc(String(c.prize).slice(0,80))}</span>`}</div>`:''}
+    ${I.st==='fim'?`<div class="fd" style="margin-top:12px">${I.M.length===1?`Você cumpriu ${I.top} de ${I.days} dias${I.top===I.days?' 🏆 Perfeito!':''}`:I.top===0?(c.metric==='hab'?'Ninguém marcou nenhum dia. Sem vencedor.':'Ninguém treinou no período. Sem vencedor.'):I.tie?'Empate geral! Ninguém paga.':`${ic('trophy',16,'il')} <span>${c.mode==='times'?`<b>Time ${I.win[0].team}</b> ganhou`:`<b>${esc(I.win.map(x=>x.u===me?'Você':x.d.nick).join(' e '))}</b> ${I.win.length>1?'empataram e dividem':'ganhou'}`}: ${esc(String(c.prize).slice(0,80))}</span>`}</div>`:''}
+    ${c.metric==='hab'&&I.st==='rol'&&c.members.includes(me)?habBox(c):''}
     <div class="row" style="margin-top:10px">
       ${I.st==='pend'&&!iAcc?`<button class="pri" data-a="chacc" data-c="${esc(c.id)}">Aceitar desafio</button>${mine?'':`<button class="sec" data-a="chrej" data-c="${esc(c.id)}">Recusar</button>`}`:''}
       ${mine&&['pend','rec','agen'].includes(I.st)?`<button class="sec del" data-a="chdel" data-c="${esc(c.id)}">Cancelar desafio</button>`:''}
@@ -3283,41 +3293,47 @@ function challengesHTML(){
     </div></div>`});
   return h+'</div>';
 }
+function habBox(c){
+  const t=dkey(Date.now()),y=dkey(Date.now()-DAY),A=new Set(S.soc.hab[c.id]||[]),hoje=A.has(t),sq=habStreak(c,[...A]);
+  return `<div class="fd" style="margin-top:10px;flex-wrap:wrap;gap:8px"><span style="flex:1">${hoje?'<b>Hoje marcado ✓</b>':'Cumpriu hoje? Marca aí'}${sq?` · ${sq} ${sq===1?'dia seguido':'dias seguidos'} 🔥`:''}</span>
+  <button class="${hoje?'sec':'pri'}" style="flex:none;border-radius:12px;padding:0 14px" data-a="chhab" data-c="${esc(c.id)}" data-k="${t}">${hoje?'Desmarcar hoje':'✓ Cumpri hoje'}</button>
+  ${y>=c.start&&!A.has(y)?`<button class="sec" style="flex:none;border-radius:12px;padding:0 14px" data-a="chhab" data-c="${esc(c.id)}" data-k="${y}">Esqueci ontem ✓</button>`:''}</div>`}
+const habPend=()=>soc==='on'&&me?allCh().filter(c=>c.metric==='hab'&&c.members.includes(me)&&!S.soc.declCh.includes(c.id)&&chInfo(c).st==='rol'&&!(S.soc.hab[c.id]||[]).includes(dkey(Date.now()))):[];
 function chSheet(){
   if(soc!=='on'||!me){toast('Precisa estar conectado');return}
   const F=[...new Set([...mutual(),...gMembers()])].filter(u=>memberData(u));
-  if(!F.length){toast('Adicione um amigo ou entre numa guilda primeiro');return}
-  const nk=u=>memberData(u).nick;
+    const nk=u=>memberData(u).nick;
   const st={metric:'dias',dur:7,prize:'',sel:new Set(F.length===1?F:[]),title:'',start:dkey(Date.now()),loser:'Quem perder paga o prêmio pro vencedor',mode:'solo',teams:{[me]:'A'}};
   const draw=()=>{
     const pick=[me,...st.sel];
     sheet(`<h2>Novo desafio</h2><form id="chf" class="grid">
-    <label class="full">Nome do desafio<input name="ttl" maxlength="60" value="${esc(st.title)}" placeholder="Quem vai mais na academia?"></label>
-    <div class="full"><div class="sub">Tipo</div><div class="opts">${[['dias','Mais dias na academia'],['pont','Mais dias no horário avisado']].map(o=>`<button type="button" data-k="metric" data-v="${o[0]}" class="${st.metric===o[0]?'on':''}">${o[1]}</button>`).join('')}</div></div>
+    <label class="full">Nome do desafio<input name="ttl" maxlength="60" value="${esc(st.title)}" placeholder="${st.metric==='hab'?'Ex.: 30 dias sem refrigerante':'Quem vai mais na academia?'}"></label>
+    <div class="full"><div class="sub">Tipo</div><div class="opts">${[['dias','Mais dias na academia'],['pont','Mais dias no horário avisado'],['hab','Hábito diário (sem X, todo dia)']].map(o=>`<button type="button" data-k="metric" data-v="${o[0]}" class="${st.metric===o[0]?'on':''}">${o[1]}</button>`).join('')}</div></div>
     <div class="full"><div class="sub">Formato</div><div class="opts">${[['solo','Cada um por si'],['times','Times (A × B)']].map(o=>`<button type="button" data-k="mode" data-v="${o[0]}" class="${st.mode===o[0]?'on':''}">${o[1]}</button>`).join('')}</div></div>
-    <div class="full"><div class="sub">Duração</div><div class="opts">${[7,14,30].map(n=>`<button type="button" data-k="dur" data-v="${n}" class="${st.dur===n?'on':''}">${n} dias</button>`).join('')}</div></div>
+    <div class="full"><div class="sub">Duração</div><div class="opts">${(st.metric==='hab'?[7,14,30,60,90]:[7,14,30]).map(n=>`<button type="button" data-k="dur" data-v="${n}" class="${st.dur===n?'on':''}">${n} dias</button>`).join('')}</div></div>
     <label class="full">Começa em<input type="date" name="start" value="${esc(st.start)}" min="${dkey(Date.now())}"></label>
     <div class="full"><div class="row" style="align-items:center"><div class="sub" style="flex:1">Quem participa</div>${G.list.length?G.list.map(g=>`<button type="button" class="ghost" data-g="${esc(g.id)}">+ guilda ${esc(String(g.name).slice(0,20))}</button>`).join(''):''}</div>
-      ${F.map(u=>`<label class="chk" style="margin-top:6px"><input type="checkbox" data-m="${esc(u)}" ${st.sel.has(u)?'checked':''}> ${esc(nk(u))}</label>`).join('')}</div>
+      ${F.length?'':`<div class="hist" style="margin-top:6px">${st.metric==='hab'?'Sem amigos ainda: o desafio fica só seu.':'Adicione um amigo ou entre numa guilda pra desafiar alguém.'}</div>`}${F.map(u=>`<label class="chk" style="margin-top:6px"><input type="checkbox" data-m="${esc(u)}" ${st.sel.has(u)?'checked':''}> ${esc(nk(u))}</label>`).join('')}</div>
     ${st.mode==='times'?`<div class="full"><div class="sub">Monte os times</div>${pick.map(u=>`<div class="row" style="align-items:center;margin-top:6px"><span style="flex:1">${esc(u===me?'Você':nk(u))}</span><div class="opts">${['A','B'].map(t=>`<button type="button" data-t2="${esc(u)}" data-v="${t}" class="${(st.teams[u]||'A')===t?'on':''}">Time ${t}</button>`).join('')}</div></div>`).join('')}</div>`:''}
-    <div class="full"><div class="sub">Prêmio na caixa</div><div class="opts">${['Açaí','Pizza','Lanche','R$ 20','R$ 50','Suplemento'].map(p=>`<button type="button" data-k="prize" data-v="${p}" class="${st.prize===p?'on':''}">${p}</button>`).join('')}</div><input name="prize" maxlength="80" style="margin-top:6px" placeholder="Ou escreva o prêmio" value="${esc(st.prize)}"></div>
+    <div class="full"><div class="sub">Prêmio na caixa${st.metric==='hab'?' (opcional se for só você)':''}</div><div class="opts">${['Açaí','Pizza','Lanche','R$ 20','R$ 50','Suplemento'].map(p=>`<button type="button" data-k="prize" data-v="${p}" class="${st.prize===p?'on':''}">${p}</button>`).join('')}</div><input name="prize" maxlength="80" style="margin-top:6px" placeholder="Ou escreva o prêmio" value="${esc(st.prize)}"></div>
     <label class="full">Quem perde<input name="loser" maxlength="100" value="${esc(st.loser)}"></label>
-    <div class="note full">Depois que todo mundo aceitar, a caixa tranca e o desafio não muda mais. Conta 1 dia por treino finalizado no app.${st.mode==='times'?' Nos times, soma os dias de todo mundo do time.':''}</div>
+    <div class="note full">Depois que todo mundo aceitar, a caixa tranca e o desafio não muda mais. ${st.metric==='hab'?'Não precisa treinar: cada um marca ✓ no dia que cumpriu (dá pra marcar hoje ou ontem). Vence quem tiver mais dias marcados.':'Conta 1 dia por treino finalizado no app.'}${st.mode==='times'?' Nos times, soma os dias de todo mundo do time.':''}</div>
     <div class="row full"><button type="button" id="cn">Cancelar</button><button class="pri" type="submit">Criar e convidar</button></div></form>`);
     const f=$('chf'),E=f.elements,grab=()=>{st.title=E.ttl.value;st.start=E.start.value;st.loser=E.loser.value;st.prize=E.prize.value};
     f.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{grab();const k=b.dataset.k;if(k==='prize')st.prize=b.dataset.v;else st[k]=k==='dur'?+b.dataset.v:b.dataset.v;draw()});
     f.querySelectorAll('[data-t2]').forEach(b=>b.onclick=()=>{grab();st.teams[b.dataset.t2]=b.dataset.v;draw()});
     f.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grab();const g=G.list.find(x=>x.id===b.dataset.g);if(g)g.members.forEach(u=>{if(u!==me&&F.includes(u))st.sel.add(u)});draw()});
     f.querySelectorAll('[data-m]').forEach(c=>c.onchange=()=>{grab();c.checked?st.sel.add(c.dataset.m):st.sel.delete(c.dataset.m);if(st.mode==='times')draw()});
-    f.onsubmit=ev=>{ev.preventDefault();grab();const prize=st.prize.trim();
-      if(!st.sel.size){toast('Escolha pelo menos uma pessoa');return}if(!prize){toast('Coloque um prêmio na caixa');return}
+    f.onsubmit=ev=>{ev.preventDefault();grab();const solo=st.metric==='hab'&&!st.sel.size,prize=st.prize.trim()||(solo?'Orgulho próprio 💪':'');
+      if(!st.sel.size&&!solo){toast('Escolha pelo menos uma pessoa');return}if(!prize){toast('Coloque um prêmio na caixa');return}
+      if(solo&&st.mode==='times'){toast('Time precisa de pelo menos 2 pessoas');return}
       const members=[me,...st.sel],teams={};members.forEach(u=>teams[u]=st.teams[u]==='B'?'B':'A');
       if(st.mode==='times'&&(!members.some(u=>teams[u]==='A')||!members.some(u=>teams[u]==='B'))){toast('Cada time precisa de pelo menos 1 pessoa');return}
       const start=st.start&&st.start>=dkey(Date.now())?st.start:dkey(Date.now());
-      const c={id:uid()+uid(),title:st.title.trim()||(st.mode==='times'?'Time contra time':st.metric==='pont'?'Desafio da pontualidade':'Quem vai mais na academia?'),metric:st.metric,start,end:dkey(kts(start)+(st.dur-1)*DAY+36e5),prize,loser:st.loser.trim()||'Quem perder paga o prêmio',members,by:me,at:Date.now()};
+      const c={id:uid()+uid(),title:st.title.trim()||(st.mode==='times'?'Time contra time':st.metric==='hab'?'Hábito diário':st.metric==='pont'?'Desafio da pontualidade':'Quem vai mais na academia?'),metric:st.metric,start,end:dkey(kts(start)+(st.dur-1)*DAY+36e5),prize,loser:st.loser.trim()||'Quem perder paga o prêmio',members,by:me,at:Date.now()};
       if(st.mode==='times'){c.mode='times';c.teams=teams}
-      S.soc.chs=[...S.soc.chs,c].slice(-12);S.soc.acc[c.id]=terms(c);closeSheet();change();toast('Desafio criado! Esperando a galera aceitar');
-      gAuto('criou o desafio "'+c.title+'" · prêmio: '+prize)};
+      S.soc.chs=[...S.soc.chs,c].slice(-12);S.soc.acc[c.id]=terms(c);closeSheet();change();toast(solo?'Desafio criado! Marca ✓ todo dia':'Desafio criado! Esperando a galera aceitar');
+      if(!solo)gAuto('criou o desafio "'+c.title+'" · prêmio: '+prize)};
   };
   draw();
 }
@@ -3351,6 +3367,7 @@ function renderFeed(){
   if(tab==='amigos'||soc!=='on'){$('feed').innerHTML='';maybeAd();return}
   const L=friendsToday().filter(x=>!x.done).slice(0,3);
   let h=L.map(x=>`<div class="fd" data-go="1"><span style="flex:1"><b>${esc(x.nick)}</b> vai treinar hoje às <b>${esc(x.time)}</b></span></div>`).join('');
+  habPend().forEach(c=>{h+=`<div class="fd"><span style="flex:1"><b>${esc(String(c.title).slice(0,40))}</b>: cumpriu hoje?</span><button class="pri" style="flex:none;border-radius:12px;padding:0 14px" data-a="chhab" data-c="${esc(c.id)}" data-k="${dkey(Date.now())}">✓ Marcar</button></div>`});
   if(inv)h+=`<div class="fd" data-go="1"><span style="flex:1">Você tem <b>${inv} ${inv>1?'convites':'convite'} de desafio</b></span><b>Ver ›</b></div>`;
   $('feed').innerHTML=h;
   maybeAd();
@@ -3378,7 +3395,7 @@ function maybeAd(){
   $('adn').onclick=()=>{S.soc.declCh=[...new Set([...S.soc.declCh,c.id])];close();change();toast('Desafio recusado')};
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ad').classList.contains('on'))$('adx').click()});
-$('feed').onclick=e=>{if(e.target.closest('[data-go]')){tab='amigos';render();window.scrollTo(0,0)}};
+$('feed').onclick=e=>{const hb=e.target.closest('[data-a="chhab"]');if(hb){habToggle(hb.dataset.c,hb.dataset.k);return}if(e.target.closest('[data-go]')){tab='amigos';render();window.scrollTo(0,0)}};
 function notifyPlans(){
   const t=dkey(Date.now()),now=new Set(friendsToday().filter(x=>x.time).map(x=>x.u+'@'+x.time));
   if(seenPlans)friendsToday().forEach(x=>{if(x.time&&!seenPlans.has(x.u+'@'+x.time)&&!x.done){toast(x.nick+' vai treinar hoje às '+x.time,3500);buzz([100])}});
@@ -4438,7 +4455,7 @@ function mergeState(L,Rm){
   out.stat={};new Set([...Object.keys(A.stat||{}),...Object.keys(B.stat||{})]).forEach(k=>{out.stat[k]=Math.max((A.stat||{})[k]||0,(B.stat||{})[k]||0)});
   out.chHist=unionBy(A.chHist,B.chHist,x=>x.id);
   const sa=A.soc||{},sb=B.soc||{},u=k=>[...new Set([...(sa[k]||[]),...(sb[k]||[])])];
-  out.soc=Object.assign({},sa,sb,{friends:u('friends'),out:u('out'),declined:u('declined'),declCh:u('declCh'),acc:Object.assign({},sa.acc,sb.acc),paid:Object.assign({},sa.paid,sb.paid),outN:Object.assign({},sa.outN,sb.outN),chs:unionBy(sa.chs,sb.chs,x=>x.id,(o,n)=>(n.at||0)>(o.at||0)?n:o).slice(-12)});
+  out.soc=Object.assign({},sa,sb,{friends:u('friends'),out:u('out'),declined:u('declined'),declCh:u('declCh'),acc:Object.assign({},sa.acc,sb.acc),paid:Object.assign({},sa.paid,sb.paid),hab:habMerge(sa.hab,sb.hab),outN:Object.assign({},sa.outN,sb.outN),chs:unionBy(sa.chs,sb.chs,x=>x.id,(o,n)=>(n.at||0)>(o.at||0)?n:o).slice(-12)});
   out.diet=A.diet&&B.diet?((A.diet.at||0)>(B.diet.at||0)?A.diet:B.diet):(A.diet||B.diet||null);
   out.dietLog=Object.assign({},A.dietLog||{});Object.entries(B.dietLog||{}).forEach(([k,v])=>{const o=out.dietLog[k];if(!o||(v.at||0)>(o.at||0))out.dietLog[k]=v});
   out.food=Object.assign({},A.food||{});Object.entries(B.food||{}).forEach(([k,v])=>{const o=out.food[k];if(!o||(v.at||0)>(o.at||0))out.food[k]=v});

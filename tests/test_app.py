@@ -395,3 +395,25 @@ def test_testar_notificacoes_abre_e_mostra_resultado(app):
     tx = app.inner_text("#sheet")
     assert "✅" in tx or "❌" in tx
     assert app.erros == []
+
+
+def test_desafio_habito_conta_todo_dia_sem_treino(app):
+    """Desafio de hábito ("sem X"): conta pelo ✓ marcado no dia, não pelo treino. Dá pra marcar hoje e ontem, não antes."""
+    pg = app
+    r = pg.evaluate("""()=>{const S=__t.S,DAY=864e5,dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+      __t.setMe('eu');S.log=[];S.soc.hab={};
+      const c={id:'h1',title:'Sem refri',metric:'hab',start:dk(Date.now()-5*DAY),end:dk(Date.now()+5*DAY),prize:'Orgulho',loser:'',members:['eu'],by:'eu',at:Date.now()};
+      S.soc.chs=[c];S.soc.acc.h1=__t.terms(c);
+      const i0=__t.chInfo(c);
+      __t.habToggle('h1',dk(Date.now()));__t.habToggle('h1',dk(Date.now()-DAY));__t.habToggle('h1',dk(Date.now()-3*DAY));
+      const i1=__t.chInfo(c);
+      __t.habToggle('h1',dk(Date.now()));
+      const i2=__t.chInfo(c);
+      const m=__t.mergeState({days:[],soc:{hab:{h1:['a']}}},{days:[],soc:{hab:{h1:['b'],h2:['c']}}});
+      return {st:i0.st,n0:i0.M[0].n,n1:i1.M[0].n,n2:i2.M[0].n,box:__t.habBox(c),merge:m.soc.hab}}""")
+    assert r["st"] == "rol" and r["n0"] == 0
+    assert r["n1"] == 2  # hoje + ontem; 3 dias atrás não pode
+    assert r["n2"] == 1  # desmarcou hoje
+    assert "Cumpri hoje" in r["box"]
+    assert r["merge"] == {"h1": ["a", "b"], "h2": ["c"]}
+    assert not pg.erros
