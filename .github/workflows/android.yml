@@ -1,0 +1,88 @@
+# Gera o APK do Meu Treino (TWA + som de academia nas notificações) nos computadores do GitHub.
+# Assinatura: Secrets do repositório (Settings > Secrets and variables > Actions):
+#   MT_KEYSTORE_B64  = arquivo signing.keystore do PWABuilder em base64
+#   MT_KEYSTORE_PASS = senha do keystore      MT_KEY_ALIAS = alias da chave      MT_KEY_PASS = senha da chave
+# Com os Secrets: sai o APK assinado com a SUA chave (instala por cima do atual).
+#   Na main, se a chave for a mesma do APK do PWABuilder, o APK novo substitui o meu-treino.apk do site.
+# Sem os Secrets: sai só um APK de teste (debug), pra conferir se compila. Ele NÃO vai pro site.
+name: APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', '.github/workflows/android.yml']
+
+permissions:
+  contents: write
+
+# impressão digital da chave do APK original do PWABuilder (a mesma do assetlinks.json)
+env:
+  MT_CERT_SHA256: 69610269ee00565d0e19823f31cf933d6de0f3a7bc8c2051bbec386f57f6d9ac
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MT_KEYSTORE_B64: ${{ secrets.MT_KEYSTORE_B64 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: APK assinado (com a sua chave)
+        if: env.MT_KEYSTORE_B64 != ''
+        env:
+          MT_KEYSTORE_PASS: ${{ secrets.MT_KEYSTORE_PASS }}
+          MT_KEY_ALIAS: ${{ secrets.MT_KEY_ALIAS }}
+          MT_KEY_PASS: ${{ secrets.MT_KEY_PASS }}
+        run: |
+          echo "$MT_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/mt.keystore"
+          export MT_KEYSTORE="$RUNNER_TEMP/mt.keystore"
+          gradle -p android assembleRelease --no-daemon
+          mkdir -p out && cp android/app/build/outputs/apk/release/app-release.apk out/meu-treino.apk
+          rm -f "$RUNNER_TEMP/mt.keystore"
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs out/meu-treino.apk | head -5 || true
+
+      - name: APK de teste (sem chave)
+        if: env.MT_KEYSTORE_B64 == ''
+        run: |
+          gradle -p android assembleDebug --no-daemon
+          mkdir -p out && cp android/app/build/outputs/apk/debug/app-debug.apk out/meu-treino-TESTE.apk
+
+      - name: Conferir o APK
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          for f in out/*.apk; do "$BT"aapt2 dump badging "$f" | grep -E "package:|sdkVersion|uses-permission|launchable"; unzip -l "$f" | grep "res/raw\|anilhas" || true; ls -la "$f"; done
+          if [ -f out/meu-treino.apk ]; then
+            D=$("$BT"apksigner verify --print-certs out/meu-treino.apk | grep -m1 'SHA-256 digest' | awk '{print $NF}')
+            if [ "$D" = "$MT_CERT_SHA256" ]; then echo "::notice title=Chave certa::APK assinado com a chave do PWABuilder ($D)"; echo "MT_CHAVE_OK=1" >> "$GITHUB_ENV"
+            else echo "::error title=Chave errada::APK assinado com outra chave ($D). Ele abriria com barra de endereço."; exit 1; fi
+          else
+            echo "::warning title=Sem chave::Secrets MT_KEYSTORE_* não configurados: saiu só APK de teste (debug)."
+          fi
+
+      - name: Publicar no site (só main, só com a chave certa)
+        if: github.event_name == 'push' && env.MT_CHAVE_OK == '1'
+        run: |
+          cp out/meu-treino.apk meu-treino.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add meu-treino.apk
+          git commit -m "APK novo gerado pelo GitHub (${GITHUB_SHA::7})" && git push || echo "APK igual, nada pra publicar"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meu-treino-apk
+          path: out/*.apk
+          retention-days: 14
