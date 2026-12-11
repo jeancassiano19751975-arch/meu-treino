@@ -2862,14 +2862,19 @@ function clank(t0,v=1){const a=actx,o=a.destination;
   const n=a.createBuffer(1,a.sampleRate*.06|0,a.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,3);
   const b=a.createBufferSource(),hp=a.createBiquadFilter(),g=a.createGain();b.buffer=n;hp.type='highpass';hp.frequency.value=1800;g.gain.value=.35*v;b.connect(hp);hp.connect(g);g.connect(o);b.start(t0)}
 /* som do alarme: anilhas (padrão), voz "Let's go, baby!" (gravação de voz sintética livre, CC0, no arquivo alarme-voz.wav) ou bip */
-const AL_SONS=[['anilhas','Anilhas batendo'],['voz','Voz: “Let’s go, baby!”'],['bip','Bip']];
-const alSom=()=>(S&&S.cfg&&S.cfg.alSom)||'anilhas';
+const AL_SONS=[['alarme','Alarme (bem alto)'],['anilhas','Anilhas batendo'],['voz','Voz: “Let’s go, baby!”'],['bip','Bip']];
+const alSom=()=>(S&&S.cfg&&S.cfg.alSom)||'alarme';
+/* alarme de relógio digital: bipes rápidos em onda quadrada, passando por um compressor pra sair o mais alto possível */
+let alOut=null;
+function alarmeBips(){const a=actx;if(!alOut){const c=a.createDynamicsCompressor();c.threshold.value=-18;c.ratio.value=8;c.attack.value=.002;c.release.value=.08;const g=a.createGain();g.gain.value=1.6;c.connect(g);g.connect(a.destination);alOut=c}
+  const t0=a.currentTime+.02;[0,.8].forEach(gp=>{for(let i=0;i<4;i++){const t=t0+gp+i*.15,o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=2700;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.005);g.gain.setValueAtTime(.5,t+.085);g.gain.linearRampToValueAtTime(0,t+.095);o.connect(g);g.connect(alOut);o.start(t);o.stop(t+.1)}})}
 let alBuf=null,alBufP=null;
 function alVozLoad(){if(alBuf||alBufP||!actx)return;alBufP=fetch('alarme-voz.wav').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(b=>{alBuf=b}).catch(()=>{alBufP=null})}
 function alVoz(){if(!alBuf){alVozLoad();return false}const b=actx.createBufferSource(),g=actx.createGain();b.buffer=alBuf;g.gain.value=1;b.connect(g);g.connect(actx.destination);b.start();return true}
 function alarmSound(){const k=alSom();try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
   if(k==='voz'&&actx&&alVoz())return;
   if(k==='bip'||!actx)return ding();
+  if(k==='alarme'){try{return alarmeBips()}catch(e){return ding()}}
   try{const t=actx.currentTime+.02;clank(t);clank(t+.16,.7)}catch(e){ding()}}
 /* alarme do fim do descanso (modo padrão e otimizar tempo): toca e vibra sem parar até a pessoa tocar na tela.
    Para sozinho depois de 2 min. Com a tela apagada, o aviso do celular é repetido de tempos em tempos. */

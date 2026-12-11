@@ -471,16 +471,16 @@ def test_alarme_no_otimizar_tempo(app):
 
 
 def test_escolher_som_do_alarme_voz(app):
-    """Configurações › Alarme do descanso: escolher a voz carrega a gravação "Let's go, baby!"; anilhas é o padrão."""
+    """Configurações › Alarme do descanso: escolher a voz carrega a gravação "Let's go, baby!"; o alarme alto é o padrão."""
     pg = app
-    r = pg.evaluate("""async()=>{const padrao=__t.S.cfg.alSom||'anilhas';
+    r = pg.evaluate("""async()=>{const padrao=__t.S.cfg.alSom||'alarme';
       __t.alarmeSheet();const b=[...document.querySelectorAll('#sheet [data-al]')];
       const nomes=b.map(x=>x.textContent);b.find(x=>x.dataset.al==='voz').click();
       for(let i=0;i<40&&!__t.alVozOk();i++)await new Promise(f=>setTimeout(f,100));
       __t.alarmOn('');await new Promise(f=>setTimeout(f,100));__t.alarmOff();
       return {padrao,nomes,som:__t.S.cfg.alSom,ok:__t.alVozOk(),marcado:[...document.querySelectorAll('#sheet [data-al]')].find(x=>x.dataset.al==='voz').textContent.includes('✓')}}""")
-    assert r["padrao"] == "anilhas"
-    assert len(r["nomes"]) == 3 and "Anilhas" in r["nomes"][0]
+    assert r["padrao"] == "alarme"
+    assert len(r["nomes"]) == 4 and "Alarme" in r["nomes"][0]
     assert r["som"] == "voz" and r["marcado"] and r["ok"]
     assert not pg.erros
 
