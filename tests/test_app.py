@@ -468,3 +468,27 @@ def test_alarme_no_otimizar_tempo(app):
       __t.closeSess(false);return a}""")
     assert r == {"em": "rest", "fase": "work", "on": True, "depois": False}
     assert not pg.erros
+
+
+def test_escolher_som_do_alarme_voz(app):
+    """Configurações › Alarme do descanso: escolher a voz faz o alarme falar "Let's go, baby!"; anilhas é o padrão."""
+    pg = app
+    r = pg.evaluate("""async()=>{const ditos=[];
+      window.speechSynthesis.speak=u=>ditos.push(u.text);
+      const padrao=document.querySelector('#cfgBtn')?1:0;
+      __t.alarmeSheet();const b=[...document.querySelectorAll('#sheet [data-al]')];
+      const nomes=b.map(x=>x.textContent);b.find(x=>x.dataset.al==='voz').click();
+      __t.alarmOn('');await new Promise(f=>setTimeout(f,100));__t.alarmOff();
+      return {nomes,som:__t.S.cfg.alSom,ditos,marcado:[...document.querySelectorAll('#sheet [data-al]')].find(x=>x.dataset.al==='voz').textContent.includes('✓')}}""")
+    assert len(r["nomes"]) == 3 and "Anilhas" in r["nomes"][0]
+    assert r["som"] == "voz" and r["marcado"]
+    assert r["ditos"] == ["Let's go, baby!"]
+    assert not pg.erros
+
+
+def test_testar_alarme_mostra_dica_de_vibracao(app):
+    pg = app
+    pg.evaluate("()=>{navigator.vibrate=()=>true;__t.alarmeSheet();document.getElementById('alT').click()}")
+    pg.wait_for_timeout(8000)
+    assert "silencioso" in pg.inner_text("#alMsg")
+    assert not pg.erros
