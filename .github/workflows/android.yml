@@ -3,7 +3,7 @@
 #   MT_KEYSTORE_B64  = arquivo signing.keystore do PWABuilder em base64
 #   MT_KEYSTORE_PASS = senha do keystore      MT_KEY_ALIAS = alias da chave      MT_KEY_PASS = senha da chave
 # Com os Secrets: sai o APK assinado com a SUA chave (instala por cima do atual).
-#   Na main, se a chave for a mesma do APK do PWABuilder, o APK novo substitui o meu-treino.apk do site.
+#   Na main, se a chave for a certa (MT_CERT_SHA256), o APK novo substitui o meu-treino.apk do site.
 # Sem os Secrets: sai só um APK de teste (debug), pra conferir se compila. Ele NÃO vai pro site.
 name: APK Android
 
@@ -18,9 +18,9 @@ on:
 permissions:
   contents: write
 
-# impressão digital da chave do APK original do PWABuilder (a mesma do assetlinks.json)
+# impressão digital da chave nova do APK (dez/2026), a mesma do assetlinks.json
 env:
-  MT_CERT_SHA256: 69610269ee00565d0e19823f31cf933d6de0f3a7bc8c2051bbec386f57f6d9ac
+  MT_CERT_SHA256: 46ea0b0fb08fb1e680651d433fbaa13a6e564cec91a876887a79834189321ef6
 
 jobs:
   apk:
@@ -66,7 +66,7 @@ jobs:
           for f in out/*.apk; do "$BT"aapt2 dump badging "$f" | grep -E "package:|sdkVersion|uses-permission|launchable"; unzip -l "$f" | grep "res/raw\|anilhas" || true; ls -la "$f"; done
           if [ -f out/meu-treino.apk ]; then
             D=$("$BT"apksigner verify --print-certs out/meu-treino.apk | grep -m1 'SHA-256 digest' | awk '{print $NF}')
-            if [ "$D" = "$MT_CERT_SHA256" ]; then echo "::notice title=Chave certa::APK assinado com a chave do PWABuilder ($D)"; echo "MT_CHAVE_OK=1" >> "$GITHUB_ENV"
+            if [ "$D" = "$MT_CERT_SHA256" ]; then echo "::notice title=Chave certa::APK assinado com a chave certa ($D)"; echo "MT_CHAVE_OK=1" >> "$GITHUB_ENV"
             else echo "::error title=Chave errada::APK assinado com outra chave ($D). Ele abriria com barra de endereço."; exit 1; fi
           else
             echo "::warning title=Sem chave::Secrets MT_KEYSTORE_* não configurados: saiu só APK de teste (debug)."
