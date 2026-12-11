@@ -2853,12 +2853,13 @@ $('reset').onclick=()=>confirmSheet('Desmarcar todas as séries da semana?',()=>
 /* ===== treino guiado (modo otimizado) ===== */
 let X=null,xInt=null,actx=null;
 function beep(f=880,ms=180){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+ms/1000);o.start();o.stop(actx.currentTime+ms/1000)}catch(e){}}
-/* som de academia: duas anilhas batendo (metal), gerado na hora sem arquivo */
-function clank(t0,v=1){const a=actx,o=a.destination;
-  [[410,1.2],[1043,.9],[1789,.6],[2617,.45],[3511,.3]].forEach(([f,d])=>{const s=a.createOscillator(),g=a.createGain();s.type='sine';s.frequency.value=f*(0.98+Math.random()*.04);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.18*v,t0+.004);g.gain.exponentialRampToValueAtTime(.0001,t0+d*.55);s.connect(g);g.connect(o);s.start(t0);s.stop(t0+d*.6)});
-  const n=a.createBuffer(1,a.sampleRate*.06|0,a.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,3);
-  const b=a.createBufferSource(),hp=a.createBiquadFilter(),g=a.createGain();b.buffer=n;hp.type='highpass';hp.frequency.value=1800;g.gain.value=.35*v;b.connect(hp);hp.connect(g);g.connect(o);b.start(t0)}
-function ding(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();const t=actx.currentTime+.02;clank(t);clank(t+.16,.7)}catch(e){}}
+/* som de academia tipo alarme: sino de ringue + duas anilhas batendo, 3 vezes, gerado na hora sem arquivo */
+function clank(t0,v,o){const a=actx;
+  [[410,1.2],[1043,.9],[1789,.6],[2617,.45],[3511,.3]].forEach(([f,d])=>{const s=a.createOscillator(),g=a.createGain();s.frequency.value=f*(0.98+Math.random()*.04);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.22*v,t0+.003);g.gain.exponentialRampToValueAtTime(.0001,t0+d*.55);s.connect(g);g.connect(o);s.start(t0);s.stop(t0+d*.6)});
+  const n=a.createBuffer(1,a.sampleRate*.05|0,a.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,3);
+  const b=a.createBufferSource(),hp=a.createBiquadFilter(),g=a.createGain();b.buffer=n;hp.type='highpass';hp.frequency.value=1800;g.gain.value=.5*v;b.connect(hp);hp.connect(g);g.connect(o);b.start(t0)}
+function bell(t0,o){const a=actx;[[1,1,.9],[2,.6,.7],[2.76,.5,.5],[5.4,.3,.3],[8.93,.15,.2]].forEach(([r,k,d])=>{const s=a.createOscillator(),g=a.createGain();s.frequency.value=1150*r;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.3*k,t0+.002);g.gain.exponentialRampToValueAtTime(.0001,t0+d);s.connect(g);g.connect(o);s.start(t0);s.stop(t0+d*1.2)})}
+function ding(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();const o=actx.createDynamicsCompressor(),m=actx.createGain();o.threshold.value=-20;o.ratio.value=8;m.gain.value=1.6;o.connect(m);m.connect(actx.destination);const t=actx.currentTime+.02;for(let i=0;i<3;i++){const x=t+i*.55;bell(x,o);clank(x+.13,1,o);clank(x+.26,.85,o)}}catch(e){}}
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 const exs=()=>S.days[X.day].ex;
 const nextWork=k=>{for(;k<X.st.length;k++)if(X.st[k].t==='work')return X.st[k];return null};
