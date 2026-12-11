@@ -8,7 +8,7 @@ FIM = "  setTimeout(maybeTut,1500);\n})();\n}\n</script>"
 GANCHO = ("window.__t={get S(){return S},set S(v){S=v},mergeState,render,renderCorpo,"
           "setTab:v=>{tab=v},setSub:v=>{corpoSub=v},setOpen:v=>{open=v},setMe:v=>{me=v},"
           "sheet,closeSheet,lockSheet,foodSheet,fEdit,fDay,dobGord,previsao,blkOn,msgHTML,"
-          "setKg,exVol,logWorkout,labFlag,ideiaSheet,wlProcess,maybeTut,tutList,swapToday,swapRestore,swapBack,hojeDay,myDatesArr,chInfo,habToggle,habBox,habConvert,terms,challengesHTML,chSheet,setSoc:v=>{soc=v},ptsSheet,isCardio,myScore,bodyNow,bodyWeeks,checkAch,MPARTS,musclesOf,muscleWeek,bodySVG,pushTest,startTimer,alarmOn,alarmOff,alarmAtivo:()=>!!alT,alarmeSheet,startSess,closeSess,setCur:v=>{cur=v},get X(){return X}};\n")
+          "setKg,exVol,logWorkout,labFlag,ideiaSheet,wlProcess,maybeTut,tutList,swapToday,swapRestore,swapBack,hojeDay,myDatesArr,chInfo,habToggle,habBox,habConvert,terms,challengesHTML,chSheet,setSoc:v=>{soc=v},ptsSheet,isCardio,myScore,bodyNow,bodyWeeks,checkAch,MPARTS,musclesOf,muscleWeek,bodySVG,pushTest,startTimer,alarmOn,alarmOff,alarmAtivo:()=>!!alT,alarmeSheet,alVozOk:()=>!!alBuf,startSess,closeSess,setCur:v=>{cur=v},get X(){return X}};\n")
 
 
 @pytest.fixture(scope="session")

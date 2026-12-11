@@ -1067,7 +1067,7 @@ function restNotify(endTs,body){clearTimeout(restNT);restNT=null;if(!endTs||!win
 async function restShow(body){if(!document.hidden||!window.Notification||Notification.permission!=='granted'||!('serviceWorker' in navigator))return;try{const r=await navigator.serviceWorker.ready;await r.showNotification('Descanso acabou',{body:body||'Bora pra próxima série',tag:'rest',renotify:true,silent:false,vibrate:[500,150,500,150,500,150,500],icon:'icon-192.png',badge:'badge.png',requireInteraction:true,data:{url:'./?app=1'}})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.getNotifications({tag:'rest'})).then(n=>n&&n.forEach(x=>x.close())).catch(()=>{})});
 let tEnd=0;
-function startTimer(s){alarmOff();try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}tEnd=Date.now()+s*1000;tLeft=s;restNotify(tEnd);$('timer').classList.add('on');clearInterval(tInt);tInt=setInterval(tick,1000);tick()}
+function startTimer(s){alarmOff();try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();if(alSom()==='voz')alVozLoad()}catch(e){}tEnd=Date.now()+s*1000;tLeft=s;restNotify(tEnd);$('timer').classList.add('on');clearInterval(tInt);tInt=setInterval(tick,1000);tick()}
 function tick(){if(tEnd)tLeft=Math.round((tEnd-Date.now())/1000);$('tleft').textContent=fmtT(Math.max(0,tLeft));if(tLeft<=0){clearInterval(tInt);$('tleft').textContent='Bora!';alarmOn('',()=>setTimeout(()=>{if(tLeft<=0)$('timer').classList.remove('on')},1200))}tLeft--}
 $('tplus').onclick=()=>{alarmOff();$('timer').classList.add('on');tEnd=Math.max(tEnd,Date.now())+15000;restNotify(tEnd);clearInterval(tInt);tInt=setInterval(tick,1000);tick()};
 $('tstop').onclick=()=>{alarmOff();clearInterval(tInt);restNotify(0);$('timer').classList.remove('on')};
@@ -2861,15 +2861,14 @@ function clank(t0,v=1){const a=actx,o=a.destination;
   [[410,1.2],[1043,.9],[1789,.6],[2617,.45],[3511,.3]].forEach(([f,d])=>{const s=a.createOscillator(),g=a.createGain();s.type='sine';s.frequency.value=f*(0.98+Math.random()*.04);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.18*v,t0+.004);g.gain.exponentialRampToValueAtTime(.0001,t0+d*.55);s.connect(g);g.connect(o);s.start(t0);s.stop(t0+d*.6)});
   const n=a.createBuffer(1,a.sampleRate*.06|0,a.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,3);
   const b=a.createBufferSource(),hp=a.createBiquadFilter(),g=a.createGain();b.buffer=n;hp.type='highpass';hp.frequency.value=1800;g.gain.value=.35*v;b.connect(hp);hp.connect(g);g.connect(o);b.start(t0)}
-/* som do alarme: anilhas (padrão), voz "Let's go, baby!" (voz do próprio celular, grave) ou bip */
+/* som do alarme: anilhas (padrão), voz "Let's go, baby!" (gravação de voz sintética livre, CC0, no arquivo alarme-voz.wav) ou bip */
 const AL_SONS=[['anilhas','Anilhas batendo'],['voz','Voz: “Let’s go, baby!”'],['bip','Bip']];
 const alSom=()=>(S&&S.cfg&&S.cfg.alSom)||'anilhas';
-function alVoz(){const Sy=window.speechSynthesis;if(!Sy||!window.SpeechSynthesisUtterance)return false;
-  const en=Sy.getVoices().filter(x=>/^en/i.test(x.lang)),v=en.find(x=>/male|guy|david|daniel|fred|alex/i.test(x.name)&&!/female/i.test(x.name))||en.find(x=>/en.US/i.test(x.lang))||en[0];
-  Sy.cancel();const u=new SpeechSynthesisUtterance("Let's go, baby!");u.lang='en-US';if(v)u.voice=v;u.pitch=.3;u.rate=.95;u.volume=1;Sy.speak(u);return true}
-try{window.speechSynthesis&&speechSynthesis.getVoices()}catch(e){}
+let alBuf=null,alBufP=null;
+function alVozLoad(){if(alBuf||alBufP||!actx)return;alBufP=fetch('alarme-voz.wav').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(b=>{alBuf=b}).catch(()=>{alBufP=null})}
+function alVoz(){if(!alBuf){alVozLoad();return false}const b=actx.createBufferSource(),g=actx.createGain();b.buffer=alBuf;g.gain.value=1;b.connect(g);g.connect(actx.destination);b.start();return true}
 function alarmSound(){const k=alSom();try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
-  if(k==='voz'&&!document.hidden&&alVoz())return;
+  if(k==='voz'&&actx&&alVoz())return;
   if(k==='bip'||!actx)return ding();
   try{const t=actx.currentTime+.02;clank(t);clank(t+.16,.7)}catch(e){ding()}}
 /* alarme do fim do descanso (modo padrão e otimizar tempo): toca e vibra sem parar até a pessoa tocar na tela.
@@ -2900,7 +2899,7 @@ function startSess(force){
     $('ssC').onclick=()=>{closeSheet();startSess('cont')};$('ssZ').onclick=()=>{closeSheet();confirmSheet('Começar do zero? As séries marcadas serão desmarcadas.',()=>startSess(true),'Começar do zero')};return}
   const cont=force==='cont';
   if(!cont&&wuNeed())return wuSheet(()=>startSess(true));
-  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();if(alSom()==='voz')alVozLoad()}catch(e){}
   const dd=S.days[cur];
   if(!cont){ex.forEach(e=>(e.done=[],e.dk=[]));delete dd.t0}
   const st0=cont&&dd.t0&&Date.now()-dd.t0<6*3600e3?dd.t0:Date.now();
@@ -4219,7 +4218,7 @@ function alarmeSheet(msg){
   sheetParent=settingsSheet;
   sheet(`<h2>Alarme do descanso</h2><div class="sub">Quando o descanso acaba, toca e vibra sem parar até você tocar na tela.</div>${AL_SONS.map(o=>`<button class="setl" data-al="${o[0]}"><span><b>${o[1]}</b>${alSom()===o[0]?' ✓':''}</span></button>`).join('')}
   <button class="pri" id="alT" style="width:100%;margin-top:14px">Testar (5 segundos)</button><div class="sub" id="alMsg" style="margin-top:10px">${msg||''}</div><div class="row" style="margin-top:12px"><button id="cn" class="sec">Fechar</button></div>`);
-  $('sheet').querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{S.cfg.alSom=b.dataset.al;change();alarmeSheet()});
+  $('sheet').querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{S.cfg.alSom=b.dataset.al;change();alarmeSheet();try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();if(alSom()==='voz')alVozLoad()}catch(e){}});
   $('alT').onclick=ev=>{ev.stopPropagation();const b=$('alT');b.disabled=true;b.textContent='Tocando… toque na tela pra parar';
     setTimeout(()=>alarmOn('',()=>{const m=$('alMsg');if(!m)return;$('alT').disabled=false;$('alT').textContent='Testar (5 segundos)';
       m.innerHTML=alVib?'Não vibrou? O Chrome não vibra com o celular no <b>silencioso</b>: deixe no modo <b>vibrar</b> ou com som. Confira também Configurações › Som e vibração › Vibração (vibração de toque/mídia ligada).':'Este celular não deixou o app vibrar.'},5000),350)};
