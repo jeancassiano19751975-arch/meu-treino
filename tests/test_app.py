@@ -432,3 +432,39 @@ def test_converter_desafio_antigo_pra_habito_mantem_dias(app):
       return {antes,metric:c2.metric,depois:i.M[0].n,st:i.st}}""")
     assert r["antes"] == 2 and r["metric"] == "hab" and r["depois"] == 2 and r["st"] == "rol"
     assert not pg.erros
+
+
+def test_alarme_do_descanso_toca_ate_tocar_na_tela(app):
+    """Fim do descanso (modo padrão): som e vibração repetem até a pessoa tocar na tela; aí o timer some."""
+    pg = app
+    pg.evaluate("""()=>{window.__vib=[];navigator.vibrate=p=>{window.__vib.push(p);return true};__t.startTimer(0)}""")
+    pg.wait_for_timeout(3600)
+    r = pg.evaluate("()=>({on:__t.alarmAtivo(),txt:document.getElementById('tleft').textContent,vib:window.__vib.filter(p=>Array.isArray(p)&&p.length).length,vis:document.getElementById('timer').classList.contains('on')})")
+    assert r["on"] and r["txt"] == "Bora!" and r["vis"]
+    assert r["vib"] >= 2  # vibrou mais de uma vez: é contínuo, não um bip só
+    pg.evaluate("document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+    pg.wait_for_timeout(1500)
+    r = pg.evaluate("()=>({on:__t.alarmAtivo(),vis:document.getElementById('timer').classList.contains('on')})")
+    assert not r["on"] and not r["vis"]
+    assert not pg.erros
+
+
+def test_alarme_para_sozinho_e_no_pular(app):
+    pg = app
+    r = pg.evaluate("""()=>{__t.alarmOn('');const a=__t.alarmAtivo();__t.alarmOff();return {a,b:__t.alarmAtivo()}}""")
+    assert r == {"a": True, "b": False}
+    assert not pg.erros
+
+
+def test_alarme_no_otimizar_tempo(app):
+    """Otimizar tempo: quando o descanso acaba sozinho, toca até tocar na tela; se a pessoa pular, só bipa."""
+    pg = app
+    r = pg.evaluate("""async()=>{const S=__t.S;S.days[1].ex=[{id:'a1',name:'Supino',sets:3,reps:'10',kg:20,rest:60,done:[],dk:[]}];S.cfg.target=30;
+      __t.setCur(1);__t.startSess('cont');const X=__t.X;
+      const k=X.st.findIndex(p=>p.t==='rest');X.k=k-1;document.getElementById('pvmain').click();
+      const em=X.ph;X.end=Date.now()-1;await new Promise(f=>setTimeout(f,600));
+      const a={em,fase:X.ph,on:__t.alarmAtivo()};
+      document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));a.depois=__t.alarmAtivo();
+      __t.closeSess(false);return a}""")
+    assert r == {"em": "rest", "fase": "work", "on": True, "depois": False}
+    assert not pg.erros
