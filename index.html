@@ -1063,13 +1063,14 @@ let tLeft=0,tInt=null;
 /* aviso do fim do descanso mesmo com a tela bloqueada ou o app em segundo plano */
 let restNT=null;
 function restNotify(endTs,body){clearTimeout(restNT);restNT=null;if(!endTs||!window.Notification||Notification.permission!=='granted'||!('serviceWorker' in navigator))return;
-  restNT=setTimeout(async()=>{restNT=null;if(!document.hidden)return;try{const r=await navigator.serviceWorker.ready;await r.showNotification('Descanso acabou',{body:body||'Bora pra próxima série',tag:'rest',renotify:true,vibrate:[300,100,300,100,300],icon:'icon-192.png',badge:'badge.png',requireInteraction:false,data:{url:'./?app=1'}})}catch(e){}},Math.max(0,endTs-Date.now()))}
+  restNT=setTimeout(()=>{restNT=null;restShow(body)},Math.max(0,endTs-Date.now()))}
+async function restShow(body){if(!document.hidden||!window.Notification||Notification.permission!=='granted'||!('serviceWorker' in navigator))return;try{const r=await navigator.serviceWorker.ready;await r.showNotification('Descanso acabou',{body:body||'Bora pra próxima série',tag:'rest',renotify:true,silent:false,vibrate:[500,150,500,150,500,150,500],icon:'icon-192.png',badge:'badge.png',requireInteraction:true,data:{url:'./?app=1'}})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.getNotifications({tag:'rest'})).then(n=>n&&n.forEach(x=>x.close())).catch(()=>{})});
 let tEnd=0;
-function startTimer(s){tEnd=Date.now()+s*1000;tLeft=s;restNotify(tEnd);$('timer').classList.add('on');tick();clearInterval(tInt);tInt=setInterval(tick,1000)}
-function tick(){if(tEnd)tLeft=Math.round((tEnd-Date.now())/1000);$('tleft').textContent=fmtT(Math.max(0,tLeft));if(tLeft<=0){clearInterval(tInt);$('tleft').textContent='Bora!';buzz([200,100,200]);setTimeout(()=>{if(tLeft<=0)$('timer').classList.remove('on')},2500)}tLeft--}
-$('tplus').onclick=()=>{tEnd=Math.max(tEnd,Date.now())+15000;restNotify(tEnd);clearInterval(tInt);tInt=setInterval(tick,1000);tick()};
-$('tstop').onclick=()=>{clearInterval(tInt);restNotify(0);$('timer').classList.remove('on')};
+function startTimer(s){alarmOff();try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}tEnd=Date.now()+s*1000;tLeft=s;restNotify(tEnd);$('timer').classList.add('on');clearInterval(tInt);tInt=setInterval(tick,1000);tick()}
+function tick(){if(tEnd)tLeft=Math.round((tEnd-Date.now())/1000);$('tleft').textContent=fmtT(Math.max(0,tLeft));if(tLeft<=0){clearInterval(tInt);$('tleft').textContent='Bora!';alarmOn('',()=>setTimeout(()=>{if(tLeft<=0)$('timer').classList.remove('on')},1200))}tLeft--}
+$('tplus').onclick=()=>{alarmOff();$('timer').classList.add('on');tEnd=Math.max(tEnd,Date.now())+15000;restNotify(tEnd);clearInterval(tInt);tInt=setInterval(tick,1000);tick()};
+$('tstop').onclick=()=>{alarmOff();clearInterval(tInt);restNotify(0);$('timer').classList.remove('on')};
 
 /* ===== folhas ===== */
 let sheetParent=null;
@@ -2855,18 +2856,27 @@ let X=null,xInt=null,actx=null;
 function beep(f=880,ms=180){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+ms/1000);o.start();o.stop(actx.currentTime+ms/1000)}catch(e){}}
 function ding(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();beep(880,150);setTimeout(()=>beep(1320,220),170)}catch(e){}}
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+/* alarme do fim do descanso (modo padrão e otimizar tempo): toca e vibra sem parar até a pessoa tocar na tela.
+   Para sozinho depois de 2 min. Com a tela apagada, o aviso do celular é repetido de tempos em tempos. */
+let alT=null,alEnd=0,alN=0,alBody='',alStop=null;
+function alarmOn(body,onStop){alarmOff();alEnd=Date.now()+120000;alN=0;alBody=body;alStop=onStop||null;
+  const ring=()=>{if(Date.now()>alEnd)return alarmOff();ding();buzz([450,150,450,150,450]);if(document.hidden&&alN>0&&alN%6===0)restShow(alBody);alN++};
+  ring();alT=setInterval(ring,1600);
+  document.addEventListener('pointerdown',alarmOff,true);document.addEventListener('keydown',alarmOff,true)}
+function alarmOff(){document.removeEventListener('pointerdown',alarmOff,true);document.removeEventListener('keydown',alarmOff,true);
+  if(!alT)return;clearInterval(alT);alT=null;buzz(0);const f=alStop;alStop=null;if(f)f()}
 const exs=()=>S.days[X.day].ex;
 const nextWork=k=>{for(;k<X.st.length;k++)if(X.st[k].t==='work')return X.st[k];return null};
-function enter(k){
-  X.k=k;const now=Date.now();
+function enter(k,auto){
+  alarmOff();const prev=X.ph;X.k=k;const now=Date.now();
   if(k>=X.st.length){X.ph='done';X.dur=0;X.end=now;beep(660,400);buzz([300,100,300]);return drawP()}
   const p=X.st[k];X.ph=p.t;
   X.dur=p.t==='rest'?restFor(X.st,exs(),k,X.goal-(now-X.start)/1000).rest:durOf(p,exs());
   X.end=now+X.dur*1000;
-  if(p.t==='work'){beep(990);buzz([120]);restNotify(0)}else{beep(520);buzz([200,80,200]);const nw=nextWork(k+1);restNotify(X.end,nw?'Próximo: '+((exs()[nw.i]||{}).name||''):'')}
+  if(p.t==='work'){restNotify(0);const nm=(exs()[p.i]||{}).name||'';if(auto&&(prev==='rest'||prev==='swap'))alarmOn(nm?'Agora: '+nm:'');else{beep(990);buzz([120])}}else{beep(520);buzz([200,80,200]);const nw=nextWork(k+1);restNotify(X.end,nw?'Próximo: '+((exs()[nw.i]||{}).name||''):'')}
   drawP();
 }
-function advance(){const p=X.st[X.k];if(p&&p.t==='work'&&p.d===0){const e=exs()[p.i];if(!e.done[p.s]){e.done[p.s]=tgt(e);(e.dk=Array.isArray(e.dk)?e.dk:[])[p.s]=e.kg}X.last={i:p.i,s:p.s};save()}enter(X.k+1)}
+function advance(auto){const p=X.st[X.k];if(p&&p.t==='work'&&p.d===0){const e=exs()[p.i];if(!e.done[p.s]){e.done[p.s]=tgt(e);(e.dk=Array.isArray(e.dk)?e.dk:[])[p.s]=e.kg}X.last={i:p.i,s:p.s};save()}enter(X.k+1,auto)}
 function startSess(force){
   setTimeout(pushProfile,1500);
   const ex=S.days[cur].ex;if(!ex.length){toast('Inclua exercícios primeiro');return}
@@ -2881,7 +2891,7 @@ function startSess(force){
   X={day:cur,st:buildSteps(ex),start:st0,goal:S.cfg.target*60,paused:null,last:null};
   dd.t0=st0;save(); /* o início fica salvo: se o app fechar, o Hoje volta pra esse treino e dá pra continuar */
   let k0=0;if(cont){k0=X.st.findIndex(p=>p.t==='work'&&p.d===0&&!(ex[p.i].done||[])[p.s]);if(k0<0)k0=X.st.length}
-  $('pv').classList.add('on');enter(k0);clearInterval(xInt);xInt=setInterval(()=>{if(!X)return;if(!X.paused&&X.ph!=='done'&&Date.now()>=X.end)advance();else drawP()},250);
+  $('pv').classList.add('on');enter(k0);clearInterval(xInt);xInt=setInterval(()=>{if(!X)return;if(!X.paused&&X.ph!=='done'&&Date.now()>=X.end)advance(true);else drawP()},250);
 }
 function drawP(){
   if(!X)return;const L=exs(),now=X.paused||Date.now(),p=X.st[X.k];
@@ -2907,7 +2917,7 @@ function drawP(){
   $('pvplus').style.visibility=$('pvpause').style.visibility=X.ph==='done'?'hidden':'visible';
 }
 $('pvreps').onclick=ev=>{const b=ev.target.closest('[data-r]');if(!b||!X||!X.last)return;exs()[X.last.i].done[X.last.s]=+b.dataset.n;save();drawP()};
-function togglePause(){if(!X)return;if(X.paused){const d=Date.now()-X.paused;X.end+=d;X.start+=d;X.paused=null;if(X.ph==='rest')restNotify(X.end)}else{X.paused=Date.now();restNotify(0)}drawP()}
+function togglePause(){if(!X)return;alarmOff();if(X.paused){const d=Date.now()-X.paused;X.end+=d;X.start+=d;X.paused=null;if(X.ph==='rest')restNotify(X.end)}else{X.paused=Date.now();restNotify(0)}drawP()}
 $('pvmain').onclick=()=>{if(!X)return;if(X.paused)togglePause();if(X.ph==='done')return closeSess(true);advance()};
 $('pvplus').onclick=()=>{if(X&&X.ph!=='done'){X.end+=15000;X.dur+=15;drawP()}};
 $('pvpause').onclick=togglePause;
@@ -2919,7 +2929,7 @@ $('pvstop').onclick=()=>{if(!X)return;if(X.ph==='done')return closeSess(true);if
   $('stD').onclick=()=>{closeSheet();closeSess(false);toast('Treino descartado')};
   $('stV').onclick=()=>{closeSheet();if(X&&X.paused)togglePause()}};
 function closeSess(log){
-  restNotify(0);
+  alarmOff();restNotify(0);
   setTimeout(pushProfile,1500);
   clearInterval(xInt);let prs=[],min=0;
   if(log){min=Math.round(((X.paused||Date.now())-X.start)/60000);prs=logWorkout(X.day,min||1,{g:Math.abs((min||1)-X.goal/60)<=5})}
