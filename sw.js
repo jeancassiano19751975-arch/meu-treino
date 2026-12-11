@@ -1,6 +1,6 @@
 // Service worker do Meu Treino: abre rápido, funciona sem internet e avisa quando tem versão nova
-const V='mt-v111';
-const SHELL=['./','./index.html','./app.js','./fonts/barlow-condensed-latin-600-normal.woff2','./fonts/barlow-condensed-latin-700-normal.woff2','./fonts/barlow-condensed-latin-800-normal.woff2','./fonts/barlow-latin-400-normal.woff2','./fonts/barlow-latin-500-normal.woff2','./fonts/barlow-latin-600-normal.woff2','./boneco-m.webp','./boneco-f.webp','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const V='mt-v112';
+const SHELL=['./','./index.html','./app.js','./fonts/barlow-condensed-latin-600-normal.woff2','./fonts/barlow-condensed-latin-700-normal.woff2','./fonts/barlow-condensed-latin-800-normal.woff2','./fonts/barlow-latin-400-normal.woff2','./fonts/barlow-latin-500-normal.woff2','./fonts/barlow-latin-600-normal.woff2','./boneco-m.webp','./boneco-f.webp','./manifest.webmanifest','./icon-192.png','./icon-512.png','./alarme-voz.wav'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
