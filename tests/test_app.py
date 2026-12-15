@@ -468,3 +468,21 @@ def test_alarme_no_otimizar_tempo(app):
       __t.closeSess(false);return a}""")
     assert r == {"em": "rest", "fase": "work", "on": True, "depois": False}
     assert not pg.erros
+
+
+def test_otimizar_tempo_reps_depois_de_trocar_de_exercicio(app):
+    """Otimizar tempo: depois que passa pro próximo exercício, ainda dá pra marcar as reps da última série e corrigir as anteriores."""
+    pg = app
+    r = pg.evaluate("""()=>{const S=__t.S;S.cfg.target=30;S.cfg.wu=false;S.days[1].ex=[
+        {id:'a1',name:'Supino',sets:2,reps:'10',kg:20,rest:60,done:[],dk:[]},
+        {id:'a2',name:'Remada',sets:2,reps:'10',kg:20,rest:60,done:[],dk:[]}];
+      __t.setCur(1);__t.startSess(true);const X=__t.X,m=document.getElementById('pvmain');
+      while(!(X.ph==='work'&&X.st[X.k].i===1))m.click();  /* termina o Supino e entra na Remada */
+      const R=document.getElementById('pvreps'),c=R.querySelector('[data-r][data-n="8"]');
+      const a={fase:X.ph,tem:!!c,txt:R.innerText.includes('Supino, série 2')};
+      c.click();a.s2=S.days[1].ex[0].done[1];
+      document.getElementById('pvfix').click();
+      document.querySelector('#rsL [data-i="0"][data-s="0"][data-n="7"]').click();
+      a.s1=S.days[1].ex[0].done[0];__t.closeSheet();__t.closeSess(false);return a}""")
+    assert r == {"fase": "work", "tem": True, "txt": True, "s2": 8, "s1": 7}
+    assert not pg.erros

@@ -232,6 +232,7 @@ label input,label textarea,label select{margin-top:4px}
 .pvkg span{font:800 28px "Barlow Condensed";min-width:110px;text-align:center}
 #pvreps{text-align:center;margin:6px 0}
 #pvreps .chips{justify-content:center;padding:4px 0}
+.rsrow .chip{flex:1 1 0;min-width:0;padding:0}
 .pvact{margin-top:auto;display:grid;gap:8px}
 .pvact .pri{min-height:60px;border-radius:16px;font:700 22px "Barlow Condensed"}
 .pvact .row button{min-height:48px}
@@ -2909,14 +2910,22 @@ function drawP(){
     $('pvsx').textContent=(nw.d?'Drop '+nw.d+' de '+e.drop+' · até a falha':'Série '+(nw.s+1)+' de '+e.sets+' · '+e.reps+' reps')}
   $('pvbar').style.width=X.ph==='done'?'100%':(X.dur?(1-left/X.dur)*100:0)+'%';
   $('pvkg').style.visibility=e?'visible':'hidden';if(e)$('pvkgv').textContent=fmtKg(nw.d?dkg(e,nw.d):e.kg)+' kg';
-  const lr=X.last&&X.ph!=='work'?L[X.last.i]:null;
-  const rh=lr?`<div class="sub">${esc(lr.name)}, série ${X.last.s+1}: quantas reps?</div><div class="chips">${repChips(tgt(lr),lr.done[X.last.s],'data-r="1"')}</div>`:'';
+  /* reps da última série feita: aparece também depois que troca de exercício (antes sumia e não dava mais pra marcar) */
+  const lr=X.last?L[X.last.i]:null,nd=L.reduce((a,x)=>a+doneN(x),0);
+  const rh=(lr?`<div class="sub">${esc(lr.name)}, série ${X.last.s+1}: quantas reps?</div><div class="chips">${repChips(tgt(lr),lr.done[X.last.s],'data-r="1"')}</div>`:'')
+    +(nd>(lr?1:0)?`<button class="ghost" id="pvfix" type="button">Corrigir reps das séries anteriores</button>`:'');
   if($('pvreps')._h!==rh){$('pvreps').innerHTML=rh;$('pvreps')._h=rh}
   $('pvmain').textContent=X.ph==='work'?'✓ Terminei a série':X.ph==='done'?'Salvar e fechar':'Pular → começar';
   $('pvpause').textContent=X.paused?'Continuar':'Pausar';
   $('pvplus').style.visibility=$('pvpause').style.visibility=X.ph==='done'?'hidden':'visible';
 }
-$('pvreps').onclick=ev=>{const b=ev.target.closest('[data-r]');if(!b||!X||!X.last)return;exs()[X.last.i].done[X.last.s]=+b.dataset.n;save();drawP()};
+$('pvreps').onclick=ev=>{if(!X)return;if(ev.target.closest('#pvfix'))return repsSheet();const b=ev.target.closest('[data-r]');if(!b||!X.last)return;exs()[X.last.i].done[X.last.s]=+b.dataset.n;save();drawP()};
+/* corrigir as reps de qualquer série já feita no treino guiado */
+function repsSheet(){if(!X)return;const L=exs();
+  const h=L.map((e,i)=>doneN(e)?`<div style="margin-top:12px"><h3>${esc(e.name)}</h3>${e.done.map((v,s)=>v?`<div class="chips rsrow" style="padding:0 0 10px;gap:5px;flex-wrap:nowrap"><span style="width:auto;flex:none;min-width:52px">Série ${s+1}</span>${repChips(tgt(e),v,`data-i="${i}" data-s="${s}"`)}</div>`:'').join('')}</div>`:'').join('');
+  sheet(`<h2>Reps das séries feitas</h2><div class="sub">Toque no número certo de cada série.</div><div id="rsL">${h||'<div class="empty">Nenhuma série feita ainda.</div>'}</div><button class="pri" id="cn" style="width:100%;margin-top:14px">Pronto</button>`);
+  $('rsL').onclick=ev=>{const b=ev.target.closest('[data-i]');if(!b||!X)return;const e=exs()[+b.dataset.i];if(!e)return;e.done[+b.dataset.s]=+b.dataset.n;save();drawP();
+    b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b))}}
 function togglePause(){if(!X)return;alarmOff();if(X.paused){const d=Date.now()-X.paused;X.end+=d;X.start+=d;X.paused=null;if(X.ph==='rest')restNotify(X.end)}else{X.paused=Date.now();restNotify(0)}drawP()}
 $('pvmain').onclick=()=>{if(!X)return;if(X.paused)togglePause();if(X.ph==='done')return closeSess(true);advance()};
 $('pvplus').onclick=()=>{if(X&&X.ph!=='done'){X.end+=15000;X.dur+=15;drawP()}};
